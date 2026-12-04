@@ -31,7 +31,7 @@ background:radial-gradient(60% 80% at 10% 0%,{accent}55,transparent 70%),radial-
 <div style="position:absolute;left:72px;top:210px;right:72px"><div style="font:700 92px/1 'Inter Display',Inter;letter-spacing:-.045em">{title}</div>
 <div style="font:400 30px/1.4 Inter;color:#c5cddb;margin-top:28px;max-width:1000px">{sub}</div></div>
 <div style="position:absolute;left:72px;bottom:56px;display:flex;gap:14px">{''.join(f'<div style="padding:12px 22px;border:1px solid #2c384d;border-radius:99px;font:600 22px Inter;color:#eef1f6;background:#ffffff0a">{s}</div>' for s in stats)}</div>
-<div style="position:absolute;right:72px;bottom:60px;font:500 22px 'JetBrains Mono',monospace;color:#97a3b8">techbaseng.github.io</div></body></html>'''
+<div style="position:absolute;right:72px;bottom:60px;font:500 22px 'JetBrains Mono',monospace;color:#97a3b8">techbasengr.com.ng</div></body></html>'''
 
 with sync_playwright() as p:
     b = p.chromium.launch()

@@ -9,7 +9,7 @@
 [![Build and deploy](https://github.com/techbaseng/techbaseng.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/techbaseng/techbaseng.github.io/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2457e6.svg)](LICENSE)
 
-[Website](https://techbaseng.github.io) · [Free Academy](https://techbaseng.github.io/learn/) · [Contact](https://techbaseng.github.io/contact/) · [Report an issue](../../issues/new/choose)
+[Website](https://techbasengr.com.ng) · [Free Academy](https://techbasengr.com.ng/learn/) · [Contact](https://techbasengr.com.ng/contact/) · [Report an issue](../../issues/new/choose)
 
 </div>
 
@@ -31,14 +31,14 @@ This repository is the Techbase website. It also contains the **Techbase STEM Ac
 
 | Course | Lessons | Level |
 |---|---|---|
-| [HTML Fundamentals](https://techbaseng.github.io/techbase-html/) | 34 | Beginner |
-| [CSS Styling](https://techbaseng.github.io/techbase-css/) | 73 | Beginner to Advanced |
-| [JavaScript](https://techbaseng.github.io/techbase-js/) | 46 | Intermediate |
-| [Python Programming](https://techbaseng.github.io/techbase-python/) | 45 | Beginner to Advanced |
-| [Scratch Programming](https://techbaseng.github.io/techbase-scratch/) | 35 | Beginner, ages 8 to 16 |
-| [Micro:bit Fundamentals (Stage 1)](https://techbaseng.github.io/techbase-robotics/) | 123 | Beginner to Advanced |
-| [Practical Robotics (Stage 2)](https://techbaseng.github.io/techbase-practical-robotics/) | 44 | Beginner to Advanced |
-| [Google Android Studio](https://techbaseng.github.io/techbase-android/) | 72 | Beginner to Advanced |
+| [HTML Fundamentals](https://techbasengr.com.ng/techbase-html/) | 34 | Beginner |
+| [CSS Styling](https://techbasengr.com.ng/techbase-css/) | 73 | Beginner to Advanced |
+| [JavaScript](https://techbasengr.com.ng/techbase-js/) | 46 | Intermediate |
+| [Python Programming](https://techbasengr.com.ng/techbase-python/) | 45 | Beginner to Advanced |
+| [Scratch Programming](https://techbasengr.com.ng/techbase-scratch/) | 35 | Beginner, ages 8 to 16 |
+| [Micro:bit Fundamentals (Stage 1)](https://techbasengr.com.ng/techbase-robotics/) | 123 | Beginner to Advanced |
+| [Practical Robotics (Stage 2)](https://techbasengr.com.ng/techbase-practical-robotics/) | 44 | Beginner to Advanced |
+| [Google Android Studio](https://techbasengr.com.ng/techbase-android/) | 72 | Beginner to Advanced |
 
 Video walkthroughs are on the [Techbase YouTube channel](https://www.youtube.com/@techbasengr).
 
