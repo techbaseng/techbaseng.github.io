@@ -151,6 +151,17 @@
       .then(function (r) { return r.ok; }, function () { return false; });
   }
 
+  // If sending fails, offer the typed message as an email or WhatsApp message instead of losing it.
+  function showFallback(form, status, data, kind) {
+    var old = form.querySelector('.form-fallback'); if (old) old.remove();
+    var text = (kind === 'applications' ? 'Instructor application' : 'Website enquiry') + '\n\n' + Object.keys(data).map(function (k) { return k + ': ' + data[k]; }).join('\n');
+    var mail = form.getAttribute('data-mail-to'), wa = form.getAttribute('data-wa');
+    var box = document.createElement('div'); box.className = 'form-fallback';
+    if (mail) { var a = document.createElement('a'); a.className = 'btn btn--ghost'; a.href = 'mailto:' + mail + '?subject=' + encodeURIComponent(kind === 'applications' ? 'Instructor application' : 'Website enquiry') + '&body=' + encodeURIComponent(text); a.textContent = 'Send by email'; box.appendChild(a); }
+    if (wa) { var w = document.createElement('a'); w.className = 'btn btn--ghost'; w.href = wa + '?text=' + encodeURIComponent(text); w.target = '_blank'; w.rel = 'noopener noreferrer'; w.textContent = 'Send on WhatsApp'; box.appendChild(w); }
+    status.insertAdjacentElement('afterend', box);
+  }
+
   $$('form[data-form]').forEach(function (form) {
     var status = $('[data-status]', form), btn = $('button[type="submit"]', form), label = $('[data-label]', btn);
     var say = function (msg, kind) { status.textContent = msg; status.className = 'form-status' + (kind ? ' is-' + kind : ''); };
@@ -185,9 +196,10 @@
       Promise.all([mailed, saved]).then(function (r) {
         if (!r[0] && !r[1]) throw new Error('not sent');
         try { localStorage.setItem('tb:form-last', String(Date.now())); } catch (x) { /* ignore */ }
-        form.reset(); say('Thank you. We have your message and will reply soon.', 'ok');
+        var fb = form.querySelector('.form-fallback'); if (fb) fb.remove(); form.reset(); say('Thank you. We have your message and will reply soon.', 'ok');
       }).catch(function () {
-        say('That did not send. Please try again, or email us or use WhatsApp.', 'err');
+        say('That did not send. Please try again, or send it with one of the buttons below.', 'err');
+        showFallback(form, status, data, kind);
       }).then(function () { btn.disabled = false; label.textContent = form.getAttribute('data-form') === 'applications' ? 'Send application' : 'Send enquiry'; });
     });
   });

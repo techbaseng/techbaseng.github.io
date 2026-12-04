@@ -159,3 +159,8 @@ If anything stops working after enforcing, click **Unenforce** and the site work
 ## Costs
 
 The free Spark plan allows about 50,000 reads and 20,000 writes per day, and plenty of sign-ins. For a training academy this is ample. If you ever approach the limit Firebase emails you, and nothing is charged unless you move to the paid plan yourself.
+
+
+## Custom domain (techbasengr.com.ng)
+
+In Firebase **Authentication > Settings > Authorized domains** add `techbasengr.com.ng` and `www.techbasengr.com.ng`. If the browser API key has website restrictions in Google Cloud, add `techbasengr.com.ng/*` and `www.techbasengr.com.ng/*` and keep the existing entries.

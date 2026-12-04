@@ -59,7 +59,10 @@ Click the failed run, then the red **build** job, then the step with a red cross
 
 The WordPress website is separate and keeps working until you change where your domain (for example `techbasengr.com.ng`) points. This GitHub site does not touch it. Old WordPress addresses (for example `/faq-item/...` and `/testimonials/...`) are covered by redirect pages here; the full list is in the pull request description and in `redirects.json` in the published site.
 
-## Connecting your own domain (optional)
+## Connecting your own domain
+
+This site is set up for **techbasengr.com.ng**: `content/site.json` already has the `url` and `custom_domain`, and the build writes the `CNAME` file. The steps below are the checklist for any domain.
+
 
 1. **Settings > Pages > Custom domain**: type the domain and click **Save**.
 2. At your domain provider add the records GitHub shows you (an `A` record set for the main domain, or a `CNAME` pointing to `techbaseng.github.io` for a subdomain such as `www`).
