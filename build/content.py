@@ -193,6 +193,25 @@ def render_markdown(body: str, photos: dict, root_hint: str = "{{ROOT}}", images
     return str(soup)
 
 
+# Designed cover for posts without a photo: a theme and icon picked from the post's topic.
+_ART_RULES = [
+    ("security", "shield", "Security", r"cyber|log4shell|safer internet|outage|end of support|security"),
+    ("ai", "brain", "AI", r"\bai\b|chatgpt|gpt|gemini|openai|deepseek|llama|prompt|sora|bard|agent|vibe|dall-e|intelligence|nobel"),
+    ("robotics", "logo-robot", "Robotics", r"robot|raspberry"),
+    ("coding", "code", "Coding", r"cod(e|ing)|python|scratch|html|website|roadmap|programm"),
+    ("learning", "cap", "Learning", r"school|learn|teacher|lesson|academy|parent|stem|girl|women|course|classroom"),
+    ("milestone", "trophy", "Milestone", r"milestone|rise conference|spelling|sponsor"),
+]
+
+
+def cover_art(title: str, slug: str) -> dict:
+    text = f"{title} {slug}".lower()
+    for theme, icon, label, pattern in _ART_RULES:
+        if re.search(pattern, text):
+            return {"theme": theme, "icon": icon, "label": label}
+    return {"theme": "tech", "icon": "bulb", "label": "Technology"}
+
+
 def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
     items = []
     for path in sorted((CONTENT / folder).glob("*.md")):
@@ -212,6 +231,7 @@ def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
             "body": body,
             "reading": max(1, math.ceil(words / 200)),
         }
+        item["art"] = cover_art(item["title"], item["slug"])
         if item["image"] and item["image"] not in photos:
             raise ValueError(f"{path.name}: unknown photo '{item['image']}' (add it to content/photos)")
         items.append(item)

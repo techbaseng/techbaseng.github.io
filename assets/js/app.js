@@ -81,6 +81,19 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   }
 
+  /* ---- "More" dropdown ---- */
+  var more = document.querySelector('[data-more]');
+  if (more) {
+    var moreBtn = more.querySelector('[data-more-btn]');
+    var setMore = function (open) { more.classList.toggle('is-open', open); moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    moreBtn.addEventListener('click', function (e) { e.stopPropagation(); setMore(!more.classList.contains('is-open')); });
+    document.addEventListener('click', function (e) { if (!more.contains(e.target)) setMore(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMore(false); } });
+    Array.prototype.forEach.call(more.querySelectorAll('.more-menu a'), function (a) {
+      if (a.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) { a.setAttribute('aria-current', 'page'); moreBtn.setAttribute('aria-current', 'page'); }
+    });
+  }
+
   /* ---- scroll reveals ---- */
   var reveals = document.querySelectorAll('.reveal');
   if (reveals.length) {

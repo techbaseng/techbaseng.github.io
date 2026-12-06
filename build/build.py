@@ -37,6 +37,13 @@ NAV = [
     {"label": "About", "href": "about/", "key": "about"},
     {"label": "Blog", "href": "blog/", "key": "blog"},
 ]
+NAV_MORE = [
+    {"label": "Our team", "href": "team/", "note": "The educators and developers"},
+    {"label": "Testimonials", "href": "testimonials/", "note": "What schools and parents say"},
+    {"label": "FAQ", "href": "faq/", "note": "Quick answers"},
+    {"label": "Careers", "href": "careers/", "note": "Join the team"},
+    {"label": "Tools", "href": "tools/", "note": "Free tools and guides"},
+]
 PORTAL_NAV = [
     {"label": "Courses", "href": "learn/", "key": "learn"},
     {"label": "Learning paths", "href": "learn/#paths", "key": "paths"},
@@ -240,7 +247,7 @@ def main() -> int:
         canon_path = out.removesuffix("index.html")
         og_rel = og_path or f"assets/img/og/{og}.png"
         html = env.get_template(tpl).render(
-            site=site, courses=courses, paths=paths, total_lessons=total_lessons, root=root, nav=NAV, portal_nav=PORTAL_NAV, photos=photos,
+            site=site, courses=courses, paths=paths, total_lessons=total_lessons, root=root, nav=NAV, portal_nav=PORTAL_NAV, nav_more=NAV_MORE, photos=photos,
             csp=csp, theme_script=theme_script, asset_v=asset_v, title=title, description=description[:300],
             fb_public=({"project": fb["projectId"], "key": fb["apiKey"]} if fb else None),
             canonical=f"{base_url}/{canon_path}", og_image=f"{base_url}/{og_rel}", og_alt=og_alt,
