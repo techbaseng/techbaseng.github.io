@@ -37,7 +37,7 @@
         $('[data-uid]').textContent = TB.admin.uid; $('[data-who]').textContent = user.email || user.displayName || '';
         show('denied'); return;
       }
-      TB.live.meta().then(function (m) { meta = m; });
+      TB.live.meta().then(function (m) { meta = m; renderStatic(); });
       loadList();
     });
   });
@@ -184,7 +184,7 @@
         for (var i = 0; i < 8; i++) {
           var s = Math.min(1, w / im.width), c = document.createElement('canvas');
           c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
           out = c.toDataURL('image/jpeg', q);
           if (out.length <= limit) return res(out);
           q = Math.max(0.5, q - 0.08); w = Math.round(w * 0.85);
@@ -257,5 +257,108 @@
     TB.admin.deletePost(cur.slug).then(function () {
       return Promise.all(ids.map(function (id) { return TB.admin.deleteImage(id).catch(function () {}); }));
     }).then(function () { TB.toast('Post deleted'); loadListThen(function () { say('The post was deleted.', true); }); }).catch(function (er) { say(er.message); });
+  });
+
+  /* ---------- original posts (read only) ---------- */
+  function renderStatic() {
+    var ul = $('[data-static-list]'); if (!ul) return; while (ul.firstChild) ul.removeChild(ul.firstChild);
+    (meta['static'] || []).forEach(function (slug) {
+      var title = slug.replace(/-/g, ' '); title = title.charAt(0).toUpperCase() + title.slice(1);
+      ul.appendChild(h('li', {}, [h('div', { 'class': 'pr-main' }, [h('b', {}, [title]), h('small', {}, ['/' + slug + '/'])]),
+        h('span', { 'class': 'badge-state is-live' }, ['Published']),
+        h('div', { 'class': 'pr-act' }, [h('a', { 'class': 'btn btn--sm btn--ghost', href: BASE + 'blog/' + slug + '/', target: '_blank', rel: 'noopener' }, ['View'])])]));
+    });
+  }
+
+  /* ---------- editable website sections: gallery, partners, process ---------- */
+  var DEF = {}; try { DEF = JSON.parse(document.getElementById('admin-defaults').textContent); } catch (e) { /* ignore */ }
+  var SECTIONS = {
+    gallery: { title: 'Classroom gallery', hint: 'The photos under “Real classrooms, real learners” on the About page. Use real photos from your own classes.', page: 'about/' },
+    partners: { title: 'Partners', hint: 'Schools and organisations shown on the About page and in the logo strip on the home page.', page: 'about/' },
+    process: { title: 'How we work', hint: 'The steps shown under “A repeatable process” on the About page. Four to five steps look best.', page: 'about/' }
+  };
+  var cname = '', citems = [];
+  function defaultsFor(name) {
+    if (name === 'gallery') return (DEF.gallery || []).map(function (n) { return { photo: n, alt: ((meta.photos || {})[n] || {}).alt || '' }; });
+    if (name === 'partners') {
+      var P = DEF.partners || {};
+      return (P.schools || []).map(function (x) { return { kind: 'school', name: x.name, place: x.place || '', logo: x.logo }; })
+        .concat((P.orgs || []).map(function (x) { return { kind: 'org', name: x.name, place: x.place || '', logo: x.logo }; }));
+    }
+    return (DEF.process || []).map(function (x) { return { t: x.t, d: x.d }; });
+  }
+  function setTabs(on) { $$('[data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-tab') === on); }); }
+  function imgSrc(it, size) { return it.photo ? BASE + 'assets/img/photos/' + it.photo + '-' + (size || 480) + '.webp' : (it.logo ? BASE + 'assets/img/partners/' + it.logo + '.webp' : ''); }
+  function thumb(it, cls) {
+    var im = h('img', { 'class': cls || 'er-thumb', alt: '', width: 96, height: 72 });
+    if (it.image) { TB.siteContent.image(it.image).then(function (d) { if (d) im.src = d; }); } else { var s0 = imgSrc(it); if (s0) im.src = s0; }
+    return im;
+  }
+  function field(label, node) { return h('label', { 'class': 'er-f' }, [h('span', {}, [label]), node]); }
+  function bindInput(node, it, key) { node.value = it[key] || ''; node.addEventListener('input', function () { it[key] = node.value; }); return node; }
+  function renderRows() {
+    var ul = $('[data-content-rows]'); while (ul.firstChild) ul.removeChild(ul.firstChild);
+    if (!citems.length) ul.appendChild(h('li', { 'class': 'er-empty' }, ['Nothing here yet. Use the button above to add one.']));
+    citems.forEach(function (it, i) {
+      var body = [];
+      if (cname === 'gallery') {
+        body = [thumb(it), field('Describe the photo', bindInput(h('input', { maxlength: 200, type: 'text' }), it, 'alt'))];
+      } else if (cname === 'partners') {
+        var sel = h('select', {}, [h('option', { value: 'school' }, ['Partner school']), h('option', { value: 'org' }, ['Partner organisation'])]); sel.value = it.kind || 'school'; sel.addEventListener('change', function () { it.kind = sel.value; });
+        var lb = h('button', { type: 'button', 'class': 'btn btn--sm btn--ghost' }, ['Change logo']);
+        lb.addEventListener('click', function () { openUpload(function (r) { it.image = r.id; it.logo = ''; renderRows(); }); });
+        body = [h('div', { 'class': 'er-logo' }, [thumb(it, 'er-thumb er-thumb--logo'), lb]),
+          h('div', { 'class': 'er-fields' }, [field('Name', bindInput(h('input', { maxlength: 100, type: 'text' }), it, 'name')), field('Place or note', bindInput(h('input', { maxlength: 100, type: 'text' }), it, 'place')), field('Group', sel)])];
+      } else {
+        body = [h('span', { 'class': 'er-num' }, [(i < 9 ? '0' : '') + (i + 1)]),
+          h('div', { 'class': 'er-fields' }, [field('Step title', bindInput(h('input', { maxlength: 60, type: 'text' }), it, 't')), field('Description', bindInput(h('textarea', { rows: 3, maxlength: 400 }), it, 'd'))])];
+      }
+      var up = h('button', { type: 'button', 'class': 'btn btn--sm btn--ghost', 'aria-label': 'Move up', disabled: i === 0 }, ['↑']);
+      var dn = h('button', { type: 'button', 'class': 'btn btn--sm btn--ghost', 'aria-label': 'Move down', disabled: i === citems.length - 1 }, ['↓']);
+      var rm = h('button', { type: 'button', 'class': 'btn btn--sm btn--danger', 'aria-label': 'Remove' }, ['Remove']);
+      up.addEventListener('click', function () { citems.splice(i - 1, 0, citems.splice(i, 1)[0]); renderRows(); });
+      dn.addEventListener('click', function () { citems.splice(i + 1, 0, citems.splice(i, 1)[0]); renderRows(); });
+      rm.addEventListener('click', function () { citems.splice(i, 1); renderRows(); });
+      ul.appendChild(h('li', {}, [h('div', { 'class': 'er-main' }, body), h('div', { 'class': 'er-act' }, [up, dn, rm])]));
+    });
+  }
+  function openContent(name) {
+    say(''); cname = name; var S = SECTIONS[name];
+    $('[data-content-title]').textContent = S.title; $('[data-content-hint]').textContent = S.hint;
+    $('[data-content-view]').href = BASE + S.page;
+    var add = $('[data-content-add]'); while (add.firstChild) add.removeChild(add.firstChild);
+    function addBtn(label, fn) { var b = h('button', { type: 'button', 'class': 'btn btn--sm' }, [label]); b.addEventListener('click', fn); add.appendChild(b); }
+    if (name === 'gallery') {
+      addBtn('Add a Techbase photo', function () { openLibrary(function (n) { citems.push({ photo: n, alt: ((meta.photos || {})[n] || {}).alt || '' }); renderRows(); }); });
+      addBtn('Upload my own photo', function () { openUpload(function (r) { citems.push({ image: r.id, alt: r.alt }); renderRows(); }); });
+    } else if (name === 'partners') {
+      addBtn('Add a partner', function () { citems.push({ kind: 'school', name: '', place: '', logo: '' }); renderRows(); });
+    } else {
+      addBtn('Add a step', function () { citems.push({ t: '', d: '' }); renderRows(); });
+    }
+    setTabs(name); show('content'); loading.hidden = false; loading.hidden = true;
+    TB.siteContent.get(name).then(function (items) { citems = items ? items.map(function (x) { return Object.assign({}, x); }) : defaultsFor(name); renderRows(); });
+  }
+  $$('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { var t = b.getAttribute('data-tab'); if (t === 'posts') { setTabs('posts'); show('list'); } else openContent(t); });
+  });
+  $('[data-content-save]').addEventListener('click', function () {
+    var btn = this, lab = $('[data-label]', btn), items = [], bad = '';
+    citems.forEach(function (it, i) {
+      var c = {};
+      if (cname === 'gallery') { c = { alt: (it.alt || '').trim() }; if (it.photo) c.photo = it.photo; if (it.image) c.image = it.image; if (!c.alt) bad = 'Describe every photo in a few words (row ' + (i + 1) + ').'; }
+      else if (cname === 'partners') { c = { kind: it.kind === 'org' ? 'org' : 'school', name: (it.name || '').trim(), place: (it.place || '').trim() }; if (it.logo) c.logo = it.logo; if (it.image) c.image = it.image; if (!c.name) bad = 'Give every partner a name (row ' + (i + 1) + ').'; }
+      else { c = { t: (it.t || '').trim(), d: (it.d || '').trim() }; if (!c.t || !c.d) bad = 'Fill in the title and description of every step (row ' + (i + 1) + ').'; }
+      items.push(c);
+    });
+    if (bad) { say(bad); return; }
+    if (!items.length) { say('Add at least one item, or use “Restore the original”.'); return; }
+    btn.disabled = true; lab.textContent = 'Saving…';
+    TB.admin.saveContent(cname, items).then(function () { TB.toast('Saved'); say('Saved. The change is live on the site now.', true); })
+      .catch(function (er) { say(er.message); }).then(function () { btn.disabled = false; lab.textContent = 'Save changes'; });
+  });
+  $('[data-content-reset]').addEventListener('click', function () {
+    if (!window.confirm('Go back to the original version of this section? Your edits will be removed.')) return;
+    TB.admin.resetContent(cname).then(function () { TB.toast('Restored'); openContent(cname); say('Restored to the original.', true); }).catch(function (er) { say(er.message); });
   });
 })();

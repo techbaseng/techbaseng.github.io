@@ -139,6 +139,12 @@ TB.auth = {
   },
 };
 
+// ---- Editable website sections (gallery, partners, process). Public to read; only administrators can change them. ----
+TB.siteContent = {
+  get: (name) => getDoc(doc(db, 'siteContent', name)).then((s) => (s.exists() && Array.isArray(s.data().items) ? s.data().items : null)).catch(() => null),
+  image: (id) => getDoc(doc(db, 'postImages', id)).then((s) => (s.exists() ? s.data().data : null)).catch(() => null),
+};
+
 // ---- Blog administration (used only by the /admin/ page). Everything here is also enforced by firebase/firestore.rules. ----
 const POST_FIELDS = ['title', 'summary', 'body', 'date', 'published', 'coverPhoto', 'coverImage', 'coverAlt', 'thumb', 'author'];
 TB.admin = {
@@ -163,6 +169,8 @@ TB.admin = {
       await setDoc(doc(db, 'posts', slug), data, { merge: !isNew });
     });
   },
+  saveContent: (name, items) => wrap(() => setDoc(doc(db, 'siteContent', name), { items, updatedAt: serverTimestamp() })),
+  resetContent: (name) => wrap(() => deleteDoc(doc(db, 'siteContent', name))),
   deletePost: (slug) => wrap(() => deleteDoc(doc(db, 'posts', slug))),
   saveImage: (id, data, alt) => wrap(() => setDoc(doc(db, 'postImages', id), { data, alt: alt || '', createdAt: serverTimestamp() })),
   deleteImage: (id) => wrap(() => deleteDoc(doc(db, 'postImages', id))),

@@ -162,6 +162,64 @@
     status.insertAdjacentElement('afterend', box);
   }
 
+
+  /* ---- sections edited in the admin area (gallery, partners, process) replace the built-in version when saved ---- */
+  var liveEls = $$('[data-live]');
+  if (liveEls.length && document.body.getAttribute('data-accounts') === 'on') {
+    var BASE = document.body.getAttribute('data-root') || '';
+    var FB = { p: document.body.getAttribute('data-fb-project'), k: document.body.getAttribute('data-fb-key') };
+    // Reads one public document straight from Firestore's web address (no sign-in code needed); null when missing.
+    var rest = function (path) {
+      if (!FB.p || !FB.k) return Promise.resolve(null);
+      return fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(FB.p) + '/databases/(default)/documents/' + path + '?key=' + encodeURIComponent(FB.k))
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.fields ? d.fields : null; }).catch(function () { return null; });
+    };
+    var plain = function (v) {
+      if (!v) return null;
+      if ('stringValue' in v) return v.stringValue;
+      if ('mapValue' in v) { var o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(function (k) { o[k] = plain(f[k]); }); return o; }
+      if ('arrayValue' in v) return (v.arrayValue.values || []).map(plain);
+      return null;
+    };
+    var mk = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    var picture = function (it, size, alt) {
+      var img = mk('img'); img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
+      if (it.image) { rest('postImages/' + it.image).then(function (f) { if (f && f.data && f.data.stringValue) img.src = f.data.stringValue; }); }
+      else if (it.photo) img.src = BASE + 'assets/img/photos/' + it.photo + '-' + size + '.webp';
+      else if (it.logo) img.src = BASE + 'assets/img/partners/' + it.logo + '.webp';
+      return img;
+    };
+    var clear = function (el) { while (el.firstChild) el.removeChild(el.firstChild); };
+    var renderers = {
+      gallery: function (el, items) { clear(el); items.forEach(function (it, i) { var f = mk('figure', 'g' + (i + 1)); f.appendChild(picture(it, 960, it.alt)); el.appendChild(f); }); },
+      process: function (el, items) { clear(el); items.forEach(function (it, i) { var li = mk('li', 'reveal is-in'); li.appendChild(mk('span', 'n', (i < 9 ? '0' : '') + (i + 1))); li.appendChild(mk('h3', '', it.t)); li.appendChild(mk('p', '', it.d)); el.appendChild(li); }); },
+      partners: function (el, items) {
+        clear(el);
+        [['school', 'Partner schools'], ['org', 'Partner organisations']].forEach(function (g) {
+          var rows = items.filter(function (it) { return (it.kind === 'org' ? 'org' : 'school') === g[0]; });
+          if (!rows.length) return;
+          el.appendChild(mk('h3', 'group-label', g[1]));
+          var ul = mk('ul', 'partner-grid');
+          rows.forEach(function (it) {
+            var li = mk('li', 'reveal is-in'), tile = mk('span', 'logo-tile'); tile.appendChild(picture(it, 480, it.name + ' logo')); li.appendChild(tile);
+            li.appendChild(mk('b', '', it.name)); if (it.place) li.appendChild(mk('small', '', it.place)); ul.appendChild(li);
+          });
+          el.appendChild(ul);
+        });
+      },
+      'partners-marquee': function (el, items) {
+        clear(el);
+        [0, 1].forEach(function (rep) { items.forEach(function (it) { var li = mk('li'); var im = picture(it, 480, rep ? '' : it.name + ' logo'); li.appendChild(im); if (rep) li.setAttribute('aria-hidden', 'true'); el.appendChild(li); }); });
+      }
+    };
+    var cache = {};
+    liveEls.forEach(function (el) {
+      var name = el.getAttribute('data-live'), key = name === 'partners-marquee' ? 'partners' : name;
+      cache[key] = cache[key] || rest('siteContent/' + key).then(function (f) { var items = f && f.items ? plain(f.items) : null; return items && items.length ? items : null; });
+      cache[key].then(function (items) { if (items && renderers[name]) renderers[name](el, items); });
+    });
+  }
+
   $$('form[data-form]').forEach(function (form) {
     var status = $('[data-status]', form), btn = $('button[type="submit"]', form), label = $('[data-label]', btn);
     var say = function (msg, kind) { status.textContent = msg; status.className = 'form-status' + (kind ? ' is-' + kind : ''); };
