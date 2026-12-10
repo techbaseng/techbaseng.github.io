@@ -166,7 +166,7 @@
   /* ---- sections edited in the admin area (gallery, partners, process) replace the built-in version when saved ---- */
   var liveEls = $$('[data-live]');
   if (liveEls.length && document.body.getAttribute('data-accounts') === 'on') {
-    var BASE = document.body.getAttribute('data-root') || '';
+    var BASE = (document.body.getAttribute('data-root') || '').replace(/[^a-z0-9_.\/-]/gi, '');
     var FB = { p: document.body.getAttribute('data-fb-project'), k: document.body.getAttribute('data-fb-key') };
     // Reads one public document straight from Firestore's web address (no sign-in code needed); null when missing.
     var rest = function (path) {
