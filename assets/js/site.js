@@ -182,11 +182,12 @@
       return null;
     };
     var mk = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    var safe = /^[a-z0-9_-]+$/i; // file names saved in the admin area can only be plain names
     var picture = function (it, size, alt) {
       var img = mk('img'); img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
-      if (it.image) { rest('postImages/' + it.image).then(function (f) { if (f && f.data && f.data.stringValue) img.src = f.data.stringValue; }); }
-      else if (it.photo) img.src = BASE + 'assets/img/photos/' + it.photo + '-' + size + '.webp';
-      else if (it.logo) img.src = BASE + 'assets/img/partners/' + it.logo + '.webp';
+      if (it.image) { rest('postImages/' + it.image).then(function (f) { if (f && f.data && /^data:image\//.test(f.data.stringValue || '')) img.src = f.data.stringValue; }); }
+      else if (safe.test(it.photo || '')) img.src = BASE + 'assets/img/photos/' + it.photo + '-' + size + '.webp';
+      else if (safe.test(it.logo || '')) img.src = BASE + 'assets/img/partners/' + it.logo + '.webp';
       return img;
     };
     var clear = function (el) { while (el.firstChild) el.removeChild(el.firstChild); };
