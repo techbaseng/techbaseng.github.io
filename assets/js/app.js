@@ -388,9 +388,21 @@
       });
     }
   }
+  // Only the site owner (someone listed in the admins collection) sees an Admin link; everyone else sees nothing extra.
+  function showAdminLink(user) {
+    if (!user || !window.TB.admin || !window.TB.admin.isAdmin) return;
+    window.TB.admin.isAdmin().then(function (ok) {
+      if (!ok || window.TB.user !== user) return;
+      var pop = document.querySelector('.acct-pop'), out = pop && pop.querySelector('[data-signout]');
+      if (out && !pop.querySelector('[data-admin-link]')) pop.insertBefore(h('a', { href: BASE + 'admin/index.html', 'data-admin-link': true }, ['Admin']), out);
+      var ms = document.querySelector('[data-menu-auth]');
+      if (ms && !ms.querySelector('[data-admin-link]')) ms.insertBefore(h('a', { href: BASE + 'admin/index.html', 'data-admin-link': true }, ['Admin']), ms.firstChild);
+    });
+  }
   function announce(user) {
     window.TB.user = user;
     renderAuth(user, false);
+    showAdminLink(user);
     applyGate(user);
     try { document.dispatchEvent(new CustomEvent('tb:auth', { detail: { user: user } })); } catch (e) { /* ignore */ }
   }
