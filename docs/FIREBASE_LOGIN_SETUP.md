@@ -164,3 +164,7 @@ The free Spark plan allows about 50,000 reads and 20,000 writes per day, and ple
 ## Custom domain (techbasengr.com.ng)
 
 In Firebase **Authentication > Settings > Authorized domains** add `techbasengr.com.ng` and `www.techbasengr.com.ng`. If the browser API key has website restrictions in Google Cloud, add `techbasengr.com.ng/*` and `www.techbasengr.com.ng/*` and keep the existing entries.
+
+## Editing the gallery, partners and "How we work" from the admin page
+
+The admin page (`/admin/`) has tabs for these sections. Saving them needs the newest rules, so after this change is merged copy the whole of `firebase/firestore.rules` into Firebase > Firestore Database > Rules and click **Publish**. Until you do, saving shows a permission error and the site keeps showing the built-in version.
