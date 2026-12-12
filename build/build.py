@@ -36,6 +36,7 @@ NAV = [
     {"label": "Portfolio", "href": "portfolio/", "key": "portfolio"},
     {"label": "About", "href": "about/", "key": "about"},
     {"label": "Blog", "href": "blog/", "key": "blog"},
+    {"label": "Holiday Task", "href": "holiday-task/", "key": "holiday"},
 ]
 GALLERY_SHOTS = ["kbis-young-learners", "community-class", "instructor-teaching", "rise-conference-speaker", "bmhs-class", "girl-day-group",
                  "kbis-robotics-class", "holiday-session", "spelling-winner", "community-robotics", "girls-coding-session",
@@ -292,6 +293,7 @@ def main() -> int:
         ("tools.html", "tools/", "Tools and resources built by Techbase", "Free tools and guides built by Techbase: the STEM Academy, an AI prompt library, career and Android guides and climate resources.", None, "Tools", "Free tools, guides and resources built by Techbase"),
         ("contact.html", "contact/", "Contact Techbase: start a conversation", "Contact Techbase Consultant Services in Moniya, Ibadan by WhatsApp, phone, email or the enquiry form.", "contact", "Contact", "Send an enquiry, call, email or WhatsApp"),
         ("careers.html", "careers/", "Careers: join the Techbase team", "Join Techbase as a STEM instructor, developer or curriculum designer and help Nigerian learners build digital skills.", "about", "Careers", "Apply to teach or build with Techbase"),
+        ("holiday_task.html", "holiday-task/", "Holiday Task: a free coding challenge for Primary 1 to SS3", "A free holiday coding challenge from Techbase for children in Primary 1 to SS3: robot coding levels, a timed practice exam and a Python cheat sheet.", "holiday", "Holiday Task", "A free holiday coding challenge for children"),
         ("privacy.html", "privacy/", "Privacy: how this website handles your data", "A plain-language description of what the Techbase website stores, where, and the choices you have.", None, "Privacy", "How this website handles your data"),
     ]
     for tpl, path, title, desc, nav, label, sdesc in simple_pages:
@@ -330,6 +332,14 @@ def main() -> int:
                        {"@type": "ListItem", "position": 3, "name": e["title"], "item": f"{base_url}/portfolio/{e['slug']}/"}]}]},
                **company_ctx)
         add_search("event", "Portfolio", e["title"], e["location"], f"portfolio/{e['slug']}/index.html")
+
+    # Holiday Task practice tool: a complete single-file page, copied exactly as supplied (never edited by the build)
+    lab_src = CONTENT / "holiday-task" / "olympiad-practice-lab.html"
+    lab_out = DIST / "holiday-task" / "olympiad-practice-lab" / "index.html"
+    lab_out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(lab_src, lab_out)
+    sitemap.append(f"{base_url}/holiday-task/olympiad-practice-lab/")
+    add_search("page", "Holiday Task", "Olympiad Practice Lab", "Arena Lab, Challenge Mock and a Python cheat sheet", "holiday-task/olympiad-practice-lab/index.html")
 
     # blog
     render("blog.html", "blog/index.html", title="Blog: coding, robotics and AI guides for Nigerian parents and teachers", description="Practical guides on why children should learn to code, robotics for schools, AI for teachers and the STEM skills Nigerian children need for 2030.",
