@@ -212,26 +212,69 @@ def cover_art(title: str, slug: str) -> dict:
     return {"theme": "tech", "icon": "bulb", "label": "Technology"}
 
 
-def stock_cover(title: str, slug: str, theme: str, pool: dict) -> dict | None:
-    """A free stock photo (hosted by Pexels) for posts with no photo of their own, picked by topic and spread out by slug."""
-    text = f"{title} {slug}".lower()
-    key = theme
-    if re.search(r"parent|family|child safety|at home|kids", text):
-        key = "family"
-    elif re.search(r"girl|women|woman|her ", text):
-        key = "women"
-    options = pool.get(key) or pool.get("tech") or []
-    if not options:
-        return None
-    pick = options[sum(map(ord, slug)) % len(options)]
-    pid = int(pick["id"])
-    return {"url": f"https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=900", "alt": pick["alt"], "page": f"https://www.pexels.com/photo/{pid}/"}
+_COVER_COLOURS = {  # theme -> (dark, light) gradient ends
+    "ai": ((24, 20, 92), (122, 92, 255)),
+    "coding": ((10, 38, 96), (35, 71, 230)),
+    "robotics": ((8, 70, 78), (20, 178, 160)),
+    "security": ((18, 24, 48), (70, 92, 160)),
+    "learning": ((20, 80, 56), (60, 180, 110)),
+    "milestone": ((110, 40, 20), (240, 140, 50)),
+    "tech": ((16, 40, 84), (50, 120, 220)),
+}
+
+
+def make_cover(slug: str, theme: str, out: Path) -> None:
+    """An abstract cover image that is different for every post (shapes and colours come from the slug) and is always served from this site."""
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+
+    rnd = random.Random(slug)
+    dark, light = _COVER_COLOURS.get(theme, _COVER_COLOURS["tech"])
+    w, h = 1200, 675
+    shift = rnd.randint(-18, 18)
+    dark = tuple(max(0, min(255, c + shift)) for c in dark)
+    base = Image.new("RGB", (w, h), dark)
+    px = base.load()
+    for y in range(h):
+        for x in range(0, w):
+            t = (x / w * 0.7 + y / h * 0.3)
+            px[x, y] = tuple(int(dark[k] + (light[k] - dark[k]) * t) for k in range(3))
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    kind = rnd.choice(["orbs", "grid", "rings", "bars"])
+    if kind == "orbs":
+        for _ in range(rnd.randint(5, 8)):
+            r = rnd.randint(70, 260); cx = rnd.randint(-50, w + 50); cy = rnd.randint(-50, h + 50)
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, rnd.randint(14, 48)))
+    elif kind == "grid":
+        gap = rnd.choice([48, 60, 72]); ox, oy = rnd.randint(0, gap), rnd.randint(0, gap)
+        for gx in range(ox - gap, w + gap, gap):
+            for gy in range(oy - gap, h + gap, gap):
+                rr = 3 if rnd.random() > .15 else 7
+                d.ellipse((gx - rr, gy - rr, gx + rr, gy + rr), fill=(255, 255, 255, 90 if rr == 3 else 170))
+        cx, cy, r = rnd.randint(200, 1000), rnd.randint(150, 520), rnd.randint(140, 240)
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 34))
+    elif kind == "rings":
+        cx, cy = rnd.randint(250, 950), rnd.randint(200, 480)
+        for k in range(rnd.randint(5, 9)):
+            r = 60 + k * rnd.randint(42, 58)
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, max(24, 110 - k * 12)), width=rnd.choice([3, 5, 8]))
+    else:
+        bw = rnd.choice([56, 72, 90]); x = rnd.randint(-bw, 0)
+        while x < w:
+            bh = rnd.randint(120, 520)
+            d.rounded_rectangle((x, h - bh, x + bw - 14, h + 30), radius=14, fill=(255, 255, 255, rnd.randint(22, 64)))
+            x += bw
+        cx, cy, r = rnd.randint(700, 1050), rnd.randint(110, 260), rnd.randint(70, 120)
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 60))
+    layer = layer.filter(ImageFilter.GaussianBlur(1.2))
+    img = Image.alpha_composite(base.convert("RGBA"), layer).convert("RGB")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out, "WEBP", quality=82)
 
 
 def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
     items = []
-    pool_path = CONTENT / "stock_covers.json"
-    pool = json.loads(pool_path.read_text(encoding="utf8")) if pool_path.exists() and kind == "blog" else {}
     for path in sorted((CONTENT / folder).glob("*.md")):
         meta, body = parse_front_matter(path.read_text(encoding="utf8"))
         words = len(re.findall(r"\w+", body))
@@ -250,7 +293,7 @@ def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
             "reading": max(1, math.ceil(words / 200)),
         }
         item["art"] = cover_art(item["title"], item["slug"])
-        item["stock"] = None if item["image"] else stock_cover(item["title"], item["slug"], item["art"]["theme"], pool)
+        item["stock"] = None if (item["image"] or item.get("cover_file")) or kind != "blog" else {"url": f"assets/img/covers/{item['slug']}.webp", "alt": ""}
         if item["image"] and item["image"] not in photos:
             raise ValueError(f"{path.name}: unknown photo '{item['image']}' (add it to content/photos)")
         items.append(item)

@@ -93,7 +93,7 @@ def build_csp(theme_hash: str, fb: dict | None) -> str:
         "script-src " + " ".join(scripts),
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
-        "img-src 'self' data: https://images.pexels.com",
+        "img-src 'self' data:",
         "connect-src " + " ".join(connect),
         "worker-src 'self'",
         "manifest-src 'self'",
@@ -341,6 +341,9 @@ def main() -> int:
             cm.make_og_from_photo(p["image"], DIST / og_rel)
         elif p.get("cover_file"):
             cm.make_og_from_file(DIST / p["cover_file"], DIST / og_rel)
+        elif p.get("stock"):
+            cm.make_cover(p["slug"], p["art"]["theme"], DIST / p["stock"]["url"])
+            cm.make_og_from_file(DIST / p["stock"]["url"], DIST / og_rel)
         else:
             og_rel = "assets/img/og/company.png"
         lo = max(0, min(i - 1, len(posts) - 4))   # posts published around the same time
