@@ -212,8 +212,26 @@ def cover_art(title: str, slug: str) -> dict:
     return {"theme": "tech", "icon": "bulb", "label": "Technology"}
 
 
+def stock_cover(title: str, slug: str, theme: str, pool: dict) -> dict | None:
+    """A free stock photo (hosted by Pexels) for posts with no photo of their own, picked by topic and spread out by slug."""
+    text = f"{title} {slug}".lower()
+    key = theme
+    if re.search(r"parent|family|child safety|at home|kids", text):
+        key = "family"
+    elif re.search(r"girl|women|woman|her ", text):
+        key = "women"
+    options = pool.get(key) or pool.get("tech") or []
+    if not options:
+        return None
+    pick = options[sum(map(ord, slug)) % len(options)]
+    pid = int(pick["id"])
+    return {"url": f"https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=900", "alt": pick["alt"], "page": f"https://www.pexels.com/photo/{pid}/"}
+
+
 def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
     items = []
+    pool_path = CONTENT / "stock_covers.json"
+    pool = json.loads(pool_path.read_text(encoding="utf8")) if pool_path.exists() and kind == "blog" else {}
     for path in sorted((CONTENT / folder).glob("*.md")):
         meta, body = parse_front_matter(path.read_text(encoding="utf8"))
         words = len(re.findall(r"\w+", body))
@@ -232,6 +250,7 @@ def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
             "reading": max(1, math.ceil(words / 200)),
         }
         item["art"] = cover_art(item["title"], item["slug"])
+        item["stock"] = None if item["image"] else stock_cover(item["title"], item["slug"], item["art"]["theme"], pool)
         if item["image"] and item["image"] not in photos:
             raise ValueError(f"{path.name}: unknown photo '{item['image']}' (add it to content/photos)")
         items.append(item)
