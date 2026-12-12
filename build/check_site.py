@@ -13,7 +13,8 @@ from bs4 import BeautifulSoup
 DIST = Path(__file__).resolve().parent.parent / "dist"
 errors, warns = [], []
 redirect_pages = {DIST / k / "index.html" for k in json.loads((DIST / "redirects.json").read_text(encoding="utf8"))} if (DIST / "redirects.json").exists() else set()
-pages = sorted(p for p in DIST.rglob("*.html") if p not in redirect_pages)  # redirect stubs are checked separately below
+STANDALONE = {DIST / "holiday-task" / "olympiad-practice-lab" / "index.html"}  # complete single-file tools, kept exactly as supplied
+pages = sorted(p for p in DIST.rglob("*.html") if p not in redirect_pages and p not in STANDALONE)  # redirect stubs are checked separately below
 JS_ANCHORS = {"signup"}  # panels created by the sign-in page script
 ids_cache = {}
 

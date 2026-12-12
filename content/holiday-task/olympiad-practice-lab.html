@@ -1,0 +1,2509 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Olympiad Practice Lab</title>
+<meta name="claude:search" content="Olympiad Practice Lab by Techbase Consultant Services. A free coding practice site for Primary 1 to SS3 students: pick a grade band, then use Arena Lab robot coding levels (click blocks or Python), a timed Challenge Mock practice exam with questions for that band, and a cheat sheet. Works best on a desktop or laptop.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a practice desk. Top bar, three tabs, then a two-pane workspace
+   (board + editor for the arena, question card + palette for the mock) on graph-paper surfaces. */
+:root {
+  --bg: #F1F4FA;
+  --surface: #FFFFFF;
+  --surface-2: #E9EEF8;
+  --ink: #101B33;
+  --muted: #55627F;
+  --line: #CFD7E8;
+  --grid: #E1E7F3;
+  --accent: #2845F5;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3E8FF;
+  --robot: #F0A000;
+  --good: #0B8A68;
+  --good-soft: #D9F2EA;
+  --bad: #C7303D;
+  --bad-soft: #FBE3E5;
+  --warn: #9A6200;
+  --warn-soft: #FFF0CE;
+  --ogre: #5C8F3A;
+  --code-bg: #F7F9FD;
+  --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1122; --surface: #131B33; --surface-2: #1B2646; --ink: #E6ECFA; --muted: #9BA8C7; --line: #28345A; --grid: #1A2444;
+    --accent: #8BA0FF; --accent-ink: #0B1122; --accent-soft: #212E5E; --robot: #FFB52E;
+    --good: #3FD3A8; --good-soft: #12372F; --bad: #FF8A94; --bad-soft: #43202A; --warn: #FFC95C; --warn-soft: #3D2F10;
+    --ogre: #86C15C; --code-bg: #0F1730; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1122; --surface: #131B33; --surface-2: #1B2646; --ink: #E6ECFA; --muted: #9BA8C7; --line: #28345A; --grid: #1A2444;
+  --accent: #8BA0FF; --accent-ink: #0B1122; --accent-soft: #212E5E; --robot: #FFB52E;
+  --good: #3FD3A8; --good-soft: #12372F; --bad: #FF8A94; --bad-soft: #43202A; --warn: #FFC95C; --warn-soft: #3D2F10;
+  --ogre: #86C15C; --code-bg: #0F1730; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.2; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.shell { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--muted); }
+
+/* top bar */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.brand h1 { font-size: 26px; letter-spacing: -0.01em; }
+.brand p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.tabs { display: flex; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { display: inline-block; padding: 10px 16px; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+.view { margin-top: 20px; }
+.view[hidden] { display: none; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 16px; font-weight: 600; min-height: 40px; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.quiet { background: transparent; }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.panel-pad { padding: 16px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+
+/* ARENA */
+.arena { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: start; }
+.levels { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.levels h2 { font-size: 15px; margin-bottom: 2px; }
+.lv { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.lv:hover { border-color: var(--accent); }
+.lv[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.lv .n { font-family: var(--font-head); font-weight: 700; font-size: 18px; color: var(--accent); }
+.lv .t { font-weight: 600; font-size: 14px; line-height: 1.25; }
+.lv .c { font-size: 12px; color: var(--muted); }
+.stars { font-size: 13px; letter-spacing: 1px; color: var(--robot); white-space: nowrap; }
+.stars .off { color: var(--line); }
+.stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.brief h2 { font-size: 22px; }
+.brief p.txt { margin-top: 8px; max-width: 62ch; }
+.goals { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.goals li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.goals .box { flex: none; width: 18px; height: 18px; border: 2px solid var(--line); border-radius: 5px; margin-top: 2px; display: grid; place-items: center; font-size: 12px; font-weight: 700; line-height: 1; }
+.goals li.done .box { background: var(--good); border-color: var(--good); color: #fff; }
+.goals li.fail .box { border-color: var(--bad); }
+.limit { margin-top: 10px; font-size: 13px; }
+.board-card { padding: 12px; }
+.board-wrap { background-color: var(--surface); border-radius: 8px; overflow: hidden; }
+.board-wrap svg { display: block; width: 100%; height: auto; }
+.hud { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 10px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.hud b { font-family: var(--font-head); font-size: 16px; }
+.hpbar { display: inline-block; width: 90px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; vertical-align: middle; margin-left: 6px; }
+.hpbar i { display: block; height: 100%; background: var(--good); width: 100%; transition: width 0.12s linear; }
+.editor-card { overflow: hidden; }
+.editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.editor-head .title { font-weight: 600; font-size: 13px; }
+.editor { display: grid; grid-template-columns: 44px minmax(0, 1fr); background: var(--code-bg); }
+.gutter { overflow: hidden; text-align: right; padding: 12px 8px 12px 0; font: 14px/22px var(--font-mono); color: var(--muted); background: var(--surface-2); user-select: none; height: 330px; }
+.gutter div { height: 22px; padding-right: 2px; }
+.gutter div.err { background: var(--bad); color: #fff; border-radius: 0 4px 4px 0; font-weight: 700; }
+#code { display: block; width: 100%; height: 330px; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--ink); font: 14px/22px var(--font-mono); padding: 12px 12px; white-space: pre; overflow: auto; tab-size: 4; min-height: 200px; }
+#code:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 0; }
+.editor-foot { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.editor-foot .tipline { font-size: 12px; color: var(--muted); }
+.console { padding: 14px 16px; min-height: 96px; }
+.console h3 { font-size: 15px; margin-bottom: 8px; }
+.msg { border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+.msg.err { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.msg.ok { background: var(--good-soft); border-left: 4px solid var(--good); }
+.msg.info { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+.msg b { font-weight: 600; }
+.printed { margin-top: 8px; font: 13px/1.5 var(--font-mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; max-height: 140px; overflow: auto; }
+.starlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pre { font: 13px/1.55 var(--font-mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; margin: 8px 0 0; }
+.hintbox { margin-top: 10px; font-size: 14px; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+
+/* MOCK */
+.intro-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+.intro h2 { font-size: 26px; }
+.intro .lead { margin-top: 8px; max-width: 60ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 16px; }
+.fact { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.fact b { display: block; font-family: var(--font-head); font-size: 22px; }
+.fact span { font-size: 12.5px; color: var(--muted); }
+.bands { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.exam { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
+.exam-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.timer { font-family: var(--font-head); font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; }
+.timer.low { color: var(--warn); }
+.timer.crit { color: var(--bad); }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 7px 14px; font-weight: 600; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.qcard { padding: 20px; min-height: 360px; }
+.qmeta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.qnum { font-family: var(--font-head); font-weight: 700; font-size: 15px; }
+.qtext { margin-top: 12px; font-size: 18px; line-height: 1.45; max-width: 64ch; }
+.qcode { margin-top: 12px; max-width: 70ch; }
+.opts { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; max-width: 560px; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; width: 100%; font-size: 15.5px; }
+.opt:hover { border-color: var(--accent); }
+.opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.opt .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
+.opt[aria-checked="true"] .dot { border-color: var(--accent); }
+.opt[aria-checked="true"] .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.opt .lt { font-family: var(--font-mono); font-weight: 700; color: var(--muted); }
+.ans-input { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.ans-input label { font-weight: 600; font-size: 14px; }
+.ans-input input { font: 500 17px var(--font-mono); padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; }
+.ans-input input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.ans-input small { color: var(--muted); font-size: 12.5px; }
+.qnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.palette { padding: 14px; }
+.palette h3 { font-size: 15px; }
+.pgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.pq { aspect-ratio: 1; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; position: relative; padding: 0; min-height: 36px; }
+.pq.answered { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.pq.flag::after { content: ""; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--robot); }
+.pq[aria-current="true"] { outline: 3px solid var(--accent); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.pace { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.confirm { margin-top: 12px; }
+.score-row { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center; }
+.bigscore { font-family: var(--font-head); font-weight: 700; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+.bigscore small { font-size: 26px; color: var(--muted); font-weight: 500; }
+.topics { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.trow { display: grid; grid-template-columns: 110px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 14px; }
+.track { height: 12px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--good); border-radius: 99px; }
+.track i.mid { background: var(--robot); }
+.track i.low { background: var(--bad); }
+.trow .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.review { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.ritem { border: 1px solid var(--line); border-left-width: 5px; border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+.ritem.right { border-left-color: var(--good); }
+.ritem.wrong { border-left-color: var(--bad); }
+.ritem .rq { font-weight: 600; margin-top: 6px; }
+.ritem .rline { font-size: 14px; margin-top: 6px; }
+.ritem .why { font-size: 14px; margin-top: 6px; color: var(--muted); }
+
+/* CHEAT SHEET */
+.cs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.cs-grid .wide { grid-column: 1 / -1; }
+.panel h2 { font-size: 19px; }
+.tbl-wrap { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td code, .rules code, .plan code { font-family: var(--font-mono); font-size: 13px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+.rules, .plan { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; }
+.checklist { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.checklist label { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; cursor: pointer; }
+.checklist input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--accent); flex: none; }
+.foot { margin-top: 36px; font-size: 12.5px; color: var(--muted); max-width: 80ch; }
+
+@media (max-width: 1100px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .intro-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .arena { grid-template-columns: minmax(0, 1fr); }
+  .levels { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+  .levels h2 { display: none; }
+  .lv { flex: none; width: 188px; scroll-snap-align: start; }
+  .exam { grid-template-columns: minmax(0, 1fr); }
+  .exam .palette { order: -1; }
+}
+@media (max-width: 520px) {
+  .shell { padding-top: 14px; }
+  .brand h1 { font-size: 22px; }
+  .qcard { padding: 14px; }
+  .qtext { font-size: 17px; }
+  #code, .ans-input input { font-size: 16px; }
+  .pgrid { grid-template-columns: repeat(6, 1fr); }
+  .trow { grid-template-columns: 84px minmax(0, 1fr) 40px; }
+  .bigscore { font-size: 52px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* grade bands and click-to-code blocks */
+.bandbar { margin-top: 18px; }
+.bandbar .eyebrow { margin-bottom: 8px; }
+.bands-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.bandbtn { display: flex; flex-direction: column; gap: 2px; text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 64px; }
+.bandbtn b { font-family: var(--font-head); font-size: 15px; }
+.bandbtn span { font-size: 12px; color: var(--muted); }
+.bandbtn:hover { border-color: var(--accent); }
+.bandbtn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+.bandbtn[aria-pressed="true"] b { color: var(--accent); }
+.bandnote { margin-top: 10px; font-size: 14px; color: var(--muted); max-width: 90ch; }
+.blocks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.blocks[hidden] { display: none; }
+.blocks .lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+.blk { border: 1.5px solid var(--line); background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 8px 14px; font-weight: 700; min-height: 44px; font-size: 15px; }
+.blk:hover { border-color: var(--accent); }
+.blk.num { background: var(--surface); color: var(--ink); min-width: 44px; padding: 8px 10px; }
+.blk.num[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.blk.quiet { background: transparent; color: var(--muted); }
+@media (max-width: 900px) { .bands-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .bands-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* celebration and sound */
+.toast { position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top, 0px)); transform: translate(-50%, -140%); z-index: 50; max-width: min(92vw, 460px); padding: 12px 20px; border-radius: 14px; font-family: var(--font-head); font-weight: 700; font-size: 17px; text-align: center; box-shadow: 0 8px 28px rgba(16, 27, 51, 0.25); transition: transform 0.35s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none; }
+.toast.show { transform: translate(-50%, 0); }
+.toast.win { background: var(--good); color: #fff; }
+.toast.try { background: var(--warn-soft); color: var(--warn); border: 1.5px solid var(--warn); }
+.fxcanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 49; }
+.msg.ok { animation: pop 0.5s cubic-bezier(.2, 1.5, .4, 1); }
+.msg.err, .msg.info.shake { animation: shake 0.4s; }
+@keyframes pop { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+</style>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <h1>Olympiad Practice Lab</h1>
+      <p>Coding practice for Primary 1 to SS3. Pick your level and get the right Arena levels, mock questions and cheat sheet. Free to use, no account needed.</p>
+    </div>
+    <button class="btn quiet" id="btn-sound" type="button" aria-pressed="true">🔊 Sound on</button>
+  </header>
+
+  <div class="bandbar" id="bandbar"></div>
+
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="#arena" data-tab="arena">Arena Lab</a>
+    <a class="tab" href="#challenges" data-tab="challenges">Challenge Mock</a>
+    <a class="tab" href="#cheatsheet" data-tab="cheatsheet">Cheat Sheet</a>
+  </nav>
+
+  <!-- ===================== ARENA ===================== -->
+  <section class="view" id="view-arena" aria-label="Arena Lab">
+    <div class="arena">
+      <aside class="levels" id="levels" aria-label="Levels"></aside>
+      <div class="stage">
+        <div class="col">
+          <div class="panel panel-pad brief" id="brief"></div>
+          <div class="panel board-card">
+            <div class="board-wrap" id="board" aria-label="Game board"></div>
+            <div class="hud" id="hud" aria-live="off"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="panel editor-card">
+            <div class="editor-head">
+              <span class="title">Your Python code</span>
+              <span class="chip" id="lang-chip">Python</span>
+            </div>
+            <div class="blocks" id="blocks" hidden></div>
+            <div class="editor">
+              <div class="gutter" id="gutter" aria-hidden="true"></div>
+              <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor"></textarea>
+            </div>
+            <div class="editor-foot">
+              <div class="btn-row">
+                <button class="btn primary" id="btn-run" type="button">Run code</button>
+                <button class="btn" id="btn-skip" type="button" hidden>Skip to end</button>
+                <button class="btn quiet" id="btn-reset" type="button">Reset code</button>
+              </div>
+              <span class="tipline">Ctrl+Enter runs. Tab adds 4 spaces; Esc then Tab leaves the editor.</span>
+            </div>
+          </div>
+          <div class="panel console" id="console" aria-live="polite">
+            <h3>Results</h3>
+            <p class="muted">Press Run code to watch your hero follow your instructions.</p>
+          </div>
+          <div class="panel panel-pad" id="helps">
+            <div class="btn-row">
+              <button class="btn" id="btn-hint" type="button">Show hint</button>
+              <button class="btn" id="btn-sol" type="button" disabled>Reference solution</button>
+            </div>
+            <div id="help-out"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CHALLENGES ===================== -->
+  <section class="view" id="view-challenges" aria-label="Challenge Mock" hidden></section>
+
+  <!-- ===================== CHEAT SHEET ===================== -->
+  <section class="view" id="view-cheatsheet" aria-label="Cheat Sheet" hidden></section>
+
+  <p class="foot">Unofficial practice material. It is not made by or connected to CodeCombat, Codementum or the Coding Olympiad, and the real exam screens, commands and questions will differ. The format notes come from the organiser's public website and the student's own exam dashboard. Check the official instructions before exam day.</p>
+</div>
+
+<script>
+/* Olympiad Practice Lab engine: a small Python-subset interpreter plus a hero arena simulator.
+   No eval or new Function is used, so it runs inside a locked-down artifact frame. */
+(function (root) {
+  'use strict';
+
+  /* ---------------------------------------------------------------- errors */
+  class PyError extends Error {
+    constructor(kind, msg, line) { super(msg); this.kind = kind; this.line = line || null; }
+  }
+  class StopSim extends Error {
+    constructor(reason) { super(reason); this.reason = reason; }
+  }
+
+  /* ------------------------------------------------------------- tokenizer */
+  const TWO = ['==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%=', '//', '**'];
+  const ONE = '+-*/%<>=()[],:.';
+
+  function tokenize(src) {
+    const lines = src.replace(/\r\n?/g, '\n').split('\n');
+    const tokens = [];
+    const indents = [0];
+    let depth = 0;
+    let openLine = 0;
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li];
+      const lineNo = li + 1;
+      let i = 0;
+      if (depth === 0) {
+        let col = 0;
+        while (i < line.length && (line[i] === ' ' || line[i] === '\t')) { col += line[i] === '\t' ? 4 : 1; i++; }
+        if (i >= line.length || line[i] === '#') continue;
+        if (col > indents[indents.length - 1]) {
+          indents.push(col);
+          tokens.push({ t: 'INDENT', line: lineNo });
+        } else {
+          while (col < indents[indents.length - 1]) { indents.pop(); tokens.push({ t: 'DEDENT', line: lineNo }); }
+          if (col !== indents[indents.length - 1]) {
+            throw new PyError('IndentationError', 'The spaces at the start of line ' + lineNo + ' do not line up with the lines above it.', lineNo);
+          }
+        }
+      }
+      while (i < line.length) {
+        const c = line[i];
+        if (c === ' ' || c === '\t') { i++; continue; }
+        if (c === '#') break;
+        if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(line[i + 1] || ''))) {
+          let j = i;
+          while (j < line.length && /[0-9.]/.test(line[j])) j++;
+          tokens.push({ t: 'NUM', v: parseFloat(line.slice(i, j)), line: lineNo });
+          i = j; continue;
+        }
+        if (/[A-Za-z_]/.test(c)) {
+          let j = i;
+          while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+          tokens.push({ t: 'NAME', v: line.slice(i, j), line: lineNo });
+          i = j; continue;
+        }
+        if (c === '"' || c === "'") {
+          let j = i + 1, s = '';
+          while (j < line.length && line[j] !== c) {
+            if (line[j] === '\\' && j + 1 < line.length) {
+              const n = line[j + 1];
+              s += n === 'n' ? '\n' : n === 't' ? '\t' : n;
+              j += 2;
+            } else { s += line[j]; j++; }
+          }
+          if (j >= line.length) throw new PyError('SyntaxError', 'The text on line ' + lineNo + ' is missing its closing quote (' + c + ').', lineNo);
+          tokens.push({ t: 'STR', v: s, line: lineNo });
+          i = j + 1; continue;
+        }
+        const two = line.substr(i, 2);
+        if (TWO.indexOf(two) >= 0) { tokens.push({ t: 'OP', v: two, line: lineNo }); i += 2; continue; }
+        if (ONE.indexOf(c) >= 0) {
+          if (c === '(' || c === '[') { if (depth === 0) openLine = lineNo; depth++; }
+          if (c === ')' || c === ']') {
+            depth--;
+            if (depth < 0) throw new PyError('SyntaxError', 'There is an extra "' + c + '" on line ' + lineNo + '.', lineNo);
+          }
+          tokens.push({ t: 'OP', v: c, line: lineNo });
+          i++; continue;
+        }
+        if (c === '{' || c === '}') throw new PyError('SyntaxError', 'Curly brackets { } are not used in this practice lab (line ' + lineNo + ').', lineNo);
+        throw new PyError('SyntaxError', 'Python does not understand the symbol "' + c + '" on line ' + lineNo + '.', lineNo);
+      }
+      if (depth === 0) tokens.push({ t: 'NEWLINE', line: lineNo });
+    }
+    if (depth > 0) throw new PyError('SyntaxError', 'The bracket opened on line ' + openLine + ' is never closed. Add the missing ) or ].', openLine);
+    const last = lines.length;
+    while (indents.length > 1) { indents.pop(); tokens.push({ t: 'DEDENT', line: last }); }
+    tokens.push({ t: 'EOF', line: last });
+    return tokens;
+  }
+
+  /* ---------------------------------------------------------------- parser */
+  const RESERVED = ['if', 'elif', 'else', 'while', 'for', 'in', 'def', 'return', 'pass', 'break', 'continue', 'and', 'or', 'not', 'True', 'False', 'None', 'import', 'from', 'global'];
+  const AUG = ['+=', '-=', '*=', '/=', '%='];
+
+  class Parser {
+    constructor(tokens) { this.t = tokens; this.p = 0; }
+    peek() { return this.t[this.p]; }
+    next() { return this.t[this.p++]; }
+    isOp(v) { const k = this.peek(); return k.t === 'OP' && k.v === v; }
+    isName(v) { const k = this.peek(); return k.t === 'NAME' && k.v === v; }
+    describe(k) {
+      if (k.t === 'NEWLINE') return 'the end of the line';
+      if (k.t === 'EOF') return 'the end of your code';
+      if (k.t === 'INDENT') return 'extra spaces';
+      if (k.t === 'DEDENT') return 'a line that is not indented';
+      if (k.t === 'STR') return 'the text "' + k.v + '"';
+      return '"' + (k.v !== undefined ? k.v : k.t) + '"';
+    }
+    fail(msg, line) { throw new PyError('SyntaxError', msg, line || this.peek().line); }
+    expectOp(v, hint) {
+      if (this.isOp(v)) return this.next();
+      const k = this.peek();
+      const line = k.t === 'NEWLINE' || k.t === 'EOF' ? this.t[Math.max(0, this.p - 1)].line : k.line;
+      this.fail(hint || ('Expected "' + v + '" on line ' + line + ' but found ' + this.describe(k) + '.'), line);
+    }
+    endLine() {
+      const k = this.peek();
+      if (k.t === 'NEWLINE') { this.next(); return; }
+      if (k.t === 'EOF' || k.t === 'DEDENT') return;
+      this.fail('Python did not expect ' + this.describe(k) + ' on line ' + k.line + '. Check for a missing bracket, comma or quote just before it.');
+    }
+    program() {
+      const body = [];
+      while (this.peek().t !== 'EOF') {
+        if (this.peek().t === 'NEWLINE') { this.next(); continue; }
+        if (this.peek().t === 'INDENT') this.fail('Line ' + this.peek().line + ' is indented but nothing above it needs an indent.');
+        body.push(this.statement());
+      }
+      return body;
+    }
+    block(headLine, what) {
+      this.expectOp(':', 'Line ' + headLine + ' needs a colon ":" at the end of the ' + what + ' line.');
+      if (this.peek().t === 'NEWLINE') {
+        this.next();
+        if (this.peek().t !== 'INDENT') {
+          this.fail('The line after ' + what + ' on line ' + headLine + ' must be indented. Put 4 spaces at the start of the lines that belong inside it.', this.peek().line);
+        }
+        this.next();
+        const stmts = [];
+        while (this.peek().t !== 'DEDENT' && this.peek().t !== 'EOF') {
+          if (this.peek().t === 'NEWLINE') { this.next(); continue; }
+          stmts.push(this.statement());
+        }
+        if (this.peek().t === 'DEDENT') this.next();
+        return stmts;
+      }
+      return [this.simple()];
+    }
+    statement() {
+      const k = this.peek();
+      if (k.t === 'NAME') {
+        switch (k.v) {
+          case 'if': return this.ifStmt();
+          case 'while': {
+            this.next();
+            const cond = this.condition('while');
+            return { type: 'while', cond, body: this.block(k.line, 'the while'), line: k.line };
+          }
+          case 'for': return this.forStmt();
+          case 'def': return this.defStmt();
+          case 'return': {
+            this.next();
+            let value = null;
+            if (this.peek().t !== 'NEWLINE' && this.peek().t !== 'EOF') value = this.expr();
+            this.endLine();
+            return { type: 'return', value, line: k.line };
+          }
+          case 'pass': this.next(); this.endLine(); return { type: 'pass', line: k.line };
+          case 'break': this.next(); this.endLine(); return { type: 'break', line: k.line };
+          case 'continue': this.next(); this.endLine(); return { type: 'continue', line: k.line };
+          case 'import': case 'from':
+            while (this.peek().t !== 'NEWLINE' && this.peek().t !== 'EOF') this.next();
+            this.endLine();
+            return { type: 'pass', line: k.line };
+          case 'global': this.fail('"global" is not needed in this practice lab (line ' + k.line + ').');
+          case 'elif': case 'else': this.fail('"' + k.v + '" on line ' + k.line + ' has no matching "if" above it.');
+        }
+      }
+      return this.simple();
+    }
+    condition(word) {
+      const e = this.expr();
+      if (this.isOp('=')) this.fail('Line ' + this.peek().line + ': a single = stores a value. To compare two values in ' + word + ', use ==.');
+      return e;
+    }
+    ifStmt() {
+      const k = this.next();
+      const cond = this.condition('an if');
+      const body = this.block(k.line, 'the if');
+      let orelse = null;
+      if (this.isName('elif')) {
+        const e = this.peek();
+        orelse = [this.ifStmtFromElif(e)];
+      } else if (this.isName('else')) {
+        const e = this.next();
+        orelse = this.block(e.line, 'the else');
+      }
+      return { type: 'if', cond, body, orelse, line: k.line };
+    }
+    ifStmtFromElif(e) {
+      this.next();
+      const cond = this.condition('an elif');
+      const body = this.block(e.line, 'the elif');
+      let orelse = null;
+      if (this.isName('elif')) orelse = [this.ifStmtFromElif(this.peek())];
+      else if (this.isName('else')) { const x = this.next(); orelse = this.block(x.line, 'the else'); }
+      return { type: 'if', cond, body, orelse, line: e.line };
+    }
+    forStmt() {
+      const k = this.next();
+      const v = this.peek();
+      if (v.t !== 'NAME' || RESERVED.indexOf(v.v) >= 0) this.fail('After "for" on line ' + k.line + ' write a variable name, like: for i in range(3):');
+      this.next();
+      if (!this.isName('in')) this.fail('Line ' + k.line + ' needs the word "in", like: for i in range(3):');
+      this.next();
+      const iter = this.expr();
+      return { type: 'for', name: v.v, iter, body: this.block(k.line, 'the for'), line: k.line };
+    }
+    defStmt() {
+      const k = this.next();
+      const n = this.peek();
+      if (n.t !== 'NAME') this.fail('After "def" on line ' + k.line + ' write the function name.');
+      this.next();
+      this.expectOp('(', 'After the function name on line ' + k.line + ' you need brackets, like: def ' + n.v + '():');
+      const params = [];
+      while (!this.isOp(')')) {
+        const pn = this.peek();
+        if (pn.t !== 'NAME') this.fail('Line ' + k.line + ': a function parameter must be a name.');
+        this.next();
+        let def = null;
+        if (this.isOp('=')) { this.next(); def = this.expr(); }
+        params.push({ name: pn.v, def });
+        if (this.isOp(',')) this.next(); else break;
+      }
+      this.expectOp(')', 'Line ' + k.line + ' is missing the closing ) after the function parameters.');
+      return { type: 'def', name: n.v, params, body: this.block(k.line, 'the def'), line: k.line };
+    }
+    simple() {
+      const line = this.peek().line;
+      const e = this.expr();
+      if (this.isOp('=')) {
+        if (e.type !== 'name' && e.type !== 'index') this.fail('Line ' + line + ': you can only store a value in a variable name (or a list position).');
+        this.next();
+        const value = this.expr();
+        this.endLine();
+        return { type: 'assign', target: e, value, line };
+      }
+      const k = this.peek();
+      if (k.t === 'OP' && AUG.indexOf(k.v) >= 0) {
+        if (e.type !== 'name' && e.type !== 'index') this.fail('Line ' + line + ': you can only change a variable name (or a list position).');
+        this.next();
+        const value = this.expr();
+        this.endLine();
+        return { type: 'aug', op: k.v.slice(0, -1), target: e, value, line };
+      }
+      this.endLine();
+      return { type: 'expr', expr: e, line };
+    }
+    expr() { return this.orExpr(); }
+    orExpr() {
+      let l = this.andExpr();
+      while (this.isName('or')) { const k = this.next(); l = { type: 'or', l, r: this.andExpr(), line: k.line }; }
+      return l;
+    }
+    andExpr() {
+      let l = this.notExpr();
+      while (this.isName('and')) { const k = this.next(); l = { type: 'and', l, r: this.notExpr(), line: k.line }; }
+      return l;
+    }
+    notExpr() {
+      if (this.isName('not')) { const k = this.next(); return { type: 'not', e: this.notExpr(), line: k.line }; }
+      return this.compare();
+    }
+    compare() {
+      const first = this.arith();
+      const ops = [], rest = [];
+      for (;;) {
+        const k = this.peek();
+        let op = null;
+        if (k.t === 'OP' && ['==', '!=', '<', '>', '<=', '>='].indexOf(k.v) >= 0) { op = k.v; this.next(); }
+        else if (k.t === 'NAME' && k.v === 'in') { op = 'in'; this.next(); }
+        else if (k.t === 'NAME' && k.v === 'not' && this.t[this.p + 1].t === 'NAME' && this.t[this.p + 1].v === 'in') { op = 'not in'; this.next(); this.next(); }
+        else break;
+        ops.push(op); rest.push(this.arith());
+      }
+      if (!ops.length) return first;
+      return { type: 'compare', first, ops, rest, line: this.t[this.p - 1].line };
+    }
+    arith() {
+      let l = this.term();
+      for (;;) {
+        const k = this.peek();
+        if (k.t === 'OP' && (k.v === '+' || k.v === '-')) { this.next(); l = { type: 'bin', op: k.v, l, r: this.term(), line: k.line }; }
+        else break;
+      }
+      return l;
+    }
+    term() {
+      let l = this.unary();
+      for (;;) {
+        const k = this.peek();
+        if (k.t === 'OP' && (k.v === '*' || k.v === '/' || k.v === '//' || k.v === '%')) { this.next(); l = { type: 'bin', op: k.v, l, r: this.unary(), line: k.line }; }
+        else break;
+      }
+      return l;
+    }
+    unary() {
+      const k = this.peek();
+      if (k.t === 'OP' && (k.v === '-' || k.v === '+')) { this.next(); return { type: 'neg', sign: k.v, e: this.unary(), line: k.line }; }
+      return this.power();
+    }
+    power() {
+      const base = this.postfix();
+      if (this.isOp('**')) { const k = this.next(); return { type: 'bin', op: '**', l: base, r: this.unary(), line: k.line }; }
+      return base;
+    }
+    postfix() {
+      let e = this.atom();
+      for (;;) {
+        const k = this.peek();
+        if (k.t === 'OP' && k.v === '(') {
+          this.next();
+          const args = [];
+          while (!this.isOp(')')) {
+            if (this.peek().t === 'NEWLINE' || this.peek().t === 'EOF') this.fail('The bracket on line ' + k.line + ' is never closed. Add the missing ).', k.line);
+            args.push(this.expr());
+            if (this.isOp(',')) this.next(); else break;
+          }
+          this.expectOp(')', 'The bracket on line ' + k.line + ' is never closed. Add the missing ).');
+          e = { type: 'call', fn: e, args, line: k.line };
+        } else if (k.t === 'OP' && k.v === '[') {
+          this.next();
+          let a = null, b = null, c = null, slice = false;
+          if (!this.isOp(':')) a = this.expr();
+          if (this.isOp(':')) {
+            slice = true; this.next();
+            if (!this.isOp(']') && !this.isOp(':')) b = this.expr();
+            if (this.isOp(':')) { this.next(); if (!this.isOp(']')) c = this.expr(); }
+          }
+          this.expectOp(']', 'The square bracket on line ' + k.line + ' is never closed. Add the missing ].');
+          e = slice ? { type: 'slice', obj: e, a, b, c, line: k.line } : { type: 'index', obj: e, idx: a, line: k.line };
+        } else if (k.t === 'OP' && k.v === '.') {
+          this.next();
+          const n = this.peek();
+          if (n.t !== 'NAME') this.fail('After the dot on line ' + k.line + ' write a name, like hero.moveRight().');
+          this.next();
+          e = { type: 'attr', obj: e, name: n.v, line: k.line };
+        } else break;
+      }
+      return e;
+    }
+    atom() {
+      const k = this.next();
+      if (k.t === 'NUM') return { type: 'num', v: k.v, line: k.line };
+      if (k.t === 'STR') {
+        let s = k.v;
+        while (this.peek().t === 'STR') s += this.next().v;
+        return { type: 'str', v: s, line: k.line };
+      }
+      if (k.t === 'NAME') {
+        if (k.v === 'True') return { type: 'const', v: true, line: k.line };
+        if (k.v === 'False') return { type: 'const', v: false, line: k.line };
+        if (k.v === 'None') return { type: 'const', v: null, line: k.line };
+        if (RESERVED.indexOf(k.v) >= 0) this.fail('"' + k.v + '" is a special Python word and cannot be used here (line ' + k.line + ').', k.line);
+        return { type: 'name', name: k.v, line: k.line };
+      }
+      if (k.t === 'OP' && k.v === '(') {
+        const e = this.expr();
+        this.expectOp(')', 'The bracket on line ' + k.line + ' is never closed. Add the missing ).');
+        return e;
+      }
+      if (k.t === 'OP' && k.v === '[') {
+        const items = [];
+        while (!this.isOp(']')) {
+          if (this.peek().t === 'NEWLINE' || this.peek().t === 'EOF') this.fail('The square bracket on line ' + k.line + ' is never closed. Add the missing ].', k.line);
+          items.push(this.expr());
+          if (this.isOp(',')) this.next(); else break;
+        }
+        this.expectOp(']', 'The square bracket on line ' + k.line + ' is never closed. Add the missing ].');
+        return { type: 'list', items, line: k.line };
+      }
+      if (k.t === 'NEWLINE' || k.t === 'EOF') this.fail('Line ' + k.line + ' stops too early. Something is missing after the last symbol.', k.line);
+      this.fail('Python did not expect ' + this.describe(k) + ' on line ' + k.line + '.', k.line);
+    }
+  }
+
+  function parse(src) { return new Parser(tokenize(src)).program(); }
+
+  /* ----------------------------------------------------------- interpreter */
+  class Scope {
+    constructor(parent) { this.vars = new Map(); this.parent = parent || null; }
+    lookup(n) {
+      for (let s = this; s; s = s.parent) if (s.vars.has(n)) return s;
+      return null;
+    }
+  }
+  class PyFunc {
+    constructor(name, params, body, closure) { this.name = name; this.params = params; this.body = body; this.closure = closure; }
+  }
+  const SIG_BREAK = { k: 'break' };
+  const SIG_CONTINUE = { k: 'continue' };
+
+  function lev(a, b) {
+    const m = [];
+    for (let i = 0; i <= a.length; i++) { m[i] = [i]; }
+    for (let j = 0; j <= b.length; j++) m[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return m[a.length][b.length];
+  }
+  function didYouMean(name, options) {
+    let best = null, bd = 99;
+    for (const o of options) {
+      const d = o.toLowerCase() === name.toLowerCase() ? 0 : lev(name.toLowerCase(), o.toLowerCase());
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best !== null && bd <= Math.max(1, Math.floor(name.length / 3)) ? best : null;
+  }
+
+  function typeName(v) {
+    if (v === null || v === undefined) return 'None';
+    if (typeof v === 'number') return Number.isInteger(v) ? 'a number' : 'a decimal number';
+    if (typeof v === 'string') return 'text';
+    if (typeof v === 'boolean') return 'True/False';
+    if (Array.isArray(v)) return 'a list';
+    if (typeof v === 'function' || v instanceof PyFunc) return 'a function';
+    return 'an object';
+  }
+  function truthy(v) {
+    if (v === null || v === undefined || v === false) return false;
+    if (typeof v === 'number') return v !== 0;
+    if (typeof v === 'string') return v.length > 0;
+    if (Array.isArray(v)) return v.length > 0;
+    return true;
+  }
+  function repr(v) {
+    if (typeof v === 'string') return "'" + v + "'";
+    return str(v);
+  }
+  function str(v) {
+    if (v === null || v === undefined) return 'None';
+    if (v === true) return 'True';
+    if (v === false) return 'False';
+    if (typeof v === 'number') return String(v);
+    if (typeof v === 'string') return v;
+    if (Array.isArray(v)) return '[' + v.map(repr).join(', ') + ']';
+    if (v instanceof PyFunc) return '<function ' + v.name + '>';
+    if (typeof v === 'function') return '<built-in function>';
+    if (v && v.name && v.pos) return '<' + (v.kind || 'thing') + ' ' + v.name + '>';
+    return '<object>';
+  }
+  function eq(a, b) {
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => eq(x, b[i]));
+    if (typeof a === 'boolean' || typeof b === 'boolean') {
+      if (typeof a === 'boolean' && typeof b === 'boolean') return a === b;
+      return Number(a) === Number(b) && typeof a !== 'string' && typeof b !== 'string' && a !== null && b !== null;
+    }
+    return a === b;
+  }
+
+  class Interp {
+    constructor(opts) {
+      opts = opts || {};
+      this.out = [];
+      this.ops = 0;
+      this.maxOps = opts.maxOps || 300000;
+      this.depth = 0;
+      this.globals = new Scope(null);
+      this.setupBuiltins();
+      const extra = opts.globals || {};
+      for (const k of Object.keys(extra)) this.globals.vars.set(k, extra[k]);
+    }
+    tick(line) {
+      if (++this.ops > this.maxOps) {
+        throw new PyError('RuntimeError', 'Your code ran for a very long time. Does your loop have a way to stop, or an action inside it?', line);
+      }
+    }
+    setupBuiltins() {
+      const g = this.globals.vars;
+      const self = this;
+      g.set('print', function () {
+        self.out.push(Array.prototype.slice.call(arguments).map(str).join(' '));
+        return null;
+      });
+      g.set('len', function (x) {
+        if (typeof x === 'string' || Array.isArray(x)) return x.length;
+        throw new PyError('TypeError', 'len() needs text or a list, but it got ' + typeName(x) + '.');
+      });
+      g.set('range', function (a, b, c) {
+        let start = 0, stop, step = 1;
+        if (b === undefined) stop = a; else { start = a; stop = b; }
+        if (c !== undefined) step = c;
+        if ([start, stop, step].some(function (n) { return typeof n !== 'number'; })) throw new PyError('TypeError', 'range() only works with numbers.');
+        if (step === 0) throw new PyError('ValueError', 'range() step cannot be 0.');
+        const r = [];
+        for (let i = start; step > 0 ? i < stop : i > stop; i += step) { r.push(i); if (r.length > 100000) throw new PyError('RuntimeError', 'That range is too big.'); }
+        return r;
+      });
+      g.set('str', function (x) { return str(x); });
+      g.set('int', function (x) {
+        if (typeof x === 'number') return Math.trunc(x);
+        if (typeof x === 'boolean') return x ? 1 : 0;
+        if (typeof x === 'string' && /^\s*-?\d+\s*$/.test(x)) return parseInt(x, 10);
+        throw new PyError('ValueError', 'int() cannot turn ' + repr(x) + ' into a whole number.');
+      });
+      g.set('float', function (x) {
+        const n = typeof x === 'string' ? parseFloat(x) : Number(x);
+        if (isNaN(n)) throw new PyError('ValueError', 'float() cannot turn ' + repr(x) + ' into a number.');
+        return n;
+      });
+      g.set('abs', function (x) { return Math.abs(x); });
+      g.set('round', function (x, d) { const m = Math.pow(10, d || 0); return Math.round(x * m) / m; });
+      g.set('sum', function (x) { return x.reduce(function (a, b) { return a + b; }, 0); });
+      g.set('max', function () { const a = arguments.length === 1 ? arguments[0] : Array.prototype.slice.call(arguments); return Math.max.apply(null, a); });
+      g.set('min', function () { const a = arguments.length === 1 ? arguments[0] : Array.prototype.slice.call(arguments); return Math.min.apply(null, a); });
+      g.set('list', function (x) { return typeof x === 'string' ? x.split('') : x.slice(); });
+      g.set('sorted', function (x) { return x.slice().sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }); });
+    }
+    run(src) {
+      const ast = parse(src);
+      const sig = this.execBlock(ast, this.globals);
+      return sig;
+    }
+    execBlock(stmts, scope) {
+      for (let i = 0; i < stmts.length; i++) {
+        const s = this.exec(stmts[i], scope);
+        if (s) return s;
+      }
+      return undefined;
+    }
+    exec(s, scope) {
+      this.tick(s.line);
+      switch (s.type) {
+        case 'expr': this.eval(s.expr, scope); return;
+        case 'pass': return;
+        case 'assign': this.assign(s.target, this.eval(s.value, scope), scope); return;
+        case 'aug': {
+          const cur = this.eval(s.target, scope);
+          const val = this.eval(s.value, scope);
+          this.assign(s.target, this.binop(s.op, cur, val, s.line), scope);
+          return;
+        }
+        case 'if':
+          if (truthy(this.eval(s.cond, scope))) return this.execBlock(s.body, scope);
+          if (s.orelse) return this.execBlock(s.orelse, scope);
+          return;
+        case 'while':
+          while (truthy(this.eval(s.cond, scope))) {
+            this.tick(s.line);
+            const r = this.execBlock(s.body, scope);
+            if (r) { if (r.k === 'break') break; if (r.k === 'continue') continue; return r; }
+          }
+          return;
+        case 'for': {
+          const it = this.eval(s.iter, scope);
+          let seq;
+          if (Array.isArray(it)) seq = it.slice();
+          else if (typeof it === 'string') seq = it.split('');
+          else throw new PyError('TypeError', 'A for loop needs a list, text or range() to go through, but line ' + s.line + ' gave it ' + typeName(it) + '.', s.line);
+          for (let i = 0; i < seq.length; i++) {
+            this.tick(s.line);
+            scope.vars.set(s.name, seq[i]);
+            const r = this.execBlock(s.body, scope);
+            if (r) { if (r.k === 'break') break; if (r.k === 'continue') continue; return r; }
+          }
+          return;
+        }
+        case 'def':
+          scope.vars.set(s.name, new PyFunc(s.name, s.params, s.body, scope));
+          return;
+        case 'return': return { k: 'return', v: s.value ? this.eval(s.value, scope) : null };
+        case 'break': return SIG_BREAK;
+        case 'continue': return SIG_CONTINUE;
+      }
+      throw new PyError('RuntimeError', 'Unknown statement', s.line);
+    }
+    assign(target, value, scope) {
+      if (target.type === 'name') { scope.vars.set(target.name, value); return; }
+      if (target.type === 'index') {
+        const obj = this.eval(target.obj, scope);
+        const idx = this.eval(target.idx, scope);
+        if (!Array.isArray(obj)) throw new PyError('TypeError', 'Only lists can have a position changed (line ' + target.line + ').', target.line);
+        const i = idx < 0 ? obj.length + idx : idx;
+        if (!Number.isInteger(i) || i < 0 || i >= obj.length) throw new PyError('IndexError', 'List position ' + idx + ' does not exist. The list has ' + obj.length + ' items (positions 0 to ' + (obj.length - 1) + ').', target.line);
+        obj[i] = value;
+      }
+    }
+    lookupName(name, scope, line) {
+      const sc = scope.lookup(name);
+      if (sc) return sc.vars.get(name);
+      const opts = [];
+      for (let s = scope; s; s = s.parent) s.vars.forEach(function (_, k) { opts.push(k); });
+      const dm = didYouMean(name, opts);
+      throw new PyError('NameError', "The name '" + name + "' is not defined on line " + line + '. Check the spelling and the capital letters.' + (dm ? " Did you mean '" + dm + "'?" : ''), line);
+    }
+    eval(n, scope) {
+      switch (n.type) {
+        case 'num': return n.v;
+        case 'str': return n.v;
+        case 'const': return n.v;
+        case 'name': return this.lookupName(n.name, scope, n.line);
+        case 'list': return n.items.map(function (e) { return this.eval(e, scope); }, this);
+        case 'neg': { const v = this.eval(n.e, scope); if (typeof v !== 'number') throw new PyError('TypeError', 'You can only put a minus sign before a number (line ' + n.line + ').', n.line); return n.sign === '-' ? -v : v; }
+        case 'not': return !truthy(this.eval(n.e, scope));
+        case 'and': { const l = this.eval(n.l, scope); return truthy(l) ? this.eval(n.r, scope) : l; }
+        case 'or': { const l = this.eval(n.l, scope); return truthy(l) ? l : this.eval(n.r, scope); }
+        case 'bin': return this.binop(n.op, this.eval(n.l, scope), this.eval(n.r, scope), n.line);
+        case 'compare': {
+          let left = this.eval(n.first, scope);
+          for (let i = 0; i < n.ops.length; i++) {
+            const right = this.eval(n.rest[i], scope);
+            if (!this.cmp(n.ops[i], left, right, n.line)) return false;
+            left = right;
+          }
+          return true;
+        }
+        case 'attr': return this.getAttr(this.eval(n.obj, scope), n.name, n.line, n.obj);
+        case 'index': {
+          const o = this.eval(n.obj, scope), i = this.eval(n.idx, scope);
+          if (!(typeof o === 'string' || Array.isArray(o))) throw new PyError('TypeError', 'Square brackets [ ] only work on text and lists, but line ' + n.line + ' used them on ' + typeName(o) + '.', n.line);
+          if (typeof i !== 'number' || !Number.isInteger(i)) throw new PyError('TypeError', 'A list position must be a whole number (line ' + n.line + ').', n.line);
+          const k = i < 0 ? o.length + i : i;
+          if (k < 0 || k >= o.length) throw new PyError('IndexError', 'Position ' + i + ' does not exist. This has ' + o.length + ' items, so the positions are 0 to ' + (o.length - 1) + '. (Counting starts at 0.)', n.line);
+          return o[k];
+        }
+        case 'slice': {
+          const o = this.eval(n.obj, scope);
+          if (!(typeof o === 'string' || Array.isArray(o))) throw new PyError('TypeError', 'Slicing only works on text and lists (line ' + n.line + ').', n.line);
+          const a = n.a ? this.eval(n.a, scope) : null, b = n.b ? this.eval(n.b, scope) : null, c = n.c ? this.eval(n.c, scope) : 1;
+          const arr = typeof o === 'string' ? o.split('') : o;
+          const len = arr.length, res = [];
+          const fix = function (x, d) { if (x === null) return d; if (x < 0) x += len; return Math.max(-1, Math.min(len, x)); };
+          if (c > 0) { for (let i = fix(a, 0); i < fix(b, len); i += c) if (i >= 0) res.push(arr[i]); }
+          else if (c < 0) { for (let i = (a === null ? len - 1 : Math.min(len - 1, fix(a, 0))); i > (b === null ? -1 : fix(b, -1)); i += c) if (i < len) res.push(arr[i]); }
+          else throw new PyError('ValueError', 'Slice step cannot be 0.', n.line);
+          return typeof o === 'string' ? res.join('') : res;
+        }
+        case 'call': return this.call(n, scope);
+      }
+      throw new PyError('RuntimeError', 'Unknown expression', n.line);
+    }
+    cmp(op, a, b, line) {
+      switch (op) {
+        case '==': return eq(a, b);
+        case '!=': return !eq(a, b);
+        case 'in':
+          if (typeof b === 'string' && typeof a === 'string') return b.indexOf(a) >= 0;
+          if (Array.isArray(b)) return b.some(function (x) { return eq(x, a); });
+          throw new PyError('TypeError', '"in" needs text or a list on the right (line ' + line + ').', line);
+        case 'not in': return !this.cmp('in', a, b, line);
+      }
+      const okNum = typeof a === 'number' && typeof b === 'number';
+      const okStr = typeof a === 'string' && typeof b === 'string';
+      if (!okNum && !okStr) {
+        throw new PyError('TypeError', 'You cannot compare ' + typeName(a) + ' with ' + typeName(b) + ' using ' + op + ' (line ' + line + '). Both sides must be the same kind of thing.', line);
+      }
+      if (op === '<') return a < b;
+      if (op === '>') return a > b;
+      if (op === '<=') return a <= b;
+      return a >= b;
+    }
+    binop(op, a, b, line) {
+      const na = typeof a === 'number' || typeof a === 'boolean', nb = typeof b === 'number' || typeof b === 'boolean';
+      if (op === '+') {
+        if (na && nb) return Number(a) + Number(b);
+        if (typeof a === 'string' && typeof b === 'string') return a + b;
+        if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+        if ((typeof a === 'string' && nb) || (na && typeof b === 'string')) {
+          throw new PyError('TypeError', 'Line ' + line + ': you cannot add text and a number. Use str() to turn the number into text, like "Go " + str(3).', line);
+        }
+        throw new PyError('TypeError', 'Line ' + line + ': you cannot add ' + typeName(a) + ' and ' + typeName(b) + '.', line);
+      }
+      if (op === '*') {
+        if (na && nb) return Number(a) * Number(b);
+        if (typeof a === 'string' && nb) return a.repeat(Math.max(0, b));
+        if (na && typeof b === 'string') return b.repeat(Math.max(0, a));
+        if (Array.isArray(a) && nb) { let r = []; for (let i = 0; i < b; i++) r = r.concat(a); return r; }
+        throw new PyError('TypeError', 'Line ' + line + ': you cannot multiply ' + typeName(a) + ' by ' + typeName(b) + '.', line);
+      }
+      if (!na || !nb) throw new PyError('TypeError', 'Line ' + line + ': ' + op + ' only works on numbers, but it got ' + typeName(a) + ' and ' + typeName(b) + '.', line);
+      a = Number(a); b = Number(b);
+      switch (op) {
+        case '-': return a - b;
+        case '/': if (b === 0) throw new PyError('ZeroDivisionError', 'Line ' + line + ': you cannot divide by zero.', line); return a / b;
+        case '//': if (b === 0) throw new PyError('ZeroDivisionError', 'Line ' + line + ': you cannot divide by zero.', line); return Math.floor(a / b);
+        case '%': if (b === 0) throw new PyError('ZeroDivisionError', 'Line ' + line + ': you cannot use % with zero.', line); return ((a % b) + b) % b;
+        case '**': return Math.pow(a, b);
+      }
+      throw new PyError('RuntimeError', 'Unknown operator ' + op, line);
+    }
+    getAttr(obj, name, line, objNode) {
+      if (obj === null || obj === undefined) {
+        const what = objNode && objNode.type === 'name' ? "'" + objNode.name + "'" : 'that value';
+        throw new PyError('AttributeError', 'Line ' + line + ': ' + what + ' is None (empty), so it has no .' + name + '. Check it first with: if ' + (objNode && objNode.type === 'name' ? objNode.name : 'it') + ':', line);
+      }
+      if (typeof obj === 'string') {
+        const m = {
+          upper: function () { return obj.toUpperCase(); },
+          lower: function () { return obj.toLowerCase(); },
+          strip: function () { return obj.trim(); },
+          title: function () { return obj.replace(/\w\S*/g, function (w) { return w[0].toUpperCase() + w.slice(1).toLowerCase(); }); },
+          capitalize: function () { return obj.charAt(0).toUpperCase() + obj.slice(1).toLowerCase(); },
+          startswith: function (x) { return obj.startsWith(x); },
+          endswith: function (x) { return obj.endsWith(x); },
+          replace: function (a, b) { return obj.split(a).join(b); },
+          split: function (s) { return s === undefined ? obj.trim().split(/\s+/) : obj.split(s); },
+          find: function (x) { return obj.indexOf(x); },
+          count: function (x) { return x === '' ? obj.length + 1 : obj.split(x).length - 1; }
+        };
+        if (m[name]) return m[name];
+        const dm = didYouMean(name, Object.keys(m));
+        throw new PyError('AttributeError', 'Line ' + line + ': text has no method called .' + name + '().' + (dm ? " Did you mean '" + dm + "'?" : ''), line);
+      }
+      if (Array.isArray(obj)) {
+        const m = {
+          append: function (x) { obj.push(x); return null; },
+          pop: function (i) { if (!obj.length) throw new PyError('IndexError', 'You cannot pop from an empty list.', line); return i === undefined ? obj.pop() : obj.splice(i < 0 ? obj.length + i : i, 1)[0]; },
+          sort: function () { obj.sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }); return null; },
+          reverse: function () { obj.reverse(); return null; },
+          index: function (x) { const i = obj.findIndex(function (y) { return eq(x, y); }); if (i < 0) throw new PyError('ValueError', repr(x) + ' is not in the list.', line); return i; },
+          count: function (x) { return obj.filter(function (y) { return eq(x, y); }).length; }
+        };
+        if (m[name]) return m[name];
+        const dm = didYouMean(name, Object.keys(m));
+        throw new PyError('AttributeError', 'Line ' + line + ': a list has no method called .' + name + '().' + (dm ? " Did you mean '" + dm + "'?" : ''), line);
+      }
+      if (typeof obj === 'object' && !(obj instanceof PyFunc)) {
+        if (Object.prototype.hasOwnProperty.call(obj, name) && !name.startsWith('_')) return obj[name];
+        const keys = Object.keys(obj).filter(function (k) { return !k.startsWith('_'); });
+        const dm = didYouMean(name, keys);
+        throw new PyError('AttributeError', 'Line ' + line + ': ' + (obj.kind || 'this thing') + " has nothing called '" + name + "'." + (dm ? " Did you mean '" + dm + "'?" : ''), line);
+      }
+      throw new PyError('AttributeError', 'Line ' + line + ': ' + typeName(obj) + ' has no .' + name + '.', line);
+    }
+    call(n, scope) {
+      const fn = this.eval(n.fn, scope);
+      const args = n.args.map(function (a) { return this.eval(a, scope); }, this);
+      this.tick(n.line);
+      if (typeof fn === 'function') {
+        try { return fn.apply(null, args); }
+        catch (e) { if (e instanceof PyError && !e.line) e.line = n.line; throw e; }
+      }
+      if (fn instanceof PyFunc) {
+        const required = fn.params.filter(function (p) { return !p.def; }).length;
+        if (args.length < required || args.length > fn.params.length) {
+          throw new PyError('TypeError', 'Line ' + n.line + ': ' + fn.name + '() needs ' + (required === fn.params.length ? required : 'between ' + required + ' and ' + fn.params.length) + ' value(s) in its brackets, but you gave ' + args.length + '.', n.line);
+        }
+        if (this.depth > 150) throw new PyError('RecursionError', 'A function keeps calling itself without stopping (line ' + n.line + ').', n.line);
+        const local = new Scope(fn.closure);
+        fn.params.forEach(function (p, i) { local.vars.set(p.name, i < args.length ? args[i] : this.eval(p.def, fn.closure)); }, this);
+        this.depth++;
+        let r;
+        try { r = this.execBlock(fn.body, local); } finally { this.depth--; }
+        return r && r.k === 'return' ? r.v : null;
+      }
+      const nm = n.fn.type === 'name' ? n.fn.name : n.fn.type === 'attr' ? n.fn.name : 'that';
+      throw new PyError('TypeError', 'Line ' + n.line + ': ' + nm + ' is ' + typeName(fn) + ', so it cannot be called with brackets ( ).', n.line);
+    }
+  }
+
+  /* ---------------------------------------------------------- hero world */
+  function key(x, y) { return x + ',' + y; }
+  function manhattan(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
+
+  function buildState(level) {
+    const s = {
+      W: level.W, H: level.H, tick: 0,
+      walls: new Set((level.walls || []).map(function (w) { return key(w[0], w[1]); })),
+      exit: level.exit ? { x: level.exit[0], y: level.exit[1] } : null,
+      hero: { kind: 'hero', name: 'Hero', x: level.hero[0], y: level.hero[1], pos: { x: level.hero[0], y: level.hero[1] }, health: level.heroHealth || 10, maxHealth: level.heroHealth || 10 },
+      items: (level.items || []).map(function (it, i) { return { kind: 'gem', name: 'gem' + i, id: i, x: it[0], y: it[1], pos: { x: it[0], y: it[1] }, taken: false, type: 'gem' }; }),
+      enemies: (level.enemies || []).map(function (e) {
+        return { kind: 'ogre', name: e.name, type: 'ogre', x: e.x, y: e.y, pos: { x: e.x, y: e.y }, health: e.health || 10, maxHealth: e.health || 10, damage: e.damage || 0, dead: false };
+      }),
+      said: null, bumps: 0, gemsTaken: 0, kills: 0, onExit: false
+    };
+    return s;
+  }
+  function snapshot(s) {
+    return {
+      tick: s.tick,
+      hero: { x: s.hero.x, y: s.hero.y, health: s.hero.health },
+      enemies: s.enemies.map(function (e) { return { x: e.x, y: e.y, health: e.health, dead: e.dead }; }),
+      items: s.items.map(function (i) { return { taken: i.taken }; }),
+      said: s.said
+    };
+  }
+  function blocked(s, x, y) {
+    if (x < 0 || y < 0 || x >= s.W || y >= s.H) return true;
+    if (s.walls.has(key(x, y))) return true;
+    for (let i = 0; i < s.enemies.length; i++) if (!s.enemies[i].dead && s.enemies[i].x === x && s.enemies[i].y === y) return true;
+    return false;
+  }
+  function bfsPath(s, from, to, allowTarget) {
+    if (from.x === to.x && from.y === to.y) return [];
+    const q = [[from.x, from.y]];
+    const prev = new Map();
+    prev.set(key(from.x, from.y), null);
+    const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    while (q.length) {
+      const cur = q.shift();
+      for (let d = 0; d < dirs.length; d++) {
+        const nx = cur[0] + dirs[d][0], ny = cur[1] + dirs[d][1];
+        const k = key(nx, ny);
+        if (prev.has(k)) continue;
+        const isTarget = nx === to.x && ny === to.y;
+        if (blocked(s, nx, ny) && !(isTarget && allowTarget)) continue;
+        prev.set(k, key(cur[0], cur[1]));
+        if (isTarget) {
+          const path = [];
+          let c = k;
+          while (c !== null) { const p = c.split(','); path.unshift({ x: +p[0], y: +p[1] }); c = prev.get(c); }
+          path.shift();
+          return path;
+        }
+        q.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+
+  function checkGoals(level, s) {
+    return level.goals.map(function (g) { return { text: g.text, done: !!g.check(s) }; });
+  }
+
+  function countLines(code) {
+    return code.split('\n').filter(function (l) { const t = l.trim(); return t && t[0] !== '#'; }).length;
+  }
+
+  function simulate(level, code) {
+    const s = buildState(level);
+    const frames = [snapshot(s)];
+    const res = { frames: frames, log: [], error: null, win: false, reason: '', goals: [], ticks: 0, lines: countLines(code), stars: 0, score: 0, level: level.id };
+    let interp;
+
+    function afterTick() {
+      s.tick++;
+      for (let i = 0; i < s.items.length; i++) {
+        const it = s.items[i];
+        if (!it.taken && it.x === s.hero.x && it.y === s.hero.y) { it.taken = true; s.gemsTaken++; }
+      }
+      for (let i = 0; i < s.enemies.length; i++) {
+        const e = s.enemies[i];
+        if (!e.dead && e.damage > 0 && manhattan(e, s.hero) <= 1) s.hero.health -= e.damage;
+      }
+      frames.push(snapshot(s));
+      s.said = null;
+      if (s.hero.health <= 0) throw new StopSim('defeated');
+      if (level.maxLines && res.lines > level.maxLines) { /* checked at the end, run continues */ }
+      const goals = checkGoals(level, s);
+      if (goals.every(function (g) { return g.done; }) && !(level.maxLines && res.lines > level.maxLines)) throw new StopSim('win');
+      if (s.tick >= level.maxTicks) throw new StopSim('time');
+    }
+    function step(dx, dy) {
+      const nx = s.hero.x + dx, ny = s.hero.y + dy;
+      if (blocked(s, nx, ny)) { s.bumps++; s.said = 'Blocked!'; afterTick(); return false; }
+      s.hero.x = nx; s.hero.y = ny; s.hero.pos = { x: nx, y: ny };
+      afterTick();
+      return true;
+    }
+    function moveBy(dx, dy, n) {
+      if (n === undefined) n = 1;
+      if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) throw new PyError('TypeError', 'A move needs a whole number of steps, like hero.moveRight(3).');
+      for (let i = 0; i < n; i++) if (!step(dx, dy)) return null;
+      return null;
+    }
+    function followPath(path) {
+      for (let i = 0; i < path.length; i++) if (!step(path[i].x - s.hero.x, path[i].y - s.hero.y)) return;
+    }
+    function nearest(list) {
+      let best = null, bd = 1e9;
+      for (let i = 0; i < list.length; i++) { const d = manhattan(list[i], s.hero); if (d < bd) { bd = d; best = list[i]; } }
+      return best;
+    }
+    const hero = {
+      kind: 'hero', name: 'Hero',
+      get pos() { return s.hero.pos; },
+      get health() { return s.hero.health; },
+      get maxHealth() { return s.hero.maxHealth; },
+      moveRight: function (n) { return moveBy(1, 0, n); },
+      moveLeft: function (n) { return moveBy(-1, 0, n); },
+      moveUp: function (n) { return moveBy(0, 1, n); },
+      moveDown: function (n) { return moveBy(0, -1, n); },
+      moveXY: function (x, y) {
+        if (typeof x !== 'number' || typeof y !== 'number') throw new PyError('TypeError', 'moveXY needs two numbers, like hero.moveXY(4, 2).');
+        const path = bfsPath(s, s.hero, { x: x, y: y }, false);
+        if (path === null) { s.said = 'No path!'; afterTick(); return null; }
+        followPath(path);
+        if (!path.length) afterTick();
+        return null;
+      },
+      attack: function (target) {
+        if (target === null || target === undefined) throw new PyError('TypeError', 'hero.attack() needs an enemy, but it got None. Check first with: if enemy:');
+        let e = null;
+        if (typeof target === 'string') {
+          e = s.enemies.find(function (x) { return x.name === target && !x.dead; }) || null;
+          if (!e) {
+            const exists = s.enemies.some(function (x) { return x.name === target; });
+            if (exists) { s.said = 'Already defeated.'; afterTick(); return null; }
+            throw new PyError('ValueError', 'There is no enemy named "' + target + '". Check the spelling and capital letters.');
+          }
+        } else if (target && target.kind === 'ogre') {
+          e = s.enemies.find(function (x) { return x === target; });
+          if (e.dead) { s.said = 'Already defeated.'; afterTick(); return null; }
+        } else {
+          throw new PyError('TypeError', 'hero.attack() needs an enemy or an enemy name in quotes, like hero.attack("Brak").');
+        }
+        if (manhattan(e, s.hero) <= 1) {
+          e.health = Math.max(0, e.health - 5);
+          if (e.health === 0) { e.dead = true; s.kills++; }
+          s.said = 'Hit!';
+          afterTick();
+        } else {
+          const path = bfsPath(s, s.hero, e, true);
+          if (path === null || !path.length) { s.said = 'Cannot reach!'; afterTick(); return null; }
+          step(path[0].x - s.hero.x, path[0].y - s.hero.y);
+        }
+        return null;
+      },
+      say: function (m) { s.said = str(m); frames.push(snapshot(s)); s.said = null; return null; },
+      findNearestEnemy: function () { return nearest(s.enemies.filter(function (e) { return !e.dead; })); },
+      findEnemies: function () { return s.enemies.filter(function (e) { return !e.dead; }); },
+      findNearestItem: function () { return nearest(s.items.filter(function (i) { return !i.taken; })); },
+      findItems: function () { return s.items.filter(function (i) { return !i.taken; }); },
+      distanceTo: function (o) { if (!o || !o.pos) throw new PyError('TypeError', 'distanceTo needs an enemy or an item.'); return manhattan(o.pos, s.hero); }
+    };
+    // plain data object for attribute access in the interpreter (getters need own properties)
+    const heroObj = {};
+    Object.keys(hero).forEach(function (k) { Object.defineProperty(heroObj, k, { get: function () { return hero[k]; }, enumerable: true }); });
+
+    try {
+      interp = new Interp({ globals: { hero: heroObj } });
+      try {
+        interp.run(code);
+      } finally {
+        res.log = interp.out;
+      }
+      res.reason = 'finished';
+    } catch (e) {
+      if (e instanceof StopSim) res.reason = e.reason;
+      else if (e instanceof PyError) { res.error = { kind: e.kind, message: e.message, line: e.line }; res.reason = 'error'; }
+      else if (e instanceof RangeError) { res.error = { kind: 'RecursionError', message: 'Your code went too deep. A function may be calling itself forever.', line: null }; res.reason = 'error'; }
+      else throw e;
+    }
+    res.ticks = s.tick;
+    res.goals = checkGoals(level, s);
+    const linesOk = !(level.maxLines && res.lines > level.maxLines);
+    res.win = res.goals.every(function (g) { return g.done; }) && linesOk && !res.error && s.hero.health > 0;
+    if (res.win) {
+      res.stars = 1 + (res.ticks <= level.parTicks ? 1 : 0) + (res.lines <= level.parLines ? 1 : 0);
+    }
+    res.score = s.gemsTaken * 10 + s.kills * 20 + (res.win ? Math.max(0, s.hero.health) * 5 : 0);
+    res.state = { gems: s.gemsTaken, kills: s.kills, health: s.hero.health, bumps: s.bumps };
+    res.linesOk = linesOk;
+    return res;
+  }
+
+  root.OlyEngine = { tokenize, parse, Interp, PyError, simulate, countLines, str, repr };
+})(typeof module !== 'undefined' && module.exports ? module.exports : (window.__oly = window));
+if (typeof module !== 'undefined' && module.exports) { /* exported via root */ }
+
+</script>
+<script>
+/* Arena Lab levels. Each level has a reference solution (ref) that the test script must win. */
+(function (root) {
+  'use strict';
+  const allGems = function (s) { return s.items.every(function (i) { return i.taken; }); };
+  const allDead = function (s) { return s.enemies.every(function (e) { return e.dead; }); };
+  const atExit = function (s) { return s.exit && s.hero.x === s.exit.x && s.hero.y === s.exit.y; };
+
+  const LEVELS = [
+    {
+      id: 1, name: 'First Steps', concept: 'Sequencing',
+      brief: 'Commands run in the order you write them. Collect the gem, then walk to the exit flag.',
+      W: 7, H: 4, hero: [0, 0], exit: [3, 2], items: [[3, 0]], enemies: [], walls: [],
+      maxTicks: 12, parTicks: 5, parLines: 5,
+      goals: [{ text: 'Collect the gem', check: allGems }, { text: 'Stand on the exit flag', check: atExit }],
+      hint: 'hero.moveRight() moves one step right. Repeat it, or put a number inside the brackets: hero.moveRight(3).',
+      starter: '# Collect the gem, then reach the exit.\n# Each command is one line.\nhero.moveRight()\n',
+      ref: 'hero.moveRight(3)\nhero.moveUp(2)\n'
+    },
+    {
+      id: 2, name: 'Long Steps', concept: 'Arguments',
+      brief: 'The number inside the brackets is an argument. Use it to travel far in one line. Grab both gems and exit, using 4 lines or fewer.',
+      W: 9, H: 5, hero: [0, 0], exit: [8, 3], items: [[4, 0], [4, 3]], enemies: [], walls: [],
+      maxLines: 4, maxTicks: 16, parTicks: 11, parLines: 3,
+      goals: [{ text: 'Collect both gems', check: allGems }, { text: 'Stand on the exit flag', check: atExit }],
+      hint: 'Go right 4, up 3, then right 4. That is only three commands with arguments.',
+      starter: '# Use 4 lines or fewer.\nhero.moveRight(4)\n',
+      ref: 'hero.moveRight(4)\nhero.moveUp(3)\nhero.moveRight(4)\n'
+    },
+    {
+      id: 3, name: 'Ogre Encounter', concept: 'Strings and attack',
+      brief: 'Text inside quotes is a string. hero.attack("Brak") attacks the ogre named Brak. Each hit takes 5 health and an ogre has 10. Defeat both ogres, then reach the exit.',
+      W: 8, H: 3, hero: [0, 1], exit: [7, 1], items: [], enemies: [{ name: 'Brak', x: 2, y: 1 }, { name: 'Grul', x: 5, y: 1 }], walls: [],
+      maxTicks: 22, parTicks: 12, parLines: 6,
+      goals: [{ text: 'Defeat Brak and Grul', check: allDead }, { text: 'Stand on the exit flag', check: atExit }],
+      hint: 'If the ogre is far away, hero.attack() takes one step toward it. Call it again until it hits. A for loop saves typing.',
+      starter: '# Defeat both ogres, then reach the exit.\nhero.attack("Brak")\n',
+      ref: 'for i in range(3):\n    hero.attack("Brak")\nfor i in range(5):\n    hero.attack("Grul")\nhero.moveXY(7, 1)\n'
+    },
+    {
+      id: 4, name: 'Loop Warehouse', concept: 'Loops',
+      brief: 'A loop repeats code. Collect every gem on the shelf and reach the exit using 3 lines or fewer.',
+      W: 10, H: 3, hero: [0, 0], exit: [9, 0], items: [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0]], enemies: [], walls: [],
+      maxLines: 3, maxTicks: 14, parTicks: 9, parLines: 2,
+      goals: [{ text: 'Collect all 8 gems', check: allGems }, { text: 'Stand on the exit flag', check: atExit }],
+      hint: 'for i in range(9): repeats the indented line 9 times. Do not forget the colon and the 4 spaces.',
+      starter: '# 3 lines or fewer. Use a loop.\nfor i in range(3):\n    hero.moveRight()\n',
+      ref: 'for i in range(9):\n    hero.moveRight()\n'
+    },
+    {
+      id: 5, name: 'Careful Conditions', concept: 'while True and if',
+      brief: 'while True keeps going until the level is won. Inside it, use if to decide: attack an enemy when there is one, otherwise collect gems. Defeat both ogres and collect all gems.',
+      W: 9, H: 6, hero: [0, 0], items: [[3, 0], [7, 2], [2, 5]], enemies: [{ name: 'Brak', x: 5, y: 0 }, { name: 'Grul', x: 6, y: 4 }], walls: [],
+      maxTicks: 60, parTicks: 40, parLines: 9,
+      goals: [{ text: 'Defeat both ogres', check: allDead }, { text: 'Collect all 3 gems', check: allGems }],
+      hint: 'findNearestEnemy() gives None when no enemy is left. That is why you check with: if enemy:',
+      starter: 'while True:\n    enemy = hero.findNearestEnemy()\n    if enemy:\n        hero.attack(enemy)\n',
+      ref: 'while True:\n    enemy = hero.findNearestEnemy()\n    if enemy:\n        hero.attack(enemy)\n    else:\n        item = hero.findNearestItem()\n        if item:\n            hero.moveXY(item.pos.x, item.pos.y)\n'
+    },
+    {
+      id: 6, name: 'Lists and Functions', concept: 'Functions and lists',
+      brief: 'hero.findEnemies() returns a list. Write a function fight(enemy) and call it for each enemy in the list. An enemy is defeated when enemy.health reaches 0.',
+      W: 10, H: 4, hero: [0, 0], exit: [9, 3], items: [], enemies: [{ name: 'Ogre A', x: 3, y: 1 }, { name: 'Ogre B', x: 5, y: 2 }, { name: 'Ogre C', x: 7, y: 1 }], walls: [],
+      maxTicks: 40, parTicks: 30, parLines: 7,
+      goals: [{ text: 'Defeat all three ogres', check: allDead }, { text: 'Stand on the exit flag', check: atExit }],
+      hint: 'Inside fight, use: while enemy.health > 0: then hero.attack(enemy). After the loop over the list, move to the exit with hero.moveXY(9, 3).',
+      starter: 'def fight(enemy):\n    while enemy.health > 0:\n        hero.attack(enemy)\n\nenemies = hero.findEnemies()\nfor e in enemies:\n    fight(e)\n',
+      ref: 'def fight(enemy):\n    while enemy.health > 0:\n        hero.attack(enemy)\n\nenemies = hero.findEnemies()\nfor e in enemies:\n    fight(e)\nhero.moveXY(9, 3)\n'
+    },
+    {
+      id: 7, name: 'Mini Arena', concept: 'Strategy',
+      brief: 'A real battle. Ogres hit you for 1 health each tick you stand next to them, and you start with 8 health. Defeat all three ogres, collect all five gems and stay alive within 90 ticks. Fewer ticks and fewer lines earn more stars.',
+      W: 12, H: 7, hero: [0, 3], heroHealth: 8, items: [[3, 1], [5, 5], [8, 3], [10, 0], [11, 6]],
+      enemies: [{ name: 'Grul', x: 4, y: 3, damage: 1 }, { name: 'Mog', x: 9, y: 5, damage: 1 }, { name: 'Zed', x: 7, y: 1, damage: 1 }],
+      walls: [[6, 2], [6, 3], [6, 4]],
+      maxTicks: 90, parTicks: 44, parLines: 11,
+      goals: [{ text: 'Defeat all three ogres', check: allDead }, { text: 'Collect all 5 gems', check: allGems }, { text: 'Stay alive', check: function (s) { return s.hero.health > 0; } }],
+      hint: 'Start with the Careful Conditions strategy. Then improve it: collect gems first when no ogre is close, or avoid standing next to two ogres at once.',
+      starter: 'while True:\n    enemy = hero.findNearestEnemy()\n    item = hero.findNearestItem()\n    if enemy:\n        hero.attack(enemy)\n    elif item:\n        hero.moveXY(item.pos.x, item.pos.y)\n',
+      ref: 'while True:\n    item = hero.findNearestItem()\n    enemy = hero.findNearestEnemy()\n    if item and (not enemy or hero.distanceTo(item) <= hero.distanceTo(enemy)):\n        hero.moveXY(item.pos.x, item.pos.y)\n    elif enemy:\n        hero.attack(enemy)\n'
+    }
+  ];
+  root.OlyLevels = LEVELS;
+})(typeof module !== 'undefined' && module.exports ? module.exports : window);
+
+</script>
+<script>
+/* 30-question Challenges mock. Code questions carry py and js versions; the test script runs both and
+   checks they print the stated answer. type: 'mc' (choose) or 'in' (type the answer). */
+(function (root) {
+  'use strict';
+  const Q = [
+    /* ---- Band 1: warm-up (1-10) ---- */
+    { topic: 'Basics', type: 'mc', q: 'What is an algorithm?', opts: ['A bug in a program', 'A step-by-step plan to solve a problem', 'A type of computer screen', 'A programming language'], a: 1, why: 'An algorithm is a clear list of steps. A program is an algorithm written in a language the computer understands.' },
+    { topic: 'Basics', type: 'in', q: 'What does this program print?', py: 'print(4 + 3 * 2)', js: 'console.log(4 + 3 * 2);', a: ['10'], why: 'Multiplication happens before addition: 3 * 2 = 6, then 4 + 6 = 10.' },
+    { topic: 'Variables', type: 'mc', q: 'What is a variable?', opts: ['A named box that stores a value', 'A mistake in the code', 'A loop that never stops', 'A kind of comment'], a: 0, why: 'A variable has a name and holds a value you can read or change later, like gold = 5.' },
+    { topic: 'Strings', type: 'in', q: 'What does this program print?', py: 'print("Code" + "Combat")', js: 'console.log("Code" + "Combat");', a: ['CodeCombat'], why: 'The + sign joins two pieces of text. There is no space because neither string contains one.' },
+    { topic: 'Binary', type: 'mc', q: 'Convert the binary number 1011 to decimal.', opts: ['9', '10', '11', '13'], a: 2, why: '1011 = 8 + 0 + 2 + 1 = 11. Place values from the right are 1, 2, 4, 8.' },
+    { topic: 'Sequencing', type: 'mc', q: 'The hero starts at (0, 0). Up means y gets bigger. The code is: moveRight(3), then moveUp(2). Where does the hero end?', opts: ['(2, 3)', '(3, 2)', '(5, 0)', '(0, 5)'], a: 1, why: 'Right 3 changes x to 3. Up 2 changes y to 2. The hero ends at (3, 2).' },
+    { topic: 'Logic', type: 'in', q: 'What does this program print? Type True or False in the same style the language uses.', py: 'print(5 > 3)', js: 'console.log(5 > 3);', a: ['true'], why: '5 is greater than 3, so the answer is True (Python) or true (JavaScript).' },
+    { topic: 'Strings', type: 'in', q: 'What number does this program print?', py: 'print(len("robot"))', js: 'console.log("robot".length);', a: ['5'], why: 'The word robot has 5 letters: r, o, b, o, t.' },
+    { topic: 'Web', type: 'mc', q: 'Which HTML tag creates the biggest heading?', opts: ['<p>', '<h6>', '<h1>', '<head>'], a: 2, why: '<h1> is the top-level heading. <h6> is the smallest.' },
+    { topic: 'Loops', type: 'in', q: 'How many times does the word Go print?', py: 'for i in range(4):\n    print("Go")', js: 'for (let i = 0; i < 4; i++) {\n  console.log("Go");\n}', a: ['4'], why: 'The loop runs for i = 0, 1, 2 and 3. That is 4 times.' },
+
+    /* ---- Band 2: building skills (11-22) ---- */
+    { topic: 'Variables', type: 'in', q: 'What does this program print?', py: 'x = 5\nx = x + 3\nx = x * 2\nprint(x)', js: 'let x = 5;\nx = x + 3;\nx = x * 2;\nconsole.log(x);', a: ['16'], why: 'x goes 5, then 8, then 16. Each line uses the newest value of x.' },
+    { topic: 'Conditions', type: 'mc', q: 'What does this program print?', py: 'score = 45\nif score >= 70:\n    print("Merit")\nelif score >= 50:\n    print("Pass")\nelse:\n    print("Retry")', js: 'let score = 45;\nif (score >= 70) {\n  console.log("Merit");\n} else if (score >= 50) {\n  console.log("Pass");\n} else {\n  console.log("Retry");\n}', opts: ['Merit', 'Pass', 'Retry', 'Nothing'], a: 2, why: '45 is below 70 and below 50, so the else branch runs and prints Retry.' },
+    { topic: 'Loops', type: 'in', q: 'What does this program print?', py: 'total = 0\nfor i in range(2, 6):\n    total = total + i\nprint(total)', js: 'let total = 0;\nfor (let i = 2; i < 6; i++) {\n  total = total + i;\n}\nconsole.log(total);', a: ['14'], why: 'The loop uses i = 2, 3, 4, 5 (it stops before 6). 2 + 3 + 4 + 5 = 14.' },
+    { topic: 'Lists', type: 'in', q: 'What does this program print? (Counting starts at 0.)', py: 'fruits = ["apple", "mango", "pear", "kiwi"]\nprint(fruits[2])', js: 'let fruits = ["apple", "mango", "pear", "kiwi"];\nconsole.log(fruits[2]);', a: ['pear'], why: 'Positions are apple 0, mango 1, pear 2, kiwi 3. Position 2 is pear.' },
+    { topic: 'Functions', type: 'in', q: 'What does this program print?', py: 'def f(a, b):\n    return a * b + 1\n\nprint(f(3, 4))', js: 'function f(a, b) {\n  return a * b + 1;\n}\n\nconsole.log(f(3, 4));', a: ['13'], why: 'a = 3 and b = 4, so 3 * 4 + 1 = 13.' },
+    { topic: 'Variables', type: 'in', q: 'What does this program print? (% gives the remainder after dividing.)', py: 'print(17 % 5)', js: 'console.log(17 % 5);', a: ['2'], why: '5 goes into 17 three times (15) and 2 is left over.' },
+    { topic: 'Loops', type: 'in', q: 'What does this program print?', py: 'n = 1\nwhile n < 30:\n    n = n * 3\nprint(n)', js: 'let n = 1;\nwhile (n < 30) {\n  n = n * 3;\n}\nconsole.log(n);', a: ['81'], why: 'n goes 1, 3, 9, 27, 81. At 27 the loop still runs, then 81 is not below 30, so it stops.' },
+    { topic: 'Debugging', type: 'mc', q: 'This line causes an error. Why? hero.moveright()', opts: ['The brackets are empty', 'Capital letters matter: it must be moveRight', 'moveRight needs a number', 'hero is not allowed to move'], a: 1, why: 'Code is case-sensitive. moveright and moveRight are different names, so the computer cannot find the first one.' },
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 2, 6, 18, 54, ?', a: ['162'], why: 'Each number is the one before multiplied by 3. 54 * 3 = 162.' },
+    { topic: 'Loops', type: 'in', q: 'How many stars does this program print?', py: 'for a in range(2):\n    for b in range(3):\n        print("*")', js: 'for (let a = 0; a < 2; a++) {\n  for (let b = 0; b < 3; b++) {\n    console.log("*");\n  }\n}', a: ['6'], why: 'The inner loop runs 3 times for each of the 2 outer loops: 2 * 3 = 6.' },
+    { topic: 'Logic', type: 'mc', q: 'What does this program print?', py: 'print((True and False) or True)', js: 'console.log((true && false) || true);', opts: ['True / true', 'False / false', 'Error', 'Nothing'], a: 0, why: '(True and False) is False. False or True is True.' },
+    { topic: 'Binary', type: 'mc', q: 'What is the binary sum 101 + 11?', opts: ['112', '1000', '1010', '110'], a: 1, why: '101 is 5 and 11 is 3. 5 + 3 = 8, which is 1000 in binary.' },
+
+    /* ---- Band 3: challenge (23-30) ---- */
+    { topic: 'Variables', type: 'in', q: 'What does this program print? (Two numbers, separated by a space.)', py: 'a = 1\nb = 2\nt = a\na = b\nb = t\nprint(a, b)', js: 'let a = 1;\nlet b = 2;\nlet t = a;\na = b;\nb = t;\nconsole.log(a, b);', a: ['2 1'], why: 't remembers the old a (1). Then a becomes 2, and b becomes the remembered 1. The values are swapped.' },
+    { topic: 'Functions', type: 'in', q: 'What does this program print?', py: 'def double(x):\n    return x * 2\n\nprint(double(double(3)))', js: 'function double(x) {\n  return x * 2;\n}\n\nconsole.log(double(double(3)));', a: ['12'], why: 'The inside call double(3) gives 6. Then double(6) gives 12.' },
+    { topic: 'Lists', type: 'in', q: 'How many even numbers are in the list? What does this print?', py: 'nums = [3, 8, 6, 1, 9, 4]\ncount = 0\nfor n in nums:\n    if n % 2 == 0:\n        count = count + 1\nprint(count)', js: 'let nums = [3, 8, 6, 1, 9, 4];\nlet count = 0;\nfor (let n of nums) {\n  if (n % 2 === 0) {\n    count = count + 1;\n  }\n}\nconsole.log(count);', a: ['3'], why: 'The even numbers are 8, 6 and 4. That is 3.' },
+    { topic: 'Loops', type: 'in', q: 'What does this program print?', py: 'i = 0\nwhile True:\n    i = i + 2\n    if i > 7:\n        break\nprint(i)', js: 'let i = 0;\nwhile (true) {\n  i = i + 2;\n  if (i > 7) {\n    break;\n  }\n}\nconsole.log(i);', a: ['8'], why: 'i goes 2, 4, 6, 8. At 8 the test i > 7 is true, so break ends the loop and 8 prints.' },
+    { topic: 'Patterns', type: 'mc', q: 'Fibonacci pattern: 1, 1, 2, 3, 5, 8, ? What comes next?', opts: ['11', '12', '13', '16'], a: 2, why: 'Each number is the sum of the two before it. 5 + 8 = 13.' },
+    { topic: 'Sequencing', type: 'mc', q: 'The hero starts at (0, 0). This runs 3 times: moveRight(2) then moveUp(1). Then moveLeft(1) runs once. Where does the hero end?', opts: ['(5, 3)', '(6, 3)', '(5, 4)', '(3, 3)'], a: 0, why: 'Three loops give x = 6 and y = 3. Then moveLeft(1) makes x = 5. The hero ends at (5, 3).' },
+    { topic: 'Strings', type: 'in', q: 'What does this program print? (Positions start at 0.)', py: 'word = "robot"\nprint(word[2] + word[4])', js: 'let word = "robot";\nconsole.log(word[2] + word[4]);', a: ['bt'], why: 'The letters are r 0, o 1, b 2, o 3, t 4. Position 2 is b and position 4 is t, joined as bt.' },
+    { topic: 'Functions', type: 'in', q: 'What does this program print?', py: 'def total(items):\n    s = 0\n    for n in items:\n        if n % 2 == 1:\n            s = s + n\n    return s\n\nprint(total([1, 2, 3, 4, 5]))', js: 'function total(items) {\n  let s = 0;\n  for (let n of items) {\n    if (n % 2 === 1) {\n      s = s + n;\n    }\n  }\n  return s;\n}\n\nconsole.log(total([1, 2, 3, 4, 5]));', a: ['9'], why: 'The function adds only the odd numbers: 1 + 3 + 5 = 9.' }
+  ];
+  root.OlyQuestions = Q;
+})(typeof module !== 'undefined' && module.exports ? module.exports : window);
+
+</script>
+<script>
+/* Extra Arena levels for the younger and older grade bands. */
+(function (root) {
+  'use strict';
+  var allGems = function (s) { return s.items.every(function (i) { return i.taken; }); };
+  var allDead = function (s) { return s.enemies.every(function (e) { return e.dead; }); };
+  var atExit = function (s) { return s.exit && s.hero.x === s.exit.x && s.hero.y === s.exit.y; };
+  var G = function (t) { return { text: t, check: allGems }; };
+  var X = { text: 'Stand on the exit flag', check: atExit };
+  root.OlyExtraLevels = [
+    { id: 11, name: 'Gem Trail', concept: 'Sequencing',
+      brief: 'Tap the arrow buttons to build your path. Get the gem on the right, then the gem above it, then walk to the flag.',
+      W: 6, H: 3, hero: [0, 0], exit: [5, 2], items: [[2, 0], [2, 2]], enemies: [], walls: [],
+      maxTicks: 12, parTicks: 7, parLines: 3, goals: [G('Collect both gems'), X],
+      hint: 'Right 2 steps, up 2 steps, then right 3 steps. Tap Right, Right, Up, Up, Right, Right, Right.',
+      starter: '# Tap the arrow buttons above to add steps.\n', ref: 'hero.moveRight(2)\nhero.moveUp(2)\nhero.moveRight(3)\n' },
+    { id: 12, name: 'Square Dance', concept: 'Sequencing',
+      brief: 'Four gems sit at the corners of a square. Walk round them all, then finish on the flag in the middle.',
+      W: 5, H: 5, hero: [0, 0], exit: [2, 2], items: [[4, 0], [4, 4], [0, 4]], enemies: [], walls: [],
+      maxTicks: 20, parTicks: 16, parLines: 5, goals: [G('Collect all 3 gems'), X],
+      hint: 'Right 4, up 4, left 4. Then down 2 and right 2 to reach the middle flag.',
+      starter: '# Walk round the square.\nhero.moveRight(4)\n', ref: 'hero.moveRight(4)\nhero.moveUp(4)\nhero.moveLeft(4)\nhero.moveDown(2)\nhero.moveRight(2)\n' },
+    { id: 13, name: 'Staircase', concept: 'Loops',
+      brief: 'The gems climb a staircase. Right, up, right, up. Use a loop of 3 lines or fewer instead of typing every step.',
+      W: 7, H: 5, hero: [0, 0], exit: [3, 3], items: [[1, 0], [1, 1], [2, 1], [2, 2], [3, 2]], enemies: [], walls: [],
+      maxLines: 3, maxTicks: 8, parTicks: 6, parLines: 3, goals: [G('Collect all 5 gems'), X],
+      hint: 'One step right and one step up makes one stair. for i in range(3): repeats it 3 times.',
+      starter: '# 3 lines or fewer.\nfor i in range(3):\n    hero.moveRight()\n', ref: 'for i in range(3):\n    hero.moveRight()\n    hero.moveUp()\n' },
+    { id: 14, name: 'Gauntlet', concept: 'Strategy',
+      brief: 'Three ogres guard a long hall of gems. You have 9 health and every ogre hits for 1 each tick you stand next to it. Defeat them all, collect every gem and stay alive within 110 ticks.',
+      W: 14, H: 5, hero: [0, 2], heroHealth: 9, items: [[2, 0], [4, 4], [7, 2], [9, 0], [12, 4], [13, 1]],
+      enemies: [{ name: 'Ug', x: 3, y: 2, damage: 1 }, { name: 'Bo', x: 6, y: 3, damage: 1 }, { name: 'Ruk', x: 10, y: 2, damage: 1 }],
+      walls: [[8, 1], [8, 2], [8, 3]],
+      maxTicks: 110, parTicks: 40, parLines: 7, goals: [{ text: 'Defeat all three ogres', check: allDead }, G('Collect all 6 gems'), { text: 'Stay alive', check: function (s) { return s.hero.health > 0; } }],
+      hint: 'Reuse the Mini Arena plan: grab the nearest gem when it is closer than the nearest ogre, otherwise fight.',
+      starter: 'while True:\n    enemy = hero.findNearestEnemy()\n    item = hero.findNearestItem()\n    if enemy:\n        hero.attack(enemy)\n    elif item:\n        hero.moveXY(item.pos.x, item.pos.y)\n',
+      ref: 'while True:\n    item = hero.findNearestItem()\n    enemy = hero.findNearestEnemy()\n    if item and (not enemy or hero.distanceTo(item) <= hero.distanceTo(enemy)):\n        hero.moveXY(item.pos.x, item.pos.y)\n    elif enemy:\n        hero.attack(enemy)\n' },
+    { id: 15, name: 'Grid Sweep', concept: 'Nested loops',
+      brief: 'A gem sits on every square of the grid. Sweep the whole grid with a loop inside a loop, in 4 lines or fewer, then end on the flag.',
+      W: 5, H: 4, hero: [0, 0], exit: [4, 3], items: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [0, 3], [1, 3], [2, 3], [3, 3]], enemies: [], walls: [],
+      maxLines: 4, maxTicks: 45, parTicks: 32, parLines: 3, goals: [G('Collect all 18 gems'), X],
+      hint: 'for y in range(4): then for x in range(5): then hero.moveXY(x, y). The inner loop runs fully for each y.',
+      starter: '# 4 lines or fewer.\nfor y in range(4):\n    pass\n', ref: 'for y in range(4):\n    for x in range(5):\n        hero.moveXY(x, y)\n' }
+  ];
+})(typeof module !== 'undefined' && module.exports ? module.exports : window);
+</script>
+<script>
+/* Mock question banks for Primary 1-2, Primary 3-4, JSS1-3 and SS1-3. Primary 5-6 uses the original 30. */
+(function (root) {
+  'use strict';
+  var B = {};
+  /* ---- Primary 1-2: no typing of code, picture and logic questions ---- */
+  B.p12 = [
+    { topic: 'Counting', type: 'in', q: 'How many stars? ⭐⭐⭐⭐⭐⭐⭐', a: ['7'], why: 'Count each star once: 1, 2, 3, 4, 5, 6, 7.' },
+    { topic: 'Patterns', type: 'mc', q: 'What comes next? 🔴 🔵 🔴 🔵 🔴 ?', opts: ['🔴', '🔵', '🟢', '⭐'], a: 1, why: 'The pattern is red, blue, red, blue. After red comes blue.' },
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 2, 4, 6, 8, ?', a: ['10'], why: 'We add 2 each time. 8 + 2 = 10.' },
+    { topic: 'Computers', type: 'mc', q: 'Which one do you use to type words on a computer?', opts: ['Keyboard', 'Speaker', 'Screen', 'Printer'], a: 0, why: 'You press the keys on a keyboard to type letters and numbers.' },
+    { topic: 'Computers', type: 'mc', q: 'Which one shows you pictures and words?', opts: ['Mouse', 'Screen', 'Keyboard', 'Charger'], a: 1, why: 'The screen (monitor) is where we see what the computer shows us.' },
+    { topic: 'Steps', type: 'mc', q: 'Which order is right for washing your hands?', opts: ['Dry, wash, wet', 'Wet, soap, rinse, dry', 'Soap, dry, wet', 'Rinse, wet, dry'], a: 1, why: 'An algorithm is steps in the right order. Wet, soap, rinse, dry.' },
+    { topic: 'Directions', type: 'mc', q: 'A robot is at the start. It moves right 2 steps. Which word tells us the direction?', opts: ['Right', 'Eat', 'Blue', 'Loud'], a: 0, why: 'Right is a direction. Robots follow direction words like right, left, up and down.' },
+    { topic: 'Directions', type: 'in', q: 'A robot starts at 0 and takes 3 steps right, then 2 more steps right. How many steps right in all?', a: ['5'], why: '3 + 2 = 5 steps.' },
+    { topic: 'Logic', type: 'mc', q: 'Which one is NOT a fruit?', opts: ['Mango', 'Orange', 'Carrot', 'Banana'], a: 2, why: 'A carrot is a vegetable. The others are fruits. Sorting things into groups is a coding skill.' },
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 5, 10, 15, 20, ?', a: ['25'], why: 'We add 5 each time. 20 + 5 = 25.' },
+    { topic: 'Debugging', type: 'mc', q: 'A bug in a program is…', opts: ['A mistake that makes it go wrong', 'A small animal inside the computer', 'A new game', 'A kind of keyboard'], a: 0, why: 'A bug is a mistake in the steps. Fixing it is called debugging.' },
+    { topic: 'Loops', type: 'in', q: 'A robot claps 3 times. It does this 2 times in a row. How many claps in all?', a: ['6'], why: 'Repeating means doing the same steps again. 3 + 3 = 6 claps.' }
+  ];
+  /* ---- Primary 3-4 ---- */
+  B.p34 = [
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 3, 6, 9, 12, ?', a: ['15'], why: 'We add 3 each time. 12 + 3 = 15.' },
+    { topic: 'Basics', type: 'mc', q: 'What is an algorithm?', opts: ['A list of steps to solve a problem', 'A broken computer', 'A game console', 'A kind of mouse'], a: 0, why: 'An algorithm is a clear list of steps in the right order.' },
+    { topic: 'Sequencing', type: 'mc', q: 'The hero starts at (0, 0). Right means x gets bigger and up means y gets bigger. It moves right 4 and up 1. Where is it?', opts: ['(1, 4)', '(4, 1)', '(5, 0)', '(0, 5)'], a: 1, why: 'x is the first number. Right 4 makes x = 4. Up 1 makes y = 1. So (4, 1).' },
+    { topic: 'Output', type: 'in', q: 'What does this program print?', py: 'print("Hello")', js: 'console.log("Hello");', a: ['hello'], why: 'print shows the words inside the quotes on the screen.' },
+    { topic: 'Output', type: 'in', q: 'What does this program print?', py: 'print(6 + 4)', js: 'console.log(6 + 4);', a: ['10'], why: 'Without quotes, the computer does the sum. 6 + 4 = 10.' },
+    { topic: 'Variables', type: 'in', q: 'What does this program print?', py: 'gold = 5\ngold = gold + 2\nprint(gold)', js: 'let gold = 5;\ngold = gold + 2;\nconsole.log(gold);', a: ['7'], why: 'gold starts at 5, then 2 is added. It is now 7.' },
+    { topic: 'Loops', type: 'in', q: 'How many times does the word Hop print?', py: 'for i in range(5):\n    print("Hop")', js: 'for (let i = 0; i < 5; i++) {\n  console.log("Hop");\n}', a: ['5'], why: 'range(5) repeats 5 times.' },
+    { topic: 'Strings', type: 'in', q: 'How many letters are in the word "code"? What does this print?', py: 'print(len("code"))', js: 'console.log("code".length);', a: ['4'], why: 'len counts the characters: c, o, d, e = 4.' },
+    { topic: 'Logic', type: 'mc', q: 'What does this program print?', py: 'print(7 > 3)', js: 'console.log(7 > 3);', opts: ['True / true', 'False / false', '7', 'Nothing'], a: 0, why: '7 is bigger than 3, so the answer is True.' },
+    { topic: 'Conditions', type: 'mc', q: 'What does this program print?', py: 'age = 9\nif age >= 10:\n    print("Big")\nelse:\n    print("Small")', js: 'let age = 9;\nif (age >= 10) {\n  console.log("Big");\n} else {\n  console.log("Small");\n}', opts: ['Big', 'Small', '9', 'Nothing'], a: 1, why: '9 is not 10 or more, so the else part runs and prints Small.' },
+    { topic: 'Computers', type: 'mc', q: 'Which of these is an INPUT device?', opts: ['Keyboard', 'Monitor', 'Speaker', 'Projector'], a: 0, why: 'Input devices send information in. A keyboard does that. Monitors and speakers are output devices.' },
+    { topic: 'Binary', type: 'mc', q: 'Computers use only two digits. Which two?', opts: ['0 and 1', '1 and 2', '5 and 10', '0 and 9'], a: 0, why: 'Binary uses 0 and 1 only.' },
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 1, 2, 4, 8, 16, ?', a: ['32'], why: 'Each number is doubled. 16 × 2 = 32.' },
+    { topic: 'Debugging', type: 'mc', q: 'This line has a bug. Why? print("Hi)', opts: ['The closing quote is missing', 'print is a bad word', 'Hi is too short', 'It needs a number'], a: 0, why: 'Quotes come in pairs. The second quote after Hi is missing.' },
+    { topic: 'Loops', type: 'in', q: 'What number does this program print?', py: 'total = 0\nfor i in range(3):\n    total = total + 2\nprint(total)', js: 'let total = 0;\nfor (let i = 0; i < 3; i++) {\n  total = total + 2;\n}\nconsole.log(total);', a: ['6'], why: 'The loop adds 2 three times. 2 + 2 + 2 = 6.' },
+    { topic: 'Lists', type: 'in', q: 'What does this program print? (Counting starts at 0.)', py: 'pets = ["cat", "dog", "fish"]\nprint(pets[1])', js: 'let pets = ["cat", "dog", "fish"];\nconsole.log(pets[1]);', a: ['dog'], why: 'Positions are cat 0, dog 1, fish 2. Position 1 is dog.' }
+  ];
+  /* ---- JSS1-3 ---- */
+  B.jss = [
+    { topic: 'Variables', type: 'in', q: 'What does this program print?', py: 'a = 4\nb = a * 3\na = b - 5\nprint(a + b)', js: 'let a = 4;\nlet b = a * 3;\na = b - 5;\nconsole.log(a + b);', a: ['19'], why: 'b = 12. Then a = 12 - 5 = 7. a + b = 7 + 12 = 19.' },
+    { topic: 'Strings', type: 'in', q: 'What does this program print?', py: 'w = "Python"\nprint(w[1:4])', js: 'let w = "Python";\nconsole.log(w.slice(1, 4));', a: ['yth'], why: 'Slice 1:4 takes positions 1, 2, 3 (it stops before 4): y, t, h.' },
+    { topic: 'Binary', type: 'in', q: 'Convert the binary number 110101 to decimal.', a: ['53'], why: '32 + 16 + 0 + 4 + 0 + 1 = 53.' },
+    { topic: 'Binary', type: 'mc', q: 'What is 45 in binary?', opts: ['101101', '101011', '110101', '100111'], a: 0, why: '45 = 32 + 8 + 4 + 1, which is 101101.' },
+    { topic: 'Loops', type: 'in', q: 'What does this program print?', py: 'total = 0\nfor i in range(1, 11):\n    if i % 3 == 0:\n        total += i\nprint(total)', js: 'let total = 0;\nfor (let i = 1; i <= 10; i++) {\n  if (i % 3 === 0) {\n    total += i;\n  }\n}\nconsole.log(total);', a: ['18'], why: 'Multiples of 3 up to 10 are 3, 6 and 9. 3 + 6 + 9 = 18.' },
+    { topic: 'Lists', type: 'in', q: 'What does this program print?', py: 'nums = [4, 9, 2, 7]\nbig = nums[0]\nfor n in nums:\n    if n > big:\n        big = n\nprint(big)', js: 'let nums = [4, 9, 2, 7];\nlet big = nums[0];\nfor (let n of nums) {\n  if (n > big) {\n    big = n;\n  }\n}\nconsole.log(big);', a: ['9'], why: 'The loop keeps the largest value seen so far. It ends as 9.' },
+    { topic: 'Functions', type: 'in', q: 'What does this program print?', py: 'def area(w, h):\n    return w * h\n\nprint(area(3, 5) + area(2, 2))', js: 'function area(w, h) {\n  return w * h;\n}\n\nconsole.log(area(3, 5) + area(2, 2));', a: ['19'], why: '3 × 5 = 15 and 2 × 2 = 4. 15 + 4 = 19.' },
+    { topic: 'Logic', type: 'mc', q: 'What does this program print?', py: 'x = 8\nprint(x > 5 and x < 8)', js: 'let x = 8;\nconsole.log(x > 5 && x < 8);', opts: ['True / true', 'False / false', 'Error', '8'], a: 1, why: 'x > 5 is True but x < 8 is False. True and False is False.' },
+    { topic: 'Loops', type: 'in', q: 'What does this program print?', py: 'n = 100\nsteps = 0\nwhile n > 10:\n    n = n // 2\n    steps += 1\nprint(steps)', js: 'let n = 100;\nlet steps = 0;\nwhile (n > 10) {\n  n = Math.floor(n / 2);\n  steps += 1;\n}\nconsole.log(steps);', a: ['4'], why: 'n goes 100, 50, 25, 12, 6. That is 4 halvings, and 6 is not above 10.' },
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 1, 4, 9, 16, 25, ?', a: ['36'], why: 'These are square numbers: 6 × 6 = 36.' },
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 2, 3, 5, 8, 12, ?', a: ['17'], why: 'The gaps grow by 1: +1, +2, +3, +4, then +5. 12 + 5 = 17.' },
+    { topic: 'Web', type: 'mc', q: 'Which CSS rule makes all paragraph text red?', opts: ['p { color: red; }', 'p = red', '<p color="red">', 'paragraph.red()'], a: 0, why: 'CSS uses selector { property: value; }. Here p is the selector.' },
+    { topic: 'Web', type: 'mc', q: 'Which HTML tag makes a link?', opts: ['<a href="...">', '<img>', '<link>', '<li>'], a: 0, why: '<a> is the anchor tag. Its href says where the link goes.' },
+    { topic: 'Debugging', type: 'mc', q: 'This Python code gives an error. Why?  for i in range(3)\n    print(i)', opts: ['The colon after range(3) is missing', 'print needs two numbers', 'range cannot be used in a loop', 'i is a bad name'], a: 0, why: 'A for line must end with a colon.' },
+    { topic: 'Lists', type: 'in', q: 'What does this program print?', py: 'a = [5, 1, 4]\na.append(9)\na.remove(1)\nprint(len(a))', js: 'let a = [5, 1, 4];\na.push(9);\na.splice(a.indexOf(1), 1);\nconsole.log(a.length);', a: ['3'], why: 'It starts with 3 items, adds one (4 items), removes one (3 items).' },
+    { topic: 'Algorithms', type: 'mc', q: 'Bubble sort on [3, 1, 2]. After the first full pass (swap neighbours if the left is bigger), what is the list?', opts: ['[1, 2, 3]', '[1, 3, 2]', '[3, 1, 2]', '[2, 1, 3]'], a: 0, why: 'Compare 3 and 1: swap to [1, 3, 2]. Compare 3 and 2: swap to [1, 2, 3]. One pass is enough here.' },
+    { topic: 'Strings', type: 'in', q: 'What does this program print?', py: 's = "banana"\nprint(s.count("a"))', js: 'let s = "banana";\nconsole.log(s.split("a").length - 1);', a: ['3'], why: 'banana has the letter a three times.' },
+    { topic: 'Number systems', type: 'mc', q: 'How many different values can 3 bits store?', opts: ['3', '6', '8', '9'], a: 2, why: 'Each bit has 2 choices. 2 × 2 × 2 = 8 values (000 to 111).' },
+    { topic: 'Functions', type: 'in', q: 'What does this program print?', py: 'def f(n):\n    if n % 2 == 0:\n        return n // 2\n    return 3 * n + 1\n\nprint(f(f(6)))', js: 'function f(n) {\n  if (n % 2 === 0) {\n    return n / 2;\n  }\n  return 3 * n + 1;\n}\n\nconsole.log(f(f(6)));', a: ['10'], why: 'f(6) = 3. Then f(3) = 3 × 3 + 1 = 10.' },
+    { topic: 'Loops', type: 'in', q: 'How many stars does this program print?', py: 'for i in range(1, 5):\n    for j in range(i):\n        print("*")', js: 'for (let i = 1; i < 5; i++) {\n  for (let j = 0; j < i; j++) {\n    console.log("*");\n  }\n}', a: ['10'], why: 'The rows print 1, 2, 3 and 4 stars. 1 + 2 + 3 + 4 = 10.' },
+    { topic: 'Logic', type: 'mc', q: 'Which is the opposite (NOT) of  x >= 10 ?', opts: ['x < 10', 'x <= 10', 'x > 10', 'x == 10'], a: 0, why: 'If x is not 10 or more, then x must be less than 10.' }
+  ];
+  /* ---- SS1-3 ---- */
+  B.ss = [
+    { topic: 'Recursion', type: 'in', q: 'What does this program print?', py: 'def f(n):\n    if n <= 1:\n        return 1\n    return n * f(n - 1)\n\nprint(f(5))', js: 'function f(n) {\n  if (n <= 1) {\n    return 1;\n  }\n  return n * f(n - 1);\n}\n\nconsole.log(f(5));', a: ['120'], why: 'This is factorial: 5 × 4 × 3 × 2 × 1 = 120.' },
+    { topic: 'Recursion', type: 'in', q: 'What does this program print?', py: 'def g(n):\n    if n == 0:\n        return 0\n    return n + g(n - 1)\n\nprint(g(6))', js: 'function g(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n + g(n - 1);\n}\n\nconsole.log(g(6));', a: ['21'], why: 'It adds 6 + 5 + 4 + 3 + 2 + 1 + 0 = 21.' },
+    { topic: 'Binary', type: 'mc', q: 'What is the hexadecimal number 2F in decimal?', opts: ['37', '47', '57', '215'], a: 1, why: '2 × 16 + 15 = 47. In hex, F means 15.' },
+    { topic: 'Binary', type: 'in', q: 'Add the binary numbers 1101 and 1011. Give the answer in binary.', a: ['11000'], why: '1101 is 13 and 1011 is 11. 13 + 11 = 24, which is 11000 in binary.' },
+    { topic: 'Algorithms', type: 'in', q: 'Binary search for 23 in the sorted list [3, 8, 12, 17, 23, 31, 40]. The first middle position checked is index 3. How many comparisons are needed to find 23 in total?', a: ['3'], why: 'Check 17 (index 3): 23 is bigger, so go right. The right half is [23, 31, 40], middle 31: smaller, go left. Check 23: found. That is 3 checks.' },
+    { topic: 'Algorithms', type: 'mc', q: 'Linear search on a list of 1000 items. In the worst case, how many items are checked?', opts: ['10', '100', '500', '1000'], a: 3, why: 'In the worst case the item is last (or absent), so all 1000 are checked.' },
+    { topic: 'Algorithms', type: 'mc', q: 'Which is the fastest growth when the input n gets very large?', opts: ['O(log n)', 'O(n)', 'O(n²)', 'O(1)'], a: 2, why: 'n² grows fastest here. O(1) does not grow and log n grows very slowly.' },
+    { topic: 'Dictionaries', type: 'in', q: 'What does this program print?', py: 'd = {"a": 1, "b": 2}\nd["c"] = d["a"] + d["b"]\nprint(d["c"] * 2)', js: 'let d = { a: 1, b: 2 };\nd["c"] = d["a"] + d["b"];\nconsole.log(d["c"] * 2);', a: ['6'], why: 'd["c"] = 1 + 2 = 3. Then 3 × 2 = 6.' },
+    { topic: 'Lists', type: 'in', q: 'What does this program print?', py: 'sq = [n * n for n in range(1, 5)]\nprint(sum(sq))', js: 'let sq = [1, 2, 3, 4].map(n => n * n);\nconsole.log(sq.reduce((a, b) => a + b, 0));', a: ['30'], why: 'The squares are 1, 4, 9, 16. Their total is 30.' },
+    { topic: 'Lists', type: 'in', q: 'What does this program print?', py: 'a = [1, 2, 3, 4, 5, 6]\nprint(a[1:5:2])', a: ['[2, 4]'], why: 'Slice 1:5:2 starts at index 1, stops before 5, and steps by 2. It takes index 1 and 3: values 2 and 4.' },
+    { topic: 'Strings', type: 'in', q: 'What does this program print?', py: 's = "level"\nprint(s == s[::-1])', a: ['true'], why: 's[::-1] reverses the text. level reversed is level, so it is True (a palindrome).' },
+    { topic: 'Sorting', type: 'in', q: 'Bubble sort on [5, 2, 4, 1]. After one full pass from left to right, what is the last number in the list?', a: ['5'], why: 'In each pass the biggest value bubbles to the end. The list becomes [2, 4, 1, 5], so the last number is 5.' },
+    { topic: 'Data structures', type: 'mc', q: 'You push 1, 2, 3 onto a stack, then pop once. Which value comes out?', opts: ['1', '2', '3', 'Nothing'], a: 2, why: 'A stack is last in, first out. The last item pushed (3) is popped first.' },
+    { topic: 'Data structures', type: 'mc', q: 'You add A, B, C to a queue, then remove one. Which comes out?', opts: ['A', 'B', 'C', 'Nothing'], a: 0, why: 'A queue is first in, first out. A joined first so it leaves first.' },
+    { topic: 'Logic gates', type: 'mc', q: 'For which inputs does an XOR gate output 1?', opts: ['Both inputs are 1', 'Both inputs are 0', 'The inputs are different', 'Any input'], a: 2, why: 'XOR means exclusive OR: the output is 1 only when exactly one input is 1.' },
+    { topic: 'Logic gates', type: 'in', q: 'What is the result of NOT (1 AND 0) OR 0 ? Give 1 or 0.', a: ['1'], why: '1 AND 0 = 0. NOT 0 = 1. Then 1 OR 0 = 1.' },
+    { topic: 'Loops', type: 'in', q: 'What does this program print?', py: 'a, b = 0, 1\nfor _ in range(7):\n    a, b = b, a + b\nprint(a)', js: 'let a = 0, b = 1;\nfor (let i = 0; i < 7; i++) {\n  [a, b] = [b, a + b];\n}\nconsole.log(a);', a: ['13'], why: 'This builds the Fibonacci numbers: 0, 1, 1, 2, 3, 5, 8, 13. After 7 steps a is 13.' },
+    { topic: 'Loops', type: 'in', q: 'What does this program print?', py: 'count = 0\nfor i in range(1, 21):\n    if i % 2 == 0 and i % 5 != 0:\n        count += 1\nprint(count)', js: 'let count = 0;\nfor (let i = 1; i <= 20; i++) {\n  if (i % 2 === 0 && i % 5 !== 0) {\n    count += 1;\n  }\n}\nconsole.log(count);', a: ['8'], why: 'Even numbers to 20 are 10 numbers. Remove 10 and 20 (multiples of 5): 8 are left.' },
+    { topic: 'Functions', type: 'in', q: 'What does this program print?', py: 'def mystery(s):\n    out = ""\n    for ch in s:\n        if ch not in "aeiou":\n            out += ch\n    return out\n\nprint(mystery("education"))', js: 'function mystery(s) {\n  let out = "";\n  for (let ch of s) {\n    if (!"aeiou".includes(ch)) {\n      out += ch;\n    }\n  }\n  return out;\n}\n\nconsole.log(mystery("education"));', a: ['dctn'], why: 'The function keeps only letters that are not vowels. education gives d, c, t, n.' },
+    { topic: 'Databases', type: 'mc', q: 'Which SQL command gets all names from a table called students?', opts: ['SELECT name FROM students;', 'GET name students;', 'SHOW students.name;', 'FETCH name IN students;'], a: 0, why: 'SELECT column FROM table; is how SQL reads data.' },
+    { topic: 'Networks', type: 'mc', q: 'What does DNS do?', opts: ['Turns a website name into an IP address', 'Makes pages load in colour', 'Stores your passwords', 'Blocks viruses'], a: 0, why: 'DNS is like a phone book for the internet. It maps names like example.com to numbers.' },
+    { topic: 'Patterns', type: 'in', q: 'What number comes next? 1, 3, 7, 15, 31, ?', a: ['63'], why: 'Each number is double the last plus 1. 31 × 2 + 1 = 63.' },
+    { topic: 'Debugging', type: 'in', q: 'This code is meant to add the numbers 1 to 5. What does it actually print?', py: 'total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)', js: 'let total = 0;\nfor (let i = 1; i < 5; i++) {\n  total += i;\n}\nconsole.log(total);', a: ['10'], why: 'range(1, 5) stops before 5, so it adds 1 + 2 + 3 + 4 = 10. That is an off-by-one bug. Use range(1, 6) to include 5.' },
+    { topic: 'Number systems', type: 'in', q: 'How many bytes are in 4 kilobytes if 1 KB = 1024 bytes?', a: ['4096'], why: '4 × 1024 = 4096 bytes.' }
+  ];
+  root.OlyBanks = B;
+})(typeof module !== 'undefined' && module.exports ? module.exports : window);
+</script>
+<script>
+(function () {
+  'use strict';
+  var E = window.OlyEngine, LEVELS = window.OlyLevels, QS = window.OlyQuestions;
+  var ALL_LEVELS = LEVELS.concat(window.OlyExtraLevels || []), ALL_QS = QS.slice(), BANKS = window.OlyBanks || {};
+  var BANDS = {
+    p12: { label: 'Primary 1-2', sub: 'Ages 6 to 8', mins: 24, lv: [11, 1, 2], blocks: true,
+      blurb: 'Tap arrow blocks to steer the robot, and answer picture, pattern and computer-basics questions. A grown-up can read the questions aloud.',
+      lead: 'A friendly first mock with 12 short questions about counting, patterns, steps and computer parts. There is no code to read. Take your time and ask a grown-up to help with reading.',
+      low: 'Practise counting patterns and computer parts, then try again.',
+      cheat: [
+        { t: 'Words to know', head: ['Word', 'Meaning'], rows: [['Algorithm', 'Steps in the right order'], ['Bug', 'A mistake in the steps'], ['Loop', 'Doing the same steps again'], ['Input', 'Something you put in, like a keyboard'], ['Output', 'Something that comes out, like a screen']] },
+        { t: 'Robot arrows', head: ['Block', 'What it does'], rows: [['Right', 'Robot moves one step right'], ['Left', 'Robot moves one step left'], ['Up', 'Robot moves one step up'], ['Down', 'Robot moves one step down'], ['Number', 'Choose 1, 2, 3 or 4 first to move more steps at once']] }] },
+    p34: { label: 'Primary 3-4', sub: 'Ages 8 to 10', mins: 32, lv: [11, 12, 13, 1, 2, 3, 4], blocks: true,
+      blurb: 'Use arrow blocks or start typing Python. Learn sequencing, loops and variables, with simple print and if questions in the mock.',
+      lead: 'A starter mock with 16 questions: patterns, steps, simple Python and JavaScript, and computer basics. Switch the code view any time.',
+      low: 'Go back to patterns, loops and variables, then retake.',
+      cheat: [
+        { t: 'Python starter', head: ['Code', 'What it does'], rows: [['print("Hi")', 'Shows the words Hi'], ['x = 5', 'Stores 5 in a variable called x'], ['x = x + 2', 'Adds 2 to x'], ['for i in range(3):', 'Repeats the indented lines 3 times'], ['if x > 3:', 'Runs the indented lines only when x is bigger than 3'], ['pets = ["cat", "dog"]', 'A list. The first item is pets[0]']] },
+        { t: 'Remember', head: ['Rule', 'Why'], rows: [['Indent with 4 spaces', 'Python uses spaces to know what is inside a loop or if'], ['End for, if and def lines with :', 'A colon starts the indented block'], ['Counting starts at 0', 'The first item in a list is position 0'], ['Capital letters matter', 'moveRight and moveright are different']] }] },
+    p56: { label: 'Primary 5-6', sub: 'Ages 10 to 12', mins: 60, lv: [1, 2, 3, 4, 5, 6, 7], blocks: false,
+      blurb: 'The original Grade 6 practice: seven Arena levels and a 30-question, 60-minute mock.',
+      lead: 'The Challenges exam lists 30 coding challenges in a 60 minute sitting. That is about 2 minutes each, so speed and accuracy both matter. This mock follows that shape: 10 warm-up, 12 building, 8 challenge questions on the skills Grade 6 and 7 students meet.',
+      low: 'Go back to loops, variables and functions, then retake.', cheat: [] },
+    jss: { label: 'JSS1-3', sub: 'Ages 12 to 15', mins: 42, lv: [1, 2, 3, 4, 13, 5, 6, 7, 14], blocks: false,
+      blurb: 'More Arena levels with loops, functions and a Gauntlet battle. The mock adds binary, slicing, lists, web basics and algorithm tracing.',
+      lead: 'A 21-question mock for JSS students: binary, string slicing, lists, functions, logic, HTML and CSS, and tracing loops and algorithms.',
+      low: 'Revisit loops, lists and binary, then retake.',
+      cheat: [
+        { t: 'Binary place values', head: ['Position', 'Value'], rows: [['1st (right)', '1'], ['2nd', '2'], ['3rd', '4'], ['4th', '8'], ['5th', '16'], ['6th', '32'], ['7th', '64'], ['8th', '128']] },
+        { t: 'Python tools', head: ['Code', 'What it does'], rows: [['s[1:4]', 'Slice: positions 1, 2, 3 of a string or list'], ['a.append(x)', 'Add x to the end of list a'], ['a.remove(x)', 'Remove the first x from list a'], ['s.count("a")', 'How many times "a" appears'], ['n % 3', 'Remainder after dividing by 3'], ['n // 2', 'Divide and drop the decimal part']] }] },
+    ss: { label: 'SS1-3', sub: 'Ages 15 to 18', mins: 48, lv: [4, 13, 15, 5, 6, 7, 14], blocks: false,
+      blurb: 'Harder Arena levels with nested loops and battles. The mock covers recursion, binary and hex, search and sort, big-O, stacks, queues, SQL and logic gates.',
+      lead: 'A 24-question mock for senior students: recursion, number bases, search and sort, complexity, data structures, logic gates, SQL and networks.',
+      low: 'Revisit recursion, algorithms and binary, then retake.',
+      cheat: [
+        { t: 'Number bases', head: ['Decimal', 'Binary / Hex'], rows: [['10', '1010 / A'], ['11', '1011 / B'], ['12', '1100 / C'], ['13', '1101 / D'], ['14', '1110 / E'], ['15', '1111 / F'], ['255', '11111111 / FF']] },
+        { t: 'Big-O in a line', head: ['Name', 'Meaning'], rows: [['O(1)', 'Same time however big the input'], ['O(log n)', 'Halving each step, like binary search'], ['O(n)', 'Look at every item once, like linear search'], ['O(n²)', 'A loop inside a loop, like bubble sort']] },
+        { t: 'Python power tools', head: ['Code', 'What it does'], rows: [['[n*n for n in range(1, 5)]', 'List comprehension: [1, 4, 9, 16]'], ['d = {"a": 1}; d["b"] = 2', 'Dictionary: keys and values'], ['s[::-1]', 'Reverse a string or list'], ['a[1:5:2]', 'Slice with a step of 2'], ['def f(n): return n * f(n-1)', 'Recursion needs a base case to stop']] },
+        { t: 'Logic gates', head: ['Gate', 'Output is 1 when'], rows: [['AND', 'both inputs are 1'], ['OR', 'at least one input is 1'], ['NOT', 'the input is 0'], ['XOR', 'the inputs are different']] }] }
+  };
+  var BAND_ORDER = ['p12', 'p34', 'p56', 'jss', 'ss'];
+  var NS = 'http://www.w3.org/2000/svg';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function el(tag, props, kids) {
+    var n = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else if (v !== false && v !== null && v !== undefined) n.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function sv(tag, attrs, kids) {
+    var n = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+  /* ---------- storage (never required for the page to work) ---------- */
+  var KEY = 'oly-lab-v1';
+  var store = { levels: {}, mock: { best: null, bests: {}, history: [] }, exam: null, checks: {}, lastLevel: 0, band: 'p56', mute: false };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); Object.keys(p).forEach(function (k) { store[k] = p[k]; }); } } catch (e) { /* storage blocked */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* ignore */ } }
+
+
+  /* ---------- sound and celebration (no files needed, all made in the browser) ---------- */
+  var FX = (function () {
+    var ctx = null, armed = false, canvas = null, toastEl = null, toastTimer = null;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function audio() {
+      if (!ctx) { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } catch (e) { ctx = null; } }
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* ignore */ } }
+      return ctx;
+    }
+    function tone(f, at, dur, type, vol, slideTo) {
+      var c = audio(); if (!c || store.mute) return;
+      try {
+        var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+        o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime((vol || 0.15), t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+      } catch (e) { /* ignore */ }
+    }
+    var SOUNDS = {
+      tap: function () { tone(660, 0, 0.06, 'square', 0.06); },
+      start: function () { tone(392, 0, 0.08, 'triangle', 0.12); tone(523, 0.08, 0.1, 'triangle', 0.12); },
+      gem: function () { tone(988, 0, 0.09, 'sine', 0.15); tone(1319, 0.08, 0.16, 'sine', 0.15); },
+      hit: function () { tone(220, 0, 0.1, 'sawtooth', 0.1, 110); },
+      ouch: function () { tone(180, 0, 0.14, 'square', 0.1, 90); },
+      defeat: function () { tone(330, 0, 0.1, 'triangle', 0.15); tone(494, 0.09, 0.1, 'triangle', 0.15); tone(659, 0.18, 0.18, 'triangle', 0.15); },
+      win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.22, 'triangle', 0.16); }); },
+      perfect: function () { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { tone(f, i * 0.1, 0.26, 'triangle', 0.17); }); tone(1047, 0.7, 0.5, 'sine', 0.12); },
+      ok: function () { tone(523, 0, 0.16, 'triangle', 0.14); tone(659, 0.15, 0.22, 'triangle', 0.14); },
+      fail: function () { tone(392, 0, 0.22, 'sawtooth', 0.09, 370); tone(311, 0.24, 0.22, 'sawtooth', 0.09, 290); tone(233, 0.48, 0.4, 'sawtooth', 0.09, 200); }
+    };
+    function toast(msg, kind) {
+      if (!toastEl) { toastEl = el('div', { class: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(toastEl); }
+      toastEl.className = 'toast ' + kind; toastEl.textContent = msg;
+      void toastEl.offsetWidth; toastEl.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+    }
+    function confetti(n) {
+      if (reduce) return;
+      if (!canvas) { canvas = el('canvas', { class: 'fxcanvas', 'aria-hidden': 'true' }); document.body.appendChild(canvas); }
+      var W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight, g = canvas.getContext('2d');
+      var cols = ['#2845F5', '#F0A000', '#0B8A68', '#C7303D', '#8E44AD', '#00A8E8'], ps = [];
+      for (var i = 0; i < n; i++) ps.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 3, w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] });
+      var t0 = null;
+      (function frame(ts) {
+        if (!t0) t0 = ts;
+        var age = ts - t0;
+        g.clearRect(0, 0, W, H);
+        ps.forEach(function (p) { p.vy += 0.3; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - age / 2600); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); });
+        if (age < 2600) requestAnimationFrame(frame); else g.clearRect(0, 0, W, H);
+      })(performance.now());
+    }
+    function say(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function syncBtn() {
+      var b = $('#btn-sound'); if (!b) return;
+      b.textContent = store.mute ? '🔇 Sound off' : '🔊 Sound on';
+      b.setAttribute('aria-pressed', store.mute ? 'false' : 'true');
+    }
+    document.addEventListener('pointerdown', function () { armed = true; audio(); }, { once: true });
+    document.addEventListener('keydown', function () { armed = true; }, { once: true });
+    return {
+      play: function (k) { if (armed && SOUNDS[k]) SOUNDS[k](); },
+      toggle: function () { store.mute = !store.mute; save(); syncBtn(); if (!store.mute) { armed = true; SOUNDS.tap(); } },
+      syncBtn: syncBtn,
+      frame: function (a, b) {
+        if (!a || !b) return;
+        var gems = function (f) { return f.items.filter(function (i) { return i.taken; }).length; };
+        var dead = function (f) { return f.enemies.filter(function (e) { return e.dead; }).length; };
+        var hp = function (f) { return f.enemies.reduce(function (s, e) { return s + Math.max(0, e.health); }, 0); };
+        if (dead(b) > dead(a)) SOUNDS.defeat();
+        else if (gems(b) > gems(a)) SOUNDS.gem();
+        else if (b.hero.health < a.hero.health) SOUNDS.ouch();
+        else if (hp(b) < hp(a)) SOUNDS.hit();
+      },
+      level: function (stars) {
+        if (!armed) return;
+        if (stars >= 3) { SOUNDS.perfect(); confetti(180); toast(say(['🌟 Perfect! Three stars!', '🏆 Champion move! 3 stars!', '🎉 Flawless! Well done!']), 'win'); }
+        else { SOUNDS.win(); confetti(70 + stars * 25); toast(say(['🎉 Level complete!', '👏 Great job!', '✅ You did it!']), 'win'); }
+      },
+      levelFail: function () { if (!armed) return; SOUNDS.fail(); toast(say(['Not yet. Check the hint and try again! 💪', 'So close! Fix it and run again. 🔧', 'Every coder debugs. Try again! 🙂']), 'try'); },
+      exam: function (score, n, c, timeUp) {
+        if (!armed) return;
+        if (score >= c[0]) { SOUNDS.perfect(); confetti(200); toast('🏆 Brilliant! You are ready for the real exam!', 'win'); }
+        else if (score >= c[1]) { SOUNDS.win(); confetti(90); toast('🎉 Great work! Nearly there.', 'win'); }
+        else if (score >= c[2]) { SOUNDS.ok(); toast('👍 Good try. Keep practising and retake.', 'try'); }
+        else { SOUNDS.fail(); toast(timeUp ? '⏰ Time is up. Try again, you can do it!' : 'Do not worry. Every champion practises. Try again! 💪', 'try'); }
+      }
+    };
+  })();
+
+  function BAND() { return BANDS[store.band] || BANDS.p56; }
+  function getBest() { var b = (store.mock.bests || {})[store.band]; return b || (store.band === 'p56' ? store.mock.best : null); }
+  function cuts() { var n = QS.length; return [Math.round(n * 0.85), Math.round(n * 0.7), Math.round(n * 0.5)]; }
+  function applyBand(id) {
+    if (!BANDS[id]) id = 'p56';
+    store.band = id;
+    var b = BANDS[id];
+    LEVELS.length = 0;
+    b.lv.forEach(function (lid) { ALL_LEVELS.forEach(function (L) { if (L.id === lid) LEVELS.push(L); }); });
+    QS.length = 0;
+    (id === 'p56' ? ALL_QS : (BANKS[id] || ALL_QS)).forEach(function (q) { QS.push(q); });
+    TOTAL_SECS = b.mins * 60;
+  }
+  function renderBandBar() {
+    var bar = $('#bandbar');
+    clear(bar);
+    bar.appendChild(el('div', { class: 'eyebrow', text: 'Choose your level' }));
+    var row = el('div', { class: 'bands-row', role: 'group', 'aria-label': 'Grade band' });
+    BAND_ORDER.forEach(function (id) {
+      row.appendChild(el('button', { class: 'bandbtn', type: 'button', 'aria-pressed': store.band === id ? 'true' : 'false', onclick: function () { FX.play('tap'); setBand(id); } }, [
+        el('b', { text: BANDS[id].label }), el('span', { text: BANDS[id].sub })
+      ]));
+    });
+    bar.appendChild(row);
+    bar.appendChild(el('p', { class: 'bandnote', text: BAND().blurb }));
+  }
+  function setBand(id) {
+    if (id === store.band) return;
+    stopPlay();
+    if (exTimer) { clearInterval(exTimer); exTimer = null; }
+    ex = null; csDone = false;
+    applyBand(id);
+    save();
+    renderBandBar();
+    selectLevel(0);
+    route();
+  }
+  function renderBlocks() {
+    var box = $('#blocks');
+    clear(box);
+    box.hidden = !BAND().blocks;
+    if (box.hidden) return;
+    var n = 1;
+    function addLine(t) {
+      FX.play('tap');
+      codeEl.focus();
+      var v = codeEl.value, end = v.length;
+      codeEl.setSelectionRange(end, end);
+      insertText((v && v.charAt(end - 1) !== '\n' ? '\n' : '') + t + '\n');
+    }
+    box.appendChild(el('span', { class: 'lbl', text: 'Steps:' }));
+    var nums = [];
+    [1, 2, 3, 4].forEach(function (k) {
+      var b = el('button', { class: 'blk num', type: 'button', 'aria-pressed': k === 1 ? 'true' : 'false', 'aria-label': k + ' step' + (k > 1 ? 's' : ''), text: String(k), onclick: function () { n = k; nums.forEach(function (x, j) { x.setAttribute('aria-pressed', j + 1 === k ? 'true' : 'false'); }); } });
+      nums.push(b); box.appendChild(b);
+    });
+    [['Right', 'moveRight', '→'], ['Left', 'moveLeft', '←'], ['Up', 'moveUp', '↑'], ['Down', 'moveDown', '↓']].forEach(function (d) {
+      box.appendChild(el('button', { class: 'blk', type: 'button', 'aria-label': 'Add ' + d[0], text: d[2] + ' ' + d[0], onclick: function () { addLine('hero.' + d[1] + '(' + (n > 1 ? n : '') + ')'); } }));
+    });
+    box.appendChild(el('button', { class: 'blk quiet', type: 'button', text: 'Undo last', onclick: function () {
+      var lines = codeEl.value.replace(/\s+$/, '').split('\n');
+      lines.pop();
+      codeEl.value = lines.join('\n') + (lines.length ? '\n' : '');
+      codeEl.dispatchEvent(new Event('input'));
+    } }));
+  }
+
+  /* ---------- tabs and routing ---------- */
+  var TABS = ['arena', 'challenges', 'cheatsheet'];
+  function route() {
+    var h = (location.hash || '').replace('#', '');
+    if (TABS.indexOf(h) < 0) h = 'arena';
+    TABS.forEach(function (t) {
+      $('#view-' + t).hidden = t !== h;
+      var a = $('.tab[data-tab="' + t + '"]');
+      if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (h === 'challenges') renderMock();
+    if (h === 'cheatsheet') renderCheat();
+  }
+
+  /* =====================================================================
+     ARENA
+     ===================================================================== */
+  var CELL = 48, PAD_L = 22, PAD_B = 20;
+  var cur = 0, playTimer = null, frames = [], fi = 0, boardRefs = null, lastRes = null, runs = {};
+  var codeEl = $('#code'), gutterEl = $('#gutter');
+
+  function starsEl(n, total) {
+    var s = el('span', { class: 'stars', 'aria-label': n + ' of ' + (total || 3) + ' stars' });
+    for (var i = 0; i < (total || 3); i++) s.appendChild(el('span', { class: i < n ? '' : 'off', text: i < n ? '★' : '☆' }));
+    return s;
+  }
+  function renderLevelList() {
+    var box = $('#levels');
+    clear(box);
+    box.appendChild(el('h2', { text: 'Levels' }));
+    LEVELS.forEach(function (L, i) {
+      var st = (store.levels[L.id] || {}).stars || 0;
+      var b = el('button', { class: 'lv', type: 'button', 'aria-current': i === cur ? 'true' : 'false', onclick: function () { selectLevel(i); } }, [
+        el('span', { class: 'n', text: String(i + 1) }),
+        el('span', {}, [el('div', { class: 't', text: L.name }), el('div', { class: 'c', text: L.concept })]),
+        starsEl(st)
+      ]);
+      box.appendChild(b);
+    });
+  }
+
+  function buildBoard(L) {
+    var W = L.W, H = L.H, vw = PAD_L + W * CELL + 6, vh = H * CELL + PAD_B + 6;
+    var svg = sv('svg', { viewBox: '0 0 ' + vw + ' ' + vh, role: 'img', 'aria-label': 'Board for ' + L.name + ': ' + W + ' columns by ' + H + ' rows. Bottom left is x 0, y 0.' });
+    var defs = sv('defs', {}, [
+      sv('pattern', { id: 'hatch', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, [
+        sv('rect', { width: 8, height: 8, fill: 'var(--surface-2)' }),
+        sv('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: 'var(--muted)', 'stroke-width': 3 })
+      ])
+    ]);
+    svg.appendChild(defs);
+    var gx = PAD_L, gy = 3;
+    svg.appendChild(sv('rect', { x: gx, y: gy, width: W * CELL, height: H * CELL, fill: 'var(--surface)' }));
+    var g = sv('g', { stroke: 'var(--grid)', 'stroke-width': 1.5 });
+    for (var x = 0; x <= W; x++) g.appendChild(sv('line', { x1: gx + x * CELL, y1: gy, x2: gx + x * CELL, y2: gy + H * CELL }));
+    for (var y = 0; y <= H; y++) g.appendChild(sv('line', { x1: gx, y1: gy + y * CELL, x2: gx + W * CELL, y2: gy + y * CELL }));
+    svg.appendChild(g);
+    var lab = { 'font-size': 11, fill: 'var(--muted)', 'font-family': 'var(--font-mono)', 'text-anchor': 'middle' };
+    for (var xi = 0; xi < W; xi++) { var t1 = sv('text', Object.assign({ x: gx + xi * CELL + CELL / 2, y: gy + H * CELL + 14 }, lab)); t1.textContent = String(xi); svg.appendChild(t1); }
+    for (var yi = 0; yi < H; yi++) { var t2 = sv('text', Object.assign({ x: gx - 8, y: gy + (H - 1 - yi) * CELL + CELL / 2 + 4 }, lab, { 'text-anchor': 'end' })); t2.textContent = String(yi); svg.appendChild(t2); }
+    function cellXY(x, y) { return [gx + x * CELL, gy + (H - 1 - y) * CELL]; }
+    (L.walls || []).forEach(function (w) { var c = cellXY(w[0], w[1]); svg.appendChild(sv('rect', { x: c[0] + 1, y: c[1] + 1, width: CELL - 2, height: CELL - 2, fill: 'url(#hatch)', stroke: 'var(--muted)', 'stroke-width': 1.5, rx: 4 })); });
+    if (L.exit) {
+      var e = cellXY(L.exit[0], L.exit[1]);
+      svg.appendChild(sv('rect', { x: e[0] + 2, y: e[1] + 2, width: CELL - 4, height: CELL - 4, fill: 'var(--good-soft)', rx: 6 }));
+      svg.appendChild(sv('line', { x1: e[0] + 15, y1: e[1] + 38, x2: e[0] + 15, y2: e[1] + 9, stroke: 'var(--good)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+      svg.appendChild(sv('path', { d: 'M' + (e[0] + 16) + ' ' + (e[1] + 10) + ' L' + (e[0] + 39) + ' ' + (e[1] + 18) + ' L' + (e[0] + 16) + ' ' + (e[1] + 27) + ' Z', fill: 'var(--good)' }));
+    }
+    var refs = { items: [], enemies: [], hero: null, say: null, W: W, H: H, gx: gx, gy: gy };
+    L.items.forEach(function (it) {
+      var c = cellXY(it[0], it[1]);
+      var gem = sv('g', { transform: 'translate(' + c[0] + ',' + c[1] + ')' }, [
+        sv('path', { d: 'M24 8 L38 20 L24 40 L10 20 Z', fill: 'var(--accent)', stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }),
+        sv('path', { d: 'M10 20 L38 20 M24 8 L18 20 L24 40 L30 20 Z', fill: 'none', stroke: 'var(--accent-ink)', 'stroke-width': 1.2, opacity: 0.7, 'stroke-linejoin': 'round' })
+      ]);
+      gem.style.transition = 'opacity 0.12s linear';
+      svg.appendChild(gem); refs.items.push(gem);
+    });
+    L.enemies.forEach(function (en) {
+      var c = cellXY(en.x, en.y);
+      var og = sv('g', {}, [
+        sv('path', { d: 'M12 14 L16 6 L21 14 M27 14 L32 6 L36 14', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+        sv('rect', { x: 9, y: 13, width: 30, height: 25, rx: 9, fill: 'var(--ogre)', stroke: 'var(--ink)', 'stroke-width': 2 }),
+        sv('path', { d: 'M15 22 L21 25 M33 22 L27 25', stroke: 'var(--ink)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+        sv('circle', { cx: 19, cy: 26, r: 2.4, fill: 'var(--ink)' }), sv('circle', { cx: 29, cy: 26, r: 2.4, fill: 'var(--ink)' }),
+        sv('path', { d: 'M18 33 L21 31 L24 33 L27 31 L30 33', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6, 'stroke-linejoin': 'round' })
+      ]);
+      var hpBg = sv('rect', { x: 9, y: 1, width: 30, height: 4, rx: 2, fill: 'var(--surface-2)' });
+      var hp = sv('rect', { x: 9, y: 1, width: 30, height: 4, rx: 2, fill: 'var(--bad)' });
+      hp.style.transition = 'width 0.12s linear';
+      var nm = sv('text', { x: 24, y: 46, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 600, 'font-family': 'var(--font-mono)', fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 3, 'paint-order': 'stroke' });
+      nm.textContent = en.name;
+      var grp = sv('g', { transform: 'translate(' + c[0] + ',' + c[1] + ')' }, [og, hpBg, hp, nm]);
+      grp.style.transition = 'transform 0.12s linear, opacity 0.2s linear';
+      svg.appendChild(grp); refs.enemies.push({ g: grp, hp: hp });
+    });
+    var hc = cellXY(L.hero[0], L.hero[1]);
+    var robot = sv('g', {}, [
+      sv('line', { x1: 24, y1: 5, x2: 24, y2: 12, stroke: 'var(--ink)', 'stroke-width': 2 }),
+      sv('circle', { cx: 24, cy: 5, r: 3, fill: 'var(--bad)', stroke: 'var(--ink)', 'stroke-width': 1.5 }),
+      sv('rect', { x: 9, y: 12, width: 30, height: 25, rx: 8, fill: 'var(--robot)', stroke: 'var(--ink)', 'stroke-width': 2 }),
+      sv('rect', { x: 14, y: 18, width: 20, height: 11, rx: 5, fill: 'var(--ink)' }),
+      sv('circle', { cx: 20, cy: 23.5, r: 2.6, fill: 'var(--robot)' }), sv('circle', { cx: 28, cy: 23.5, r: 2.6, fill: 'var(--robot)' }),
+      sv('rect', { x: 17, y: 38, width: 6, height: 5, rx: 1.5, fill: 'var(--ink)' }), sv('rect', { x: 25, y: 38, width: 6, height: 5, rx: 1.5, fill: 'var(--ink)' })
+    ]);
+    var say = sv('text', { x: 24, y: -4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--font-body)', fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 4, 'paint-order': 'stroke' });
+    var heroG = sv('g', { transform: 'translate(' + hc[0] + ',' + hc[1] + ')' }, [robot, say]);
+    heroG.style.transition = 'transform 0.12s linear';
+    svg.appendChild(heroG);
+    refs.hero = heroG; refs.say = say; refs.cellXY = cellXY;
+    var box = $('#board');
+    clear(box); box.appendChild(svg);
+    boardRefs = refs;
+  }
+  function applyFrame(f, L) {
+    var r = boardRefs;
+    var hc = r.cellXY(f.hero.x, f.hero.y);
+    r.hero.style.transform = 'translate(' + hc[0] + 'px,' + hc[1] + 'px)';
+    r.say.textContent = f.said || '';
+    f.items.forEach(function (it, i) { r.items[i].style.opacity = it.taken ? 0 : 1; });
+    f.enemies.forEach(function (en, i) {
+      var c = r.cellXY(en.x, en.y), ref = r.enemies[i];
+      ref.g.style.transform = 'translate(' + c[0] + 'px,' + c[1] + 'px)';
+      ref.g.style.opacity = en.dead ? 0 : 1;
+      ref.hp.setAttribute('width', String(30 * Math.max(0, en.health) / 10));
+    });
+    renderHud(f, L);
+  }
+  function renderHud(f, L) {
+    var hud = $('#hud'), maxH = L.heroHealth || 10;
+    clear(hud);
+    hud.appendChild(el('span', {}, ['Tick ', el('b', { text: String(f.tick) }), ' of ' + L.maxTicks]));
+    var bar = el('span', {}, ['Health ', el('b', { text: String(Math.max(0, f.hero.health)) }), ' of ' + maxH]);
+    var hb = el('span', { class: 'hpbar' }, [el('i', {})]);
+    hb.firstChild.style.width = Math.max(0, f.hero.health / maxH * 100) + '%';
+    bar.appendChild(hb);
+    hud.appendChild(bar);
+    if (L.items.length) hud.appendChild(el('span', {}, ['Gems ', el('b', { text: String(f.items.filter(function (i) { return i.taken; }).length) }), ' of ' + L.items.length]));
+    if (L.enemies.length) hud.appendChild(el('span', {}, ['Ogres left ', el('b', { text: String(f.enemies.filter(function (e) { return !e.dead; }).length) }), ' of ' + L.enemies.length]));
+  }
+
+  function renderBrief(L) {
+    var b = $('#brief');
+    clear(b);
+    b.appendChild(el('div', { class: 'eyebrow', text: 'Level ' + (LEVELS.indexOf(L) + 1) + ' of ' + LEVELS.length + ' · ' + L.concept }));
+    b.appendChild(el('h2', { text: L.name }));
+    b.appendChild(el('p', { class: 'txt', text: L.brief }));
+    var ul = el('ul', { class: 'goals', id: 'goals' });
+    L.goals.forEach(function (g) { ul.appendChild(el('li', {}, [el('span', { class: 'box', 'aria-hidden': 'true' }), el('span', { text: g.text })])); });
+    b.appendChild(ul);
+    var lim = [];
+    if (L.maxLines) lim.push('Use ' + L.maxLines + ' lines of code or fewer.');
+    lim.push('You have ' + L.maxTicks + ' ticks. Every step or hit uses one.');
+    b.appendChild(el('p', { class: 'limit muted', text: lim.join(' ') }));
+    var best = store.levels[L.id];
+    if (best && best.stars) b.appendChild(el('p', { class: 'limit' }, ['Your best: ', starsEl(best.stars)]));
+  }
+  function setGoals(goalRes) {
+    var lis = document.querySelectorAll('#goals li');
+    goalRes.forEach(function (g, i) {
+      lis[i].className = g.done ? 'done' : (lastRes && lastRes.reason !== 'none' ? 'fail' : '');
+      lis[i].querySelector('.box').textContent = g.done ? '✓' : '';
+    });
+  }
+
+  function updateGutter(errLine) {
+    var n = codeEl.value.split('\n').length;
+    clear(gutterEl);
+    var wrap = document.createDocumentFragment();
+    for (var i = 1; i <= n; i++) wrap.appendChild(el('div', { class: i === errLine ? 'err' : '', text: String(i) }));
+    gutterEl.appendChild(wrap);
+    gutterEl.scrollTop = codeEl.scrollTop;
+  }
+  var saveTimer = null;
+  function saveCode() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      var L = LEVELS[cur];
+      var rec = store.levels[L.id] || {};
+      rec.code = codeEl.value;
+      store.levels[L.id] = rec;
+      store.lastLevel = cur;
+      save();
+    }, 400);
+  }
+  codeEl.addEventListener('input', function () { updateGutter(0); saveCode(); });
+  codeEl.addEventListener('scroll', function () { gutterEl.scrollTop = codeEl.scrollTop; });
+  var tabFree = false;
+  codeEl.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { tabFree = true; return; }
+    if (ev.key === 'Tab') {
+      if (tabFree) { tabFree = false; return; }
+      ev.preventDefault();
+      var s = codeEl.selectionStart, e = codeEl.selectionEnd, v = codeEl.value;
+      if (ev.shiftKey) {
+        var ls = v.lastIndexOf('\n', s - 1) + 1, seg = v.slice(ls, e), out = seg.replace(/^ {1,4}/gm, '');
+        codeEl.setSelectionRange(ls, e); insertText(out);
+        return;
+      }
+      if (s !== e && v.slice(s, e).indexOf('\n') >= 0) {
+        var ls2 = v.lastIndexOf('\n', s - 1) + 1, seg2 = v.slice(ls2, e).replace(/^/gm, '    ');
+        codeEl.setSelectionRange(ls2, e); insertText(seg2);
+        return;
+      }
+      insertText('    ');
+      return;
+    }
+    tabFree = false;
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); run(); return; }
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      var pos = codeEl.selectionStart, val = codeEl.value;
+      var ls3 = val.lastIndexOf('\n', pos - 1) + 1, line = val.slice(ls3, pos);
+      var indent = (line.match(/^ */) || [''])[0];
+      if (/:\s*$/.test(line)) indent += '    ';
+      ev.preventDefault();
+      insertText('\n' + indent);
+    }
+  });
+  function insertText(t) {
+    codeEl.focus();
+    var ok = false;
+    try { ok = document.execCommand('insertText', false, t); } catch (e) { ok = false; }
+    if (!ok) { codeEl.setRangeText(t, codeEl.selectionStart, codeEl.selectionEnd, 'end'); codeEl.dispatchEvent(new Event('input')); }
+  }
+
+  function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; } $('#btn-skip').hidden = true; $('#btn-run').disabled = false; }
+  function selectLevel(i) {
+    stopPlay();
+    cur = i; lastRes = null;
+    var L = LEVELS[i];
+    store.lastLevel = i; save();
+    renderLevelList(); renderBrief(L); buildBoard(L); renderBlocks();
+    var rec = store.levels[L.id];
+    codeEl.value = rec && typeof rec.code === 'string' ? rec.code : L.starter;
+    updateGutter(0);
+    applyFrame({ tick: 0, hero: { x: L.hero[0], y: L.hero[1], health: L.heroHealth || 10 }, enemies: L.enemies.map(function (e) { return { x: e.x, y: e.y, health: e.health || 10, dead: false }; }), items: L.items.map(function () { return { taken: false }; }), said: null }, L);
+    var c = $('#console'); clear(c);
+    c.appendChild(el('h3', { text: 'Results' }));
+    c.appendChild(el('p', { class: 'muted', text: 'Press Run code to watch your hero follow your instructions.' }));
+    $('#help-out').innerHTML = '';
+    updateSolBtn();
+  }
+  function updateSolBtn() {
+    var L = LEVELS[cur], n = runs[L.id] || 0, b = $('#btn-sol');
+    b.disabled = n < 2;
+    b.textContent = n < 2 ? 'Reference solution (run twice first)' : 'Reference solution';
+  }
+
+  function run() {
+    stopPlay();
+    var L = LEVELS[cur];
+    var res = E.simulate(L, codeEl.value);
+    lastRes = res;
+    runs[L.id] = (runs[L.id] || 0) + 1;
+    updateSolBtn();
+    updateGutter(res.error && res.error.line ? res.error.line : 0);
+    frames = res.frames; fi = 0;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('#btn-run').disabled = true;
+    $('#btn-skip').hidden = false;
+    applyFrame(frames[0], L);
+    FX.play('start');
+    function finish() { stopPlay(); applyFrame(frames[frames.length - 1], L); showResult(res, L); }
+    if (frames.length <= 1 || reduce) { finish(); return; }
+    var c = $('#console'); clear(c); c.appendChild(el('h3', { text: 'Running...' }));
+    playTimer = setInterval(function () {
+      fi++;
+      if (fi >= frames.length) { finish(); return; }
+      FX.frame(frames[fi - 1], frames[fi]);
+      applyFrame(frames[fi], L);
+    }, 130);
+  }
+  $('#btn-run').addEventListener('click', run);
+  $('#btn-skip').addEventListener('click', function () { if (playTimer && lastRes) { stopPlay(); applyFrame(frames[frames.length - 1], LEVELS[cur]); showResult(lastRes, LEVELS[cur]); } });
+  $('#btn-reset').addEventListener('click', function () {
+    var L = LEVELS[cur];
+    codeEl.value = L.starter; updateGutter(0); saveCode();
+  });
+
+  function showResult(res, L) {
+    var c = $('#console');
+    clear(c);
+    c.appendChild(el('h3', { text: 'Results' }));
+    setGoals(res.goals);
+    if (res.error) {
+      FX.levelFail();
+      var m = el('div', { class: 'msg err' }, [el('b', { text: res.error.kind + (res.error.line ? ' on line ' + res.error.line : '') + '. ' }), res.error.message]);
+      c.appendChild(m);
+    } else if (res.win) {
+      var prev = (store.levels[L.id] || {}).stars || 0;
+      var rec = store.levels[L.id] || {};
+      rec.code = codeEl.value; rec.stars = Math.max(prev, res.stars);
+      store.levels[L.id] = rec; save(); renderLevelList();
+      FX.level(res.stars);
+      var box = el('div', { class: 'msg ok' }, [el('b', { text: 'Level complete! ' }), starsEl(res.stars)]);
+      box.appendChild(el('div', { text: 'Used ' + res.ticks + ' ticks and ' + res.lines + ' lines of code.' }));
+      c.appendChild(box);
+      var sl = el('div', { class: 'starlist' }, [
+        el('span', { class: 'chip good', text: '★ Goals done' }),
+        el('span', { class: 'chip ' + (res.ticks <= L.parTicks ? 'good' : 'warn'), text: (res.ticks <= L.parTicks ? '★' : '☆') + ' ' + L.parTicks + ' ticks or fewer' }),
+        el('span', { class: 'chip ' + (res.lines <= L.parLines ? 'good' : 'warn'), text: (res.lines <= L.parLines ? '★' : '☆') + ' ' + L.parLines + ' lines or fewer' })
+      ]);
+      c.appendChild(sl);
+      if (L.id === 7) c.appendChild(el('p', { class: 'msg info', text: 'Battle score: ' + res.score + ' (10 per gem, 20 per ogre, 5 per health left).' }));
+      if (cur < LEVELS.length - 1) c.appendChild(el('div', { class: 'btn-row', style: 'margin-top:12px' }, [el('button', { class: 'btn primary', type: 'button', onclick: function () { selectLevel(cur + 1); window.scrollTo(0, 0); } }, ['Next level'])]));
+    } else {
+      FX.levelFail();
+      var why;
+      if (res.reason === 'defeated') why = 'Your hero ran out of health. Ogres hurt you each tick you stand next to them, so finish one fight before starting another.';
+      else if (res.reason === 'time') why = 'You ran out of ticks (' + L.maxTicks + '). Each step and each hit uses one. Look for a shorter route, or fewer wasted moves.';
+      else if (res.goals.every(function (g) { return g.done; }) && !res.linesOk) why = 'Your goals are done, but you used ' + res.lines + ' lines and this level allows ' + L.maxLines + '. A loop can shorten your code.';
+      else why = 'Your code finished, but the goals below are not done yet.';
+      c.appendChild(el('div', { class: 'msg info', text: why }));
+      if (res.state && res.state.bumps > 0) c.appendChild(el('div', { class: 'msg info', text: 'Your hero bumped into a wall or an ogre ' + res.state.bumps + ' time(s). Check the coordinates on the board edges.' }));
+    }
+    if (res.log && res.log.length) c.appendChild(el('div', { class: 'printed', text: res.log.join('\n') }));
+  }
+
+  $('#btn-hint').addEventListener('click', function () {
+    var L = LEVELS[cur], o = $('#help-out');
+    clear(o);
+    o.appendChild(el('div', { class: 'hintbox' }, [el('b', { text: 'Hint. ' }), L.hint]));
+  });
+  $('#btn-sol').addEventListener('click', function () {
+    var L = LEVELS[cur], o = $('#help-out');
+    clear(o);
+    o.appendChild(el('p', { class: 'limit muted', text: 'One way to solve it. Yours can be different, and shorter is better.' }));
+    o.appendChild(el('pre', { class: 'pre', text: L.ref }));
+    o.appendChild(el('div', { class: 'btn-row', style: 'margin-top:8px' }, [el('button', { class: 'btn', type: 'button', onclick: function () { codeEl.value = L.ref; updateGutter(0); saveCode(); } }, ['Copy into editor'])]));
+  });
+
+  /* =====================================================================
+     CHALLENGE MOCK
+     ===================================================================== */
+  var TOTAL_SECS = 60 * 60; /* set per grade band */
+  var ex = null, exTimer = null, resultsFilter = 'all';
+  var host = $('#view-challenges');
+
+  function norm(s) { return String(s).trim().replace(/^["']|["']$/g, '').replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').toLowerCase(); }
+  function isCorrect(q, a) {
+    if (a === null || a === undefined || a === '') return false;
+    if (q.type === 'mc') return a === q.a;
+    var n = norm(a);
+    return q.a.some(function (x) { return norm(x) === n; });
+  }
+  function fmt(secs) { secs = Math.max(0, Math.round(secs)); var m = Math.floor(secs / 60), s = secs % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+  function persistExam() { store.exam = ex; save(); }
+  function answeredCount() { return ex.answers.filter(function (a) { return a !== null && a !== ''; }).length; }
+
+  function renderMock() {
+    clear(host);
+    if (exTimer) { clearInterval(exTimer); exTimer = null; }
+    if (!ex && store.exam && (store.exam.band || 'p56') === store.band) {
+      var s = store.exam;
+      if (!s.done && s.endAt && Date.now() >= s.endAt) { ex = s; submitExam(true); return; }
+      ex = s;
+    }
+    if (!ex) { renderIntro(); return; }
+    if (ex.done) renderResults(); else renderExam();
+  }
+
+  function renderIntro() {
+    var best = getBest();
+    var wrap = el('div', { class: 'intro-grid' });
+    var left = el('div', { class: 'panel panel-pad intro' });
+    left.appendChild(el('div', { class: 'eyebrow', text: 'Challenges practice · Codementum style' }));
+    left.appendChild(el('h2', { text: QS.length + ' questions in ' + BAND().mins + ' minutes' }));
+    left.appendChild(el('p', { class: 'lead', text: BAND().lead }));
+    var facts = el('div', { class: 'facts' }, [
+      el('div', { class: 'fact' }, [el('b', { text: String(QS.length) }), el('span', { text: 'questions' })]),
+      el('div', { class: 'fact' }, [el('b', { text: BAND().mins + ' min' }), el('span', { text: 'about ' + Math.round(TOTAL_SECS / QS.length / 6) / 10 + ' min each' })]),
+      el('div', { class: 'fact' }, [el('b', { text: BAND().blocks && store.band === 'p12' ? 'No code' : 'Py / JS' }), el('span', { text: store.band === 'p12' ? 'just think and tap' : 'switch the code view any time' })])
+    ]);
+    left.appendChild(facts);
+    var btns = el('div', { class: 'btn-row', style: 'margin-top:18px' });
+    if (store.exam && !store.exam.done) {
+      btns.appendChild(el('button', { class: 'btn primary', type: 'button', onclick: function () { ex = store.exam; renderMock(); } }, ['Resume your attempt']));
+      btns.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { store.exam = null; save(); renderMock(); } }, ['Discard it']));
+    } else {
+      btns.appendChild(el('button', { class: 'btn primary', type: 'button', onclick: function () { startExam(false); } }, ['Start timed mock (' + BAND().mins + ':00)']));
+      btns.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { startExam(true); } }, ['Practice with no timer']));
+    }
+    left.appendChild(btns);
+    if (best) left.appendChild(el('p', { class: 'muted', style: 'margin-top:12px;font-size:13.5px', text: 'Best score so far: ' + best.score + ' of ' + QS.length + (best.practice ? ' (untimed)' : '') + '.' }));
+    wrap.appendChild(left);
+    var right = el('div', { class: 'panel panel-pad' });
+    right.appendChild(el('h2', { text: 'How to use it' }));
+    right.appendChild(el('ol', { class: 'plan' }, [
+      el('li', { text: 'Sit it with no notes and no running code, like the real exam.' }),
+      el('li', { text: 'Do the whole paper once. Skip any question that takes more than 2 minutes and flag it.' }),
+      el('li', { text: 'Use the last 10 minutes to return to flagged questions and check answers.' }),
+      el('li', { text: 'On the results page, read the explanations for every missed question, then practise that topic in Arena Lab.' })
+    ]));
+    right.appendChild(el('h2', { style: 'margin-top:18px', text: 'Score guide' }));
+    right.appendChild(el('ul', { class: 'bands' }, [
+      el('li', {}, [el('span', { class: 'chip good', text: cuts()[0] + ' to ' + QS.length }), ' Ready to sit the real exam']),
+      el('li', {}, [el('span', { class: 'chip', text: cuts()[1] + ' to ' + (cuts()[0] - 1) }), ' Close. Fix the missed topics']),
+      el('li', {}, [el('span', { class: 'chip warn', text: cuts()[2] + ' to ' + (cuts()[1] - 1) }), ' Keep practising, then retake']),
+      el('li', {}, [el('span', { class: 'chip bad', text: 'Below ' + cuts()[2] }), ' ' + BAND().low.replace(/, then (retake|try again)\.$/, '')])
+    ]));
+    wrap.appendChild(right);
+    host.appendChild(wrap);
+  }
+
+  function startExam(practice) {
+    ex = { band: store.band, practice: practice, startedAt: Date.now(), endAt: practice ? null : Date.now() + TOTAL_SECS * 1000, answers: QS.map(function () { return null; }), flags: QS.map(function () { return false; }), cur: 0, lang: 'py', done: false, confirm: false };
+    persistExam();
+    renderMock();
+  }
+
+  function renderExam() {
+    clear(host);
+    var top = el('div', { class: 'exam-top' });
+    var left = el('div', {});
+    left.appendChild(el('div', { class: 'eyebrow', text: ex.practice ? 'Practice mode, no timer' : 'Time left' }));
+    left.appendChild(el('div', { class: 'timer', id: 'timer', text: ex.practice ? fmt((Date.now() - ex.startedAt) / 1000) + ' elapsed' : fmt((ex.endAt - Date.now()) / 1000) }));
+    top.appendChild(left);
+    var seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Code language' });
+    [['py', 'Python'], ['js', 'JavaScript']].forEach(function (p) {
+      seg.appendChild(el('button', { type: 'button', 'aria-pressed': ex.lang === p[0] ? 'true' : 'false', onclick: function () { ex.lang = p[0]; persistExam(); renderQuestion(); updateSeg(); } , text: p[1] }));
+    });
+    if (QS.some(function (q) { return q.py; })) top.appendChild(seg);
+    var quitBtn = el('button', { class: 'btn quiet', type: 'button', text: 'Quit attempt' });
+    quitBtn.addEventListener('click', function () {
+      if (quitBtn.dataset.sure) { ex = null; store.exam = null; save(); renderMock(); return; }
+      quitBtn.dataset.sure = '1'; quitBtn.textContent = 'Click again to discard';
+      setTimeout(function () { if (quitBtn.isConnected) { delete quitBtn.dataset.sure; quitBtn.textContent = 'Quit attempt'; } }, 4000);
+    });
+    top.appendChild(el('div', { class: 'btn-row' }, [quitBtn, el('button', { class: 'btn danger', type: 'button', onclick: function () { ex.confirm = true; renderSide(); } }, ['Submit exam'])]));
+    host.appendChild(top);
+    var layout = el('div', { class: 'exam' });
+    layout.appendChild(el('div', { class: 'panel qcard', id: 'qcard' }));
+    layout.appendChild(el('div', { class: 'panel palette', id: 'palette' }));
+    host.appendChild(layout);
+    renderQuestion(); renderSide();
+    tickTimer();
+    exTimer = setInterval(tickTimer, 500);
+  }
+  function updateSeg() {
+    var bs = host.querySelectorAll('.seg button');
+    if (bs.length === 2) { bs[0].setAttribute('aria-pressed', ex.lang === 'py' ? 'true' : 'false'); bs[1].setAttribute('aria-pressed', ex.lang === 'js' ? 'true' : 'false'); }
+  }
+  function tickTimer() {
+    var t = $('#timer');
+    if (!t || !ex || ex.done) return;
+    if (ex.practice) { t.textContent = fmt((Date.now() - ex.startedAt) / 1000) + ' elapsed'; return; }
+    var left = (ex.endAt - Date.now()) / 1000;
+    if (left <= 0) { submitExam(true); return; }
+    t.textContent = fmt(left);
+    t.className = 'timer' + (left <= 300 ? ' crit' : left <= 600 ? ' low' : '');
+    var pace = $('#pace');
+    if (pace) {
+      var used = TOTAL_SECS - left, per = TOTAL_SECS / QS.length, target = Math.min(QS.length, Math.floor(used / per));
+      pace.textContent = 'Pace: about ' + target + ' of ' + QS.length + ' done by now at about ' + Math.round(per / 6) / 10 + ' minutes each. You have answered ' + answeredCount() + '.';
+    }
+  }
+  function renderQuestion() {
+    var card = $('#qcard'), q = QS[ex.cur], i = ex.cur;
+    clear(card);
+    card.appendChild(el('div', { class: 'qmeta' }, [el('span', { class: 'qnum', text: 'Question ' + (i + 1) + ' of ' + QS.length }), el('span', { class: 'chip', text: q.topic }), ex.flags[i] ? el('span', { class: 'chip warn', text: 'Flagged' }) : null]));
+    card.appendChild(el('p', { class: 'qtext', text: q.q }));
+    if (q.py) card.appendChild(el('pre', { class: 'pre qcode', text: ex.lang === 'js' && q.js ? q.js : q.py }));
+    if (q.type === 'mc') {
+      var opts = el('div', { class: 'opts', role: 'radiogroup', 'aria-label': 'Answer choices' });
+      q.opts.forEach(function (o, k) {
+        var b = el('button', { class: 'opt', type: 'button', role: 'radio', 'aria-checked': ex.answers[i] === k ? 'true' : 'false', onclick: function () { FX.play('tap'); ex.answers[i] = ex.answers[i] === k ? null : k; persistExam(); renderQuestion(); renderSide(); } }, [
+          el('span', { class: 'dot' }), el('span', { class: 'lt', text: 'ABCD'[k] }), el('span', { text: o })
+        ]);
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+    } else {
+      var inp = el('input', { id: 'ans', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', value: ex.answers[i] || '' });
+      inp.addEventListener('input', function () { ex.answers[i] = inp.value; persistExam(); renderSide(true); });
+      card.appendChild(el('div', { class: 'ans-input' }, [el('label', { for: 'ans', text: 'Your answer' }), inp, el('small', { text: 'Type exactly what the program shows. Capital letters do not matter.' })]));
+    }
+    card.appendChild(el('div', { class: 'qnav' }, [
+      el('button', { class: 'btn', type: 'button', disabled: i === 0, onclick: function () { go(i - 1); } }, ['Previous']),
+      el('button', { class: 'btn quiet', type: 'button', onclick: function () { ex.flags[i] = !ex.flags[i]; persistExam(); renderQuestion(); renderSide(); } }, [ex.flags[i] ? 'Remove flag' : 'Flag for review']),
+      el('button', { class: 'btn primary', type: 'button', disabled: i === QS.length - 1, onclick: function () { go(i + 1); } }, ['Next'])
+    ]));
+  }
+  function go(n) { ex.cur = Math.max(0, Math.min(QS.length - 1, n)); persistExam(); renderQuestion(); renderSide(); window.scrollTo({ top: host.offsetTop, behavior: 'auto' }); }
+  function renderSide(keepFocus) {
+    var p = $('#palette');
+    if (!p) return;
+    var un = QS.length - answeredCount();
+    clear(p);
+    p.appendChild(el('h3', { text: 'Question map' }));
+    p.appendChild(el('p', { class: 'muted', style: 'font-size:13px;margin-top:2px', text: answeredCount() + ' of ' + QS.length + ' answered' }));
+    var grid = el('div', { class: 'pgrid' });
+    QS.forEach(function (q, i) {
+      var a = ex.answers[i], done = a !== null && a !== '';
+      grid.appendChild(el('button', { class: 'pq' + (done ? ' answered' : '') + (ex.flags[i] ? ' flag' : ''), type: 'button', 'aria-current': i === ex.cur ? 'true' : 'false', 'aria-label': 'Question ' + (i + 1) + (done ? ', answered' : ', not answered') + (ex.flags[i] ? ', flagged' : ''), text: String(i + 1), onclick: function () { go(i); } }));
+    });
+    p.appendChild(grid);
+    p.appendChild(el('div', { class: 'legend' }, [el('span', { text: 'Blue: answered' }), el('span', { text: 'Orange dot: flagged' })]));
+    if (!ex.practice) p.appendChild(el('p', { class: 'pace', id: 'pace' }));
+    if (ex.confirm) {
+      var c = el('div', { class: 'msg info confirm' });
+      c.appendChild(el('div', { text: un > 0 ? 'You have ' + un + ' unanswered question' + (un === 1 ? '' : 's') + '. Submit anyway?' : 'All questions are answered. Submit now?' }));
+      c.appendChild(el('div', { class: 'btn-row', style: 'margin-top:8px' }, [
+        el('button', { class: 'btn primary', type: 'button', onclick: function () { submitExam(false); } }, ['Submit now']),
+        el('button', { class: 'btn', type: 'button', onclick: function () { ex.confirm = false; renderSide(); } }, ['Keep working'])
+      ]));
+      p.appendChild(c);
+    }
+    tickTimer();
+  }
+
+  function submitExam(timeUp) {
+    if (exTimer) { clearInterval(exTimer); exTimer = null; }
+    var now = Date.now();
+    ex.done = true; ex.confirm = false; ex.timeUp = !!timeUp;
+    ex.endedAt = ex.endAt && now > ex.endAt ? ex.endAt : now;
+    ex.score = QS.reduce(function (n, q, i) { return n + (isCorrect(q, ex.answers[i]) ? 1 : 0); }, 0);
+    ex.secs = Math.round((ex.endedAt - ex.startedAt) / 1000);
+    FX.exam(ex.score, QS.length, cuts(), !!timeUp);
+    var hist = store.mock.history || [];
+    hist.unshift({ at: now, band: store.band, score: ex.score, secs: ex.secs, practice: ex.practice });
+    store.mock.history = hist.slice(0, 10);
+    store.mock.bests = store.mock.bests || {}; var pb = getBest(); if (!pb || ex.score > pb.score) store.mock.bests[store.band] = { score: ex.score, practice: ex.practice, at: now };
+    persistExam();
+    resultsFilter = 'all';
+    renderMock();
+  }
+
+  function renderResults() {
+    clear(host);
+    var score = ex.score, n = QS.length;
+    var top = el('div', { class: 'panel panel-pad' });
+    var row = el('div', { class: 'score-row' });
+    var big = el('div', { class: 'bigscore' }, [String(score), el('small', { text: ' / ' + n })]);
+    row.appendChild(big);
+    var band, cls;
+    if (score >= cuts()[0]) { band = 'Ready to sit the real exam.'; cls = 'good'; }
+    else if (score >= cuts()[1]) { band = 'Close. Fix the missed topics and retake.'; cls = ''; }
+    else if (score >= cuts()[2]) { band = 'Keep practising, then retake.'; cls = 'warn'; }
+    else { band = BAND().low; cls = 'bad'; }
+    var info = el('div', {}, [el('span', { class: 'chip ' + cls, text: band }), el('p', { style: 'margin-top:8px', text: Math.round(score / n * 100) + '% correct. Time used: ' + fmt(ex.secs) + (ex.practice ? ' (untimed)' : ' of ' + BAND().mins + ':00') + (ex.timeUp ? '. Time ran out.' : '') + '. Average ' + fmt(ex.secs / n) + ' per question.' })]);
+    row.appendChild(info);
+    top.appendChild(row);
+    var tp = {};
+    QS.forEach(function (q, i) { var t = tp[q.topic] || (tp[q.topic] = { r: 0, n: 0 }); t.n++; if (isCorrect(q, ex.answers[i])) t.r++; });
+    var names = Object.keys(tp).sort(function (a, b) { var ra = tp[a].r / tp[a].n, rb = tp[b].r / tp[b].n; return ra - rb || tp[b].n - tp[a].n; });
+    var weak = names.filter(function (k) { return tp[k].r < tp[k].n; }).slice(0, 3);
+    if (weak.length) top.appendChild(el('p', { style: 'margin-top:14px', text: 'Practise first: ' + weak.join(', ') + '.' }));
+    var tbox = el('div', { class: 'topics' });
+    names.forEach(function (k) {
+      var ratio = tp[k].r / tp[k].n;
+      var bar = el('i', { class: ratio >= 0.75 ? '' : ratio >= 0.5 ? 'mid' : 'low' });
+      bar.style.width = (ratio * 100) + '%';
+      tbox.appendChild(el('div', { class: 'trow' }, [el('span', { text: k }), el('span', { class: 'track' }, [bar]), el('span', { class: 'v', text: tp[k].r + '/' + tp[k].n })]));
+    });
+    top.appendChild(tbox);
+    top.appendChild(el('div', { class: 'btn-row', style: 'margin-top:16px' }, [
+      el('button', { class: 'btn primary', type: 'button', onclick: function () { ex = null; store.exam = null; save(); renderMock(); } }, ['Back to start']),
+      el('button', { class: 'btn', type: 'button', onclick: function () { startExam(ex.practice); } }, ['Retake the same paper'])
+    ]));
+    host.appendChild(top);
+
+    var head = el('div', { class: 'exam-top', style: 'margin-top:20px' });
+    head.appendChild(el('h2', { text: 'Review every question' }));
+    var seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Filter' });
+    [['all', 'All'], ['wrong', 'Missed only']].forEach(function (p) { seg.appendChild(el('button', { type: 'button', 'aria-pressed': resultsFilter === p[0] ? 'true' : 'false', text: p[1], onclick: function () { resultsFilter = p[0]; renderResults(); } })); });
+    var lseg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Code language' });
+    [['py', 'Python'], ['js', 'JavaScript']].forEach(function (p) { lseg.appendChild(el('button', { type: 'button', 'aria-pressed': ex.lang === p[0] ? 'true' : 'false', text: p[1], onclick: function () { ex.lang = p[0]; persistExam(); renderResults(); } })); });
+    head.appendChild(el('div', { class: 'btn-row' }, [seg, lseg]));
+    host.appendChild(head);
+    var list = el('div', { class: 'review' });
+    var shown = 0;
+    QS.forEach(function (q, i) {
+      var a = ex.answers[i], ok = isCorrect(q, a);
+      if (resultsFilter === 'wrong' && ok) return;
+      shown++;
+      var yours = (a === null || a === '') ? 'No answer' : (q.type === 'mc' ? 'ABCD'[a] + '. ' + q.opts[a] : a);
+      var correct = q.type === 'mc' ? 'ABCD'[q.a] + '. ' + q.opts[q.a] : q.a[0];
+      var item = el('div', { class: 'ritem ' + (ok ? 'right' : 'wrong') }, [
+        el('div', { class: 'qmeta' }, [el('span', { class: 'qnum', text: 'Question ' + (i + 1) }), el('span', { class: 'chip', text: q.topic }), el('span', { class: 'chip ' + (ok ? 'good' : 'bad'), text: ok ? 'Correct' : 'Missed' })]),
+        el('div', { class: 'rq', text: q.q }),
+        q.py ? el('pre', { class: 'pre', text: ex.lang === 'js' && q.js ? q.js : q.py }) : null,
+        el('div', { class: 'rline' }, [el('b', { text: 'Your answer: ' }), yours]),
+        ok ? null : el('div', { class: 'rline' }, [el('b', { text: 'Correct answer: ' }), correct]),
+        el('div', { class: 'why', text: q.why })
+      ]);
+      list.appendChild(item);
+    });
+    if (!shown) list.appendChild(el('p', { class: 'msg ok', text: 'No missed questions. Full marks.' }));
+    host.appendChild(list);
+  }
+
+  /* =====================================================================
+     CHEAT SHEET
+     ===================================================================== */
+  var csDone = false;
+  function renderCheat() {
+    var h = $('#view-cheatsheet');
+    if (csDone) return;
+    csDone = true;
+    function panel(title, kids, wide) { return el('div', { class: 'panel panel-pad' + (wide ? ' wide' : '') }, [el('h2', { text: title })].concat(kids)); }
+    function table(head, rows) {
+      var t = el('table'), th = el('tr');
+      head.forEach(function (x) { th.appendChild(el('th', { text: x })); });
+      t.appendChild(el('thead', {}, [th]));
+      var tb = el('tbody');
+      rows.forEach(function (r) { var tr = el('tr'); r.forEach(function (c, i) { tr.appendChild(el('td', {}, [i === 0 ? el('code', { text: c }) : c])); }); tb.appendChild(tr); });
+      t.appendChild(tb);
+      return el('div', { class: 'tbl-wrap' }, [t]);
+    }
+    var grid = el('div', { class: 'cs-grid' });
+    BAND().cheat.forEach(function (c) { grid.appendChild(panel(c.t + ' · ' + BAND().label, [table(c.head, c.rows)])); });
+    grid.appendChild(panel('Hero commands used in Arena Lab', [
+      el('p', { class: 'muted', style: 'margin-top:6px;font-size:14px', text: 'These follow the classic CodeCombat Python style. The real arena may offer more or different commands, so check its reference panel on exam day.' }),
+      table(['Command', 'What it does'], [
+        ['hero.moveRight(n)', 'Moves n steps right. Left, up and down work the same: moveLeft, moveUp, moveDown. With no number it moves 1 step.'],
+        ['hero.moveXY(x, y)', 'Walks the shortest path to the point (x, y), around walls.'],
+        ['hero.attack(target)', 'Target is a name in quotes like "Brak", or an enemy variable. Steps toward a far enemy, hits for 5 when next to it.'],
+        ['hero.say("text")', 'Shows a message above the hero. Uses no time.'],
+        ['hero.findNearestEnemy()', 'The closest living enemy, or None when there are none.'],
+        ['hero.findEnemies()', 'A list of all living enemies.'],
+        ['hero.findNearestItem()', 'The closest gem, or None.'],
+        ['hero.findItems()', 'A list of all gems left.'],
+        ['hero.distanceTo(thing)', 'How many steps away an enemy or gem is.'],
+        ['enemy.health', 'An ogre starts with 10. It is defeated at 0.'],
+        ['item.pos.x, item.pos.y', 'The position of an item or enemy. Use it with moveXY.']
+      ])
+    ], true));
+    grid.appendChild(panel('Python rules that cost marks', [el('ul', { class: 'rules' }, [
+      el('li', {}, ['End ', el('code', { text: 'if' }), ', ', el('code', { text: 'while' }), ', ', el('code', { text: 'for' }), ' and ', el('code', { text: 'def' }), ' lines with a colon, then indent the next lines by 4 spaces.']),
+      el('li', {}, ['One ', el('code', { text: '=' }), ' stores a value. Two ', el('code', { text: '==' }), ' compares. Use ', el('code', { text: '==' }), ' inside ', el('code', { text: 'if' }), '.']),
+      el('li', { text: 'Capital letters matter. moveRight works, moveright does not.' }),
+      el('li', {}, [el('code', { text: 'range(5)' }), ' gives 0, 1, 2, 3, 4. It stops before 5.']),
+      el('li', { text: 'Lists start at position 0. The first item is item[0].' }),
+      el('li', {}, ['Check for ', el('code', { text: 'None' }), ' before using an enemy: ', el('code', { text: 'if enemy:' }), '.']),
+      el('li', {}, ['Text plus a number needs ', el('code', { text: 'str()' }), ': ', el('code', { text: '"Go " + str(3)' }), '.'])
+    ])]));
+    grid.appendChild(panel('Common errors and the fix', [table(['Message says', 'Fix'], [
+      ['needs a colon', 'Add : at the end of the line.'],
+      ['must be indented', 'Put 4 spaces before the lines inside the loop, if or function.'],
+      ['not defined', 'Spelling or capital letters. The message suggests a close name.'],
+      ['is None', 'The finder found nothing. Wrap the code in if enemy:'],
+      ['single = stores a value', 'Use == to compare.'],
+      ['ran for a very long time', 'A loop has no action inside it, so it can never finish.'],
+      ['Out of ticks', 'Take a shorter route, or stop wasting moves.']
+    ])]));
+    var plan = panel('Exam day plan', [
+      el('h3', { style: 'margin-top:12px;font-size:15px', text: 'Arena Battles (code upload window)' }),
+      el('ol', { class: 'plan' }, [
+        el('li', { text: 'Submit a safe, working script in the first 15 minutes so there is always something scored.' }),
+        el('li', { text: 'Improve one thing at a time. Run it, check it, then resubmit.' }),
+        el('li', { text: 'Never rewrite everything near the end of the window.' }),
+        el('li', { text: 'Keep a copy of every version that worked.' })
+      ]),
+      el('h3', { style: 'margin-top:14px;font-size:15px', text: 'Challenges (30 questions, 60 minutes)' }),
+      el('ol', { class: 'plan' }, [
+        el('li', { text: 'First pass, 40 minutes: answer what you know, flag the rest after 2 minutes.' }),
+        el('li', { text: 'Second pass, 15 minutes: work the flagged questions.' }),
+        el('li', { text: 'Last 5 minutes: check colons, brackets, capital letters and spelling of every answer.' })
+      ])
+    ], true);
+    grid.appendChild(plan);
+    var items = ['Laptop charged and plugged in', 'Internet tested with a speed test', 'Logged in to the exam dashboard the day before', 'Quiet room, water, paper and pencil nearby', 'Round 2 window time checked in the Lagos time zone', 'Played every Arena Lab level at least twice', 'Sat the timed Challenge Mock at least twice'];
+    var cl = el('ul', { class: 'checklist' });
+    items.forEach(function (t, i) {
+      var cb = el('input', { type: 'checkbox', id: 'chk' + i });
+      cb.checked = !!(store.checks && store.checks[i]);
+      cb.addEventListener('change', function () { store.checks = store.checks || {}; store.checks[i] = cb.checked; save(); });
+      cl.appendChild(el('li', {}, [el('label', { for: 'chk' + i }, [cb, el('span', { text: t })])]));
+    });
+    grid.appendChild(panel('Before exam day', [cl]));
+    grid.appendChild(panel('What the exam page says', [el('ul', { class: 'rules' }, [
+      el('li', { text: 'Arena Battles: write and submit battle code through the Arena Exam Panel within a window. You can edit and resubmit until time runs out. Python or JavaScript, grades 4 to 12.' }),
+      el('li', { text: 'Challenges: 30 coding challenges in a 60 minute exam. Block coding, Python or JavaScript, grades 1 to 12.' }),
+      el('li', { text: 'Round 2 is 19-20 Dec 2026 and Round 3 is 20-21 Feb 2027. Your dashboard shows a start of 19-12-2026 01:00 GMT, a 24 hour window for Challenges and 37 hours for Arena Battles.' }),
+      el('li', { text: 'Source: the organiser website and your exam dashboard, read on 6 Dec 2026.' })
+    ])]));
+    clear(h); h.appendChild(grid);
+  }
+
+  /* ---------- boot ---------- */
+  window.addEventListener('hashchange', route);
+  applyBand(store.band);
+  renderBandBar();
+  FX.syncBtn();
+  $('#btn-sound').addEventListener('click', FX.toggle);
+  var startLevel = (typeof store.lastLevel === 'number' && store.lastLevel >= 0 && store.lastLevel < LEVELS.length) ? store.lastLevel : 0;
+  selectLevel(startLevel);
+  route();
+})();
+</script>
+
+</body></html>

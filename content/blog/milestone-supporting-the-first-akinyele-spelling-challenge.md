@@ -2,7 +2,7 @@
 title: Milestone: Supporting the First Akinyele Spelling Challenge
 date: 2026-05-02
 summary: On 2 May 2026 Techbase provided programme coordination and logistics for the maiden Akinyele Spelling Challenge, organised by Ivory Educational Resources, with over 50 primary school pupils taking part.
-image_todo: Your own photo: pupils and winners at the Akinyele Spelling Challenge (several are already in your Portfolio entry).
+image: spelling-prizes
 ---
 
 On 2 May 2026, over fifty primary school pupils from public and private schools across Akinyele Local Government Area gathered at Funduk Hall, Moniya, for the first Akinyele Spelling Challenge, organised by Ivory Educational Resources.
@@ -24,3 +24,7 @@ Olatunji Treasure took first place, Luqman Abdulsalam second and Ejiro Bethel th
 The organisers plan Maths and Science challenges later this year, and we look forward to supporting them.
 
 Read the full report in our [Portfolio entry](../../portfolio/akinyele-spelling-challenge-2026/index.html).
+
+## See the event website
+
+The event page for the challenge is on GitHub: [Akinyele Spelling Challenge](https://github.com/babatundeawo/akinyele-spelling-challenge).
