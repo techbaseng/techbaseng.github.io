@@ -2,7 +2,7 @@
 title: One Year On: Remembering International Day of the Girl 2021
 date: 2022-10-11
 summary: A year after twenty girls in Ibadan wrote their first lines of code with us, we look back at why that day still shapes how we teach.
-image_todo: Your own photo: girls at laptops on International Day of the Girl (several are already in your Portfolio entry).
+image: girl-day-laptop
 ---
 
 On International Day of the Girl in 2021, Techbase partnered with the Initiative for Integrated Community Welfare in Nigeria (IICWIN) to open a STEM pathway for twenty underserved girls in Ibadan. For many of them it was the first time they had been introduced to technology education.

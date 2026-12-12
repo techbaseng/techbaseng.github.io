@@ -2,7 +2,7 @@
 title: Milestone: Sponsoring and Speaking at Rise Conference 1.0
 date: 2024-07-20
 summary: In July 2024 Techbase was a primary sponsor and featured speaker at Rise Conference 1.0 in Ibadan, an event for teenagers and young people organised by the Healing Lives Initiative.
-image_todo: Your own photo: founder speaking at Rise Conference, and young attendees (several are already in your Portfolio entry).
+image: rise-conference-group
 ---
 
 On 20 July 2024, Techbase Consultant Services took part in Rise Conference 1.0 at RCCG Funduk, Ibadan, as both a primary sponsor and a featured speaker. The conference was organised by the Healing Lives Initiative and was aimed at challenging teenagers and young people to rise to excellence in their own spheres of influence.

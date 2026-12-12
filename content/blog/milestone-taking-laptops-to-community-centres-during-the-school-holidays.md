@@ -2,7 +2,7 @@
 title: Milestone: Taking Laptops to Community Centres During the School Holidays
 date: 2023-07-15
 summary: In July 2023 Techbase set up laptops in local centres around Ibadan so that children without access to technology could learn to code during their break.
-image_todo: Your own photo: children at laptops in a community centre.
+image: community-guidance
 ---
 
 In July 2023, during the school holidays, Techbase took coding and technology education out of the classroom and into community spaces around Ibadan. We set up laptops in local centres and invited children, many of them first-time learners, to explore computer science.
