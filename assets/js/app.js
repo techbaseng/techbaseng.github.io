@@ -358,6 +358,14 @@
     if (e.key === 'Escape') { var pop = document.querySelector('.acct-pop'); if (pop && !pop.hidden) { pop.hidden = true; var b = document.querySelector('[data-acct-toggle]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } } }
   });
 
+  /* stock cover photos are loaded from another site; if one cannot load, drop it so the designed cover shows */
+  function dropBrokenCovers() {
+    Array.prototype.forEach.call(document.querySelectorAll('img.stock-cover'), function (im) { if (im.complete && im.naturalWidth === 0) im.remove(); });
+  }
+  document.addEventListener('error', function (e) { if (e.target && e.target.classList && e.target.classList.contains('stock-cover')) e.target.remove(); }, true);
+  dropBrokenCovers();
+  window.addEventListener('load', dropBrokenCovers);
+
   /* soft lesson gate: UI only (see docs/CUSTOMIZING.md for what that means) */
   var FREE_N = parseInt(document.body.getAttribute('data-free') || '1', 10);
   function applyGate(user) {

@@ -93,7 +93,7 @@ def build_csp(theme_hash: str, fb: dict | None) -> str:
         "script-src " + " ".join(scripts),
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
-        "img-src 'self' data:",
+        "img-src 'self' data: https://images.pexels.com",
         "connect-src " + " ".join(connect),
         "worker-src 'self'",
         "manifest-src 'self'",
