@@ -275,6 +275,10 @@
   var SECTIONS = {
     gallery: { title: 'Classroom gallery', hint: 'The photos under “Real classrooms, real learners” on the About page. Use real photos from your own classes.', page: 'about/' },
     partners: { title: 'Partners', hint: 'Schools and organisations shown on the About page and in the logo strip on the home page.', page: 'about/' },
+    testimonials: { title: 'Testimonials', hint: 'What clients say. Shown as a slider on the home page and in full on the Testimonials page. Only add words people have given you permission to share.', page: 'testimonials/' },
+    faq: { title: 'Frequently asked questions', hint: 'Questions and answers on the FAQ page.', page: 'faq/' },
+    team: { title: 'Our team', hint: 'People shown on the Team page. Photos are optional: without one, a letter is shown. Separate expertise tags with commas.', page: 'team/' },
+    contact: { title: 'Contact details', hint: 'The phone number, address and opening hours shown in the footer, on the Contact page and in the privacy notice. WhatsApp links and the email address are not changed here.', page: 'contact/' },
     process: { title: 'How we work', hint: 'The steps shown under “A repeatable process” on the About page. Four to five steps look best.', page: 'about/' }
   };
   var cname = '', citems = [];
@@ -285,6 +289,10 @@
       return (P.schools || []).map(function (x) { return { kind: 'school', name: x.name, place: x.place || '', logo: x.logo }; })
         .concat((P.orgs || []).map(function (x) { return { kind: 'org', name: x.name, place: x.place || '', logo: x.logo }; }));
     }
+    if (name === 'testimonials') return (DEF.testimonials || []).map(function (x) { return { name: x.name, role: x.role, quote: x.quote }; });
+    if (name === 'faq') return (DEF.faq || []).map(function (x) { return { q: x.q, a: x.a }; });
+    if (name === 'team') return (DEF.team || []).map(function (x) { return { name: x.name, role: x.role, bio: x.bio, expertise: (x.expertise || []).join(', '), linkedin: x.linkedin || '', photo: x.photo }; });
+    if (name === 'contact') return [{ phone: (DEF.contact || {}).phone || '', address: (DEF.contact || {}).address || '', hours: (DEF.contact || {}).hours || '' }];
     return (DEF.process || []).map(function (x) { return { t: x.t, d: x.d }; });
   }
   function setTabs(on) { $$('[data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-tab') === on); }); }
@@ -309,6 +317,17 @@
         lb.addEventListener('click', function () { openUpload(function (r) { it.image = r.id; it.logo = ''; renderRows(); }); });
         body = [h('div', { 'class': 'er-logo' }, [thumb(it, 'er-thumb er-thumb--logo'), lb]),
           h('div', { 'class': 'er-fields' }, [field('Name', bindInput(h('input', { maxlength: 100, type: 'text' }), it, 'name')), field('Place or note', bindInput(h('input', { maxlength: 100, type: 'text' }), it, 'place')), field('Group', sel)])];
+      } else if (cname === 'testimonials') {
+        body = [h('div', { 'class': 'er-fields' }, [field('Name', bindInput(h('input', { maxlength: 80, type: 'text' }), it, 'name')), field('Role or school', bindInput(h('input', { maxlength: 120, type: 'text' }), it, 'role')), field('What they said', bindInput(h('textarea', { rows: 5, maxlength: 1500 }), it, 'quote'))])];
+      } else if (cname === 'faq') {
+        body = [h('div', { 'class': 'er-fields' }, [field('Question', bindInput(h('input', { maxlength: 200, type: 'text' }), it, 'q')), field('Answer', bindInput(h('textarea', { rows: 4, maxlength: 1500 }), it, 'a'))])];
+      } else if (cname === 'team') {
+        var pb = h('button', { type: 'button', 'class': 'btn btn--sm btn--ghost' }, [it.photo || it.image ? 'Change photo' : 'Add photo']);
+        pb.addEventListener('click', function () { openUpload(function (r) { it.image = r.id; it.photo = ''; renderRows(); }); });
+        body = [h('div', { 'class': 'er-logo' }, [it.photo || it.image ? thumb(it) : h('span', { 'class': 'er-thumb er-thumb--none' }, ['No photo']), pb]),
+          h('div', { 'class': 'er-fields' }, [field('Name', bindInput(h('input', { maxlength: 80, type: 'text' }), it, 'name')), field('Role', bindInput(h('input', { maxlength: 120, type: 'text' }), it, 'role')), field('About them', bindInput(h('textarea', { rows: 5, maxlength: 1500 }), it, 'bio')), field('Expertise (commas between)', bindInput(h('input', { maxlength: 300, type: 'text' }), it, 'expertise')), field('LinkedIn address (optional)', bindInput(h('input', { maxlength: 200, type: 'url' }), it, 'linkedin'))])];
+      } else if (cname === 'contact') {
+        body = [h('div', { 'class': 'er-fields' }, [field('Phone number (as people should see it)', bindInput(h('input', { maxlength: 30, type: 'tel' }), it, 'phone')), field('Address', bindInput(h('input', { maxlength: 160, type: 'text' }), it, 'address')), field('Opening hours', bindInput(h('input', { maxlength: 80, type: 'text' }), it, 'hours'))])];
       } else {
         body = [h('span', { 'class': 'er-num' }, [(i < 9 ? '0' : '') + (i + 1)]),
           h('div', { 'class': 'er-fields' }, [field('Step title', bindInput(h('input', { maxlength: 60, type: 'text' }), it, 't')), field('Description', bindInput(h('textarea', { rows: 3, maxlength: 400 }), it, 'd'))])];
@@ -319,7 +338,7 @@
       up.addEventListener('click', function () { citems.splice(i - 1, 0, citems.splice(i, 1)[0]); renderRows(); });
       dn.addEventListener('click', function () { citems.splice(i + 1, 0, citems.splice(i, 1)[0]); renderRows(); });
       rm.addEventListener('click', function () { citems.splice(i, 1); renderRows(); });
-      ul.appendChild(h('li', {}, [h('div', { 'class': 'er-main' }, body), h('div', { 'class': 'er-act' }, [up, dn, rm])]));
+      ul.appendChild(h('li', {}, [h('div', { 'class': 'er-main' }, body), cname === 'contact' ? h('span') : h('div', { 'class': 'er-act' }, [up, dn, rm])]));
     });
   }
   function openContent(name) {
@@ -333,6 +352,14 @@
       addBtn('Upload my own photo', function () { openUpload(function (r) { citems.push({ image: r.id, alt: r.alt }); renderRows(); }); });
     } else if (name === 'partners') {
       addBtn('Add a partner', function () { citems.push({ kind: 'school', name: '', place: '', logo: '' }); renderRows(); });
+    } else if (name === 'testimonials') {
+      addBtn('Add a testimonial', function () { citems.push({ name: '', role: '', quote: '' }); renderRows(); });
+    } else if (name === 'faq') {
+      addBtn('Add a question', function () { citems.push({ q: '', a: '' }); renderRows(); });
+    } else if (name === 'team') {
+      addBtn('Add a team member', function () { citems.push({ name: '', role: '', bio: '', expertise: '', linkedin: '' }); renderRows(); });
+    } else if (name === 'contact') {
+      /* one fixed set of details: nothing to add */
     } else {
       addBtn('Add a step', function () { citems.push({ t: '', d: '' }); renderRows(); });
     }
@@ -348,6 +375,15 @@
       var c = {};
       if (cname === 'gallery') { c = { alt: (it.alt || '').trim() }; if (it.photo) c.photo = it.photo; if (it.image) c.image = it.image; if (!c.alt) bad = 'Describe every photo in a few words (row ' + (i + 1) + ').'; }
       else if (cname === 'partners') { c = { kind: it.kind === 'org' ? 'org' : 'school', name: (it.name || '').trim(), place: (it.place || '').trim() }; if (it.logo) c.logo = it.logo; if (it.image) c.image = it.image; if (!c.name) bad = 'Give every partner a name (row ' + (i + 1) + ').'; }
+      else if (cname === 'testimonials') { c = { name: (it.name || '').trim(), role: (it.role || '').trim(), quote: (it.quote || '').trim() }; if (!c.name || !c.quote) bad = 'Give every testimonial a name and the words they said (row ' + (i + 1) + ').'; }
+      else if (cname === 'faq') { c = { q: (it.q || '').trim(), a: (it.a || '').trim() }; if (!c.q || !c.a) bad = 'Fill in the question and the answer in every row (row ' + (i + 1) + ').'; }
+      else if (cname === 'team') {
+        c = { name: (it.name || '').trim(), role: (it.role || '').trim(), bio: (it.bio || '').trim(), expertise: String(it.expertise || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12) };
+        var ln = (it.linkedin || '').trim(); if (ln) { if (/^https:\/\/(www\.)?linkedin\.com\//i.test(ln)) c.linkedin = ln; else bad = 'LinkedIn addresses must start with https://www.linkedin.com/ (row ' + (i + 1) + ').'; }
+        if (it.photo) c.photo = it.photo; if (it.image) c.image = it.image;
+        if (!c.name || !c.role || !c.bio) bad = 'Give every team member a name, role and short description (row ' + (i + 1) + ').';
+      }
+      else if (cname === 'contact') { c = { phone: (it.phone || '').trim(), address: (it.address || '').trim(), hours: (it.hours || '').trim() }; if (!/[0-9]{7,}/.test(c.phone.replace(/[^0-9]/g, '')) || !c.address || !c.hours) bad = 'Fill in all three: a phone number, the address and the opening hours.'; }
       else { c = { t: (it.t || '').trim(), d: (it.d || '').trim() }; if (!c.t || !c.d) bad = 'Fill in the title and description of every step (row ' + (i + 1) + ').'; }
       items.push(c);
     });
