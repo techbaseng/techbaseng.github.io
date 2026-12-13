@@ -185,10 +185,22 @@
       return null;
     };
     var mk = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    var sizesP = null;
+    var photoSizes = function () {
+      if (!sizesP) sizesP = fetch(BASE + 'assets/data/blog.json').then(function (r) { return r.json(); }).then(function (d) { return d.photos || {}; }).catch(function () { return {}; });
+      return sizesP;
+    };
     var picture = function (it, size, alt) {
       var img = mk('img'); img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
       if (it.image) { rest('postImages/' + it.image).then(function (f) { if (f && f.data && /^data:image\//.test(f.data.stringValue || '')) img.src = f.data.stringValue; }); }
-      else if (it.photo) img.src = BASE + 'assets/img/photos/' + encodeURIComponent(String(it.photo).replace(/[^a-z0-9_-]/gi, '')) + '-' + size + '.webp';
+      else if (it.photo) {
+        // every photo exists only at the sizes it was built in, so look the real sizes up instead of guessing
+        var pname = String(it.photo).replace(/[^a-z0-9_-]/gi, '');
+        photoSizes().then(function (all) {
+          var ws = (all[pname] && all[pname].widths) || [480], want = ws.filter(function (w) { return w >= size; })[0] || ws[ws.length - 1];
+          img.src = BASE + 'assets/img/photos/' + encodeURIComponent(pname) + '-' + encodeURIComponent(want) + '.webp';
+        });
+      }
       else if (it.logo) img.src = BASE + 'assets/img/partners/' + encodeURIComponent(String(it.logo).replace(/[^a-z0-9_-]/gi, '')) + '.webp';
       return img;
     };

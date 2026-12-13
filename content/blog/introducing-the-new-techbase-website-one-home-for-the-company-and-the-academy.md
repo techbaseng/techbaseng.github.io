@@ -2,7 +2,7 @@
 title: Introducing the New Techbase Website: One Home for the Company and the Academy
 date: 2026-11-02
 summary: Our website has a new look, a new logo, free accounts that save your progress and a fully organised blog archive. A quick tour of what is new.
-image_todo: Your own photo: a screenshot of the new home page.
+image: new-website-home
 ---
 
 This month we launched a new Techbase website, bringing our company pages and the Academy together in one place.
