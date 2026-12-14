@@ -170,3 +170,5 @@ In Firebase **Authentication > Settings > Authorized domains** add `techbasengr.
 The admin page (`/admin/`) has tabs for these sections. Saving them needs the newest rules, so after this change is merged copy the whole of `firebase/firestore.rules` into Firebase > Firestore Database > Rules and click **Publish**. Until you do, saving shows a permission error and the site keeps showing the built-in version.
 
 The admin page also edits Testimonials, FAQ, Team and Contact details. These use the same rules file, so publish the newest `firebase/firestore.rules` again after merging.
+
+The admin page also has a **Post pictures** tab for each blog post's pictures. It uses the same rules file, so publish the newest `firebase/firestore.rules` again after merging.

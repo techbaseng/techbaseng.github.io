@@ -192,7 +192,8 @@
     };
     var picture = function (it, size, alt) {
       var img = mk('img'); img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
-      if (it.image) { rest('postImages/' + it.image).then(function (f) { if (f && f.data && /^data:image\//.test(f.data.stringValue || '')) img.src = f.data.stringValue; }); }
+      if (it.url && /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[^\s"'<>]+$/.test(it.url)) img.src = it.url;
+      else if (it.image) { rest('postImages/' + it.image).then(function (f) { if (f && f.data && /^data:image\//.test(f.data.stringValue || '')) img.src = f.data.stringValue; }); }
       else if (it.photo) {
         // every photo exists only at the sizes it was built in, so look the real sizes up instead of guessing
         var pname = String(it.photo).replace(/[^a-z0-9_-]/gi, '');
@@ -262,6 +263,18 @@
           if (/^https:\/\/(www\.)?linkedin\.com\//i.test(it.linkedin || '')) { var l = mk('a', 'link-arrow', (it.name || '').split(' ')[0] + ' on LinkedIn'); l.href = it.linkedin; l.target = '_blank'; l.rel = 'noopener noreferrer'; body.appendChild(l); }
           a.appendChild(ph); a.appendChild(body); el.appendChild(a);
         });
+      },
+      blogimages: function (el, items) {
+        var slug = el.getAttribute('data-slug'), entry = items.filter(function (x) { return x && x.slug === slug; })[0];
+        if (!entry) return;
+        var imgs = Array.isArray(entry.images) ? entry.images : [];
+        if (el.classList.contains('cover-art')) {
+          Array.prototype.forEach.call(el.querySelectorAll('img.real-cover'), function (n) { n.remove(); });
+          if (imgs[0]) { var c = picture(imgs[0], 1200, imgs[0].alt); c.className = 'stock-cover real-cover'; c.addEventListener('error', function () { c.remove(); }); el.appendChild(c); }
+        } else {
+          clear(el);
+          imgs.slice(1).forEach(function (it) { var f = mk('figure'); f.appendChild(picture(it, 960, it.alt)); if (it.alt) f.appendChild(mk('figcaption', '', it.alt)); el.appendChild(f); });
+        }
       },
       contact: function (el, items) {
         var c = items[0] || {}, digits = String(c.phone || '').replace(/[^0-9]/g, '');

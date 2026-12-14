@@ -94,7 +94,7 @@ def build_csp(theme_hash: str, fb: dict | None) -> str:
         "script-src " + " ".join(scripts),
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
-        "img-src 'self' data:",
+        "img-src 'self' data: https://commons.wikimedia.org https://upload.wikimedia.org",
         "connect-src " + " ".join(connect),
         "worker-src 'self'",
         "manifest-src 'self'",
@@ -377,7 +377,7 @@ def main() -> int:
     if site["accounts"]:
         add_search("page", "Account", "Log in or create an account", "Save your progress across devices", "login/index.html")
     # blog admin + the live page for posts published since the last build (neither is listed in search engines)
-    render("admin.html", "admin/index.html", title="Admin | Techbase", description="Write and publish blog posts.", index=False, section="site", nav_active="blog", **company_ctx)
+    render("admin.html", "admin/index.html", title="Admin | Techbase", description="Write and publish blog posts.", index=False, section="site", nav_active="blog", blog_pics=[{"slug": p["slug"], "title": p["title"], "images": [{"url": x["url"], "alt": x["alt"]} for x in p["pics"]]} for p in posts if p.get("pics")], **company_ctx)
     render("post_live.html", "blog/post/index.html", title="Article | Techbase blog", description="A Techbase blog article.", index=False, section="site", nav_active="blog", **company_ctx)
     render("offline.html", "offline.html", title="Offline | Techbase", description="You are offline.", index=False, section="site", **company_ctx)
 
