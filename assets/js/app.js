@@ -362,7 +362,7 @@
   function dropBrokenCovers() {
     Array.prototype.forEach.call(document.querySelectorAll('img.stock-cover'), function (im) { if (im.complete && im.naturalWidth === 0) im.remove(); });
   }
-  document.addEventListener('error', function (e) { if (e.target && e.target.classList && e.target.classList.contains('stock-cover')) e.target.remove(); }, true);
+  document.addEventListener('error', function (e) { if (!e.target || !e.target.classList) return; if (e.target.classList.contains('stock-cover')) e.target.remove(); else if (e.target.closest && e.target.closest('.post-gallery')) { var fg = e.target.closest('figure'); if (fg) fg.remove(); } }, true);
   dropBrokenCovers();
   window.addEventListener('load', dropBrokenCovers);
 

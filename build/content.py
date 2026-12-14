@@ -273,6 +273,19 @@ def make_cover(slug: str, theme: str, out: Path) -> None:
     img.save(out, "WEBP", quality=82)
 
 
+def commons_pics(slug: str) -> list:
+    """Photos chosen for a post from Wikimedia Commons (free to reuse), as web addresses that resize themselves."""
+    from urllib.parse import quote
+    path = CONTENT / "blog_images.json"
+    data = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
+    out = []
+    for e in data.get(slug, []):
+        name = e["file"].replace(" ", "_")
+        out.append({"url": "https://commons.wikimedia.org/wiki/Special:FilePath/" + quote(name, safe="()!,'._-") + "?width=1200",
+                    "page": "https://commons.wikimedia.org/wiki/File:" + quote(name, safe="()!,'._-"), "alt": e["alt"]})
+    return out
+
+
 def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
     items = []
     for path in sorted((CONTENT / folder).glob("*.md")):
@@ -293,6 +306,7 @@ def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
             "reading": max(1, math.ceil(words / 200)),
         }
         item["art"] = cover_art(item["title"], item["slug"])
+        item["pics"] = [] if (item["image"] or item.get("cover_file")) or kind != "blog" else commons_pics(item["slug"])
         item["stock"] = None if (item["image"] or item.get("cover_file")) or kind != "blog" else {"url": f"assets/img/covers/{item['slug']}.webp", "alt": ""}
         if item["image"] and item["image"] not in photos:
             raise ValueError(f"{path.name}: unknown photo '{item['image']}' (add it to content/photos)")
