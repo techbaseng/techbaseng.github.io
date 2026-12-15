@@ -81,7 +81,7 @@ def firebase_config() -> dict | None:
 def build_csp(theme_hash: str, fb: dict | None) -> str:
     scripts = ["'self'", f"'{theme_hash}'"]
     connect = ["'self'", "https://formsubmit.co"]  # contact and application forms email the Techbase inbox
-    frames: list[str] = []
+    frames: list[str] = ["'self'"]  # the Holiday Challenge code editor preview runs in a sandboxed frame from this site
     if fb:
         scripts.append("https://apis.google.com")
         connect += ["https://*.googleapis.com", "https://*.firebaseio.com"]
@@ -285,6 +285,14 @@ def main() -> int:
            **company_ctx)
     add_search("page", "Home", "Techbase Consultant Services", "STEM education, coding and robotics training, web and app development, AI tools", "index.html")
 
+    # Holiday Challenge: age-band tasks, shared by the hub page and the play page
+    holiday = cm.read_json(CONTENT / "holiday" / "tasks.json")
+    for tk in holiday["tracks"].values():
+        tk["url"] = f"{tk['course']}/index.html" if tk.get("course") else None
+    for b in holiday["bands"]:
+        b["count"] = sum(1 for t in b["tasks"] if not t.get("bonus"))
+        b["ids"] = [t["id"] for t in b["tasks"]] + [m["id"] for m in b["missions"]]
+
     simple_pages = [
         ("about.html", "about/", "About Techbase Consultant Services", "Techbase is a STEM education and technology consultancy in Ibadan, Nigeria, making technology education accessible, structured and practical.", "about", "About", "Who we are, our process and our partners"),
         ("services.html", "services/", "Services: STEM training, web and app development, curriculum and AI", "STEM coding and robotics training, web and app development, curriculum and teaching aids, and AI and tech solutions for schools, businesses and individuals.", "services", "Services", "STEM training, web and app development, curriculum, AI solutions"),
@@ -300,6 +308,8 @@ def main() -> int:
         extra = {}
         if tpl == "privacy.html":
             extra["updated"] = "October 2026"
+        if tpl == "holiday_task.html":
+            extra["holiday"] = holiday
         render(tpl, path + "index.html", title=title, description=desc, nav_active=nav, section="site",
                jsonld={"@context": "https://schema.org", **crumb(("Home", ""), (label, path))} if False else {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": base_url + "/"}, {"@type": "ListItem", "position": 2, "name": label, "item": f"{base_url}/{path}"}]},
                **company_ctx, **extra)
@@ -332,6 +342,16 @@ def main() -> int:
                        {"@type": "ListItem", "position": 3, "name": e["title"], "item": f"{base_url}/portfolio/{e['slug']}/"}]}]},
                **company_ctx)
         add_search("event", "Portfolio", e["title"], e["location"], f"portfolio/{e['slug']}/index.html")
+
+    render("holiday_play.html", "holiday-task/play/index.html", title="Play the Holiday Challenge: coding tasks for every age",
+           description="Pick your age group and play free coding tasks: robot levels, Python, web pages, micro:bit lights and more, from Techbase.",
+           nav_active="holiday", section="site", holiday=holiday, **company_ctx)
+    sitemap.append(f"{base_url}/holiday-task/play/")
+    add_search("page", "Holiday Task", "Play the Holiday Challenge", "Coding tasks and games for ages 6 to 18", "holiday-task/play/index.html")
+    # code editor preview frame: a complete page with its own tight rules, never edited by the build
+    sbx_out = DIST / "holiday-task" / "sandbox" / "index.html"
+    sbx_out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(CONTENT / "holiday" / "sandbox.html", sbx_out)
 
     # Holiday Task practice tool: a complete single-file page, copied exactly as supplied (never edited by the build)
     lab_src = CONTENT / "holiday-task" / "olympiad-practice-lab.html"
