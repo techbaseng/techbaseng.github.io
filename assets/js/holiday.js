@@ -256,25 +256,7 @@
       " · Your progress is saved on this device only. · By Techbase Consultant Services"]));
   }
 
-  function certificate(band) {
-    var dlg = h("dialog", { class: "hc-cert-dialog", "aria-label": "Certificate" });
-    var nameOut = h("strong", { class: "hc-cert-name", text: S.name || "______________" });
-    var nameIn = h("input", { type: "text", maxlength: "30", value: S.name, placeholder: "Type your name", "aria-label": "Your name for the certificate",
-      oninput: function () { S.name = nameIn.value.replace(/[<>]/g, ""); nameOut.textContent = S.name.trim() || "______________"; save(); } });
-    dlg.appendChild(h("div", { class: "hc-cert-tools" }, [nameIn,
-      h("button", { type: "button", class: "btn", onclick: function () { window.print(); } }, ["Print or save as PDF"]),
-      h("button", { type: "button", class: "btn btn--ghost", onclick: function () { dlg.close(); } }, ["Close"])]));
-    dlg.appendChild(h("div", { class: "hc-cert" }, [
-      h("p", { class: "hc-cert-org", text: "Techbase Consultant Services" }), h("h2", { text: "Certificate of Achievement" }),
-      h("p", { text: "This certificate is proudly given to" }), nameOut,
-      h("p", { text: "for completing the Techbase Holiday Challenge, " + band.name + " (ages " + band.ages + "), and earning " + bandStars(band) + " stars." }),
-      h("p", { class: "hc-cert-stars", "aria-hidden": "true", text: "⭐ ⭐ ⭐" }),
-      h("p", { class: "hc-cert-date", text: new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) })]));
-    dlg.addEventListener("close", function () { if (dlg.parentNode) dlg.parentNode.removeChild(dlg); });
-    document.body.appendChild(dlg);
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
-    sfx.win(); confetti();
-  }
+  function certificate(band) { location.href = "../../certificate/index.html#holiday/" + band.id; }
 
   /* ---------- one task ---------- */
   function viewTask(band, task) {
