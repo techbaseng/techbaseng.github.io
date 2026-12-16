@@ -116,9 +116,11 @@
   var E = window.HCEngine;
   var bandsById = {};
   D.bands.forEach(function (b) { bandsById[b.id] = b; });
-  var ROOT = app.getAttribute("data-root") || "";
-  var SANDBOX = app.getAttribute("data-sandbox") || "";
-  var HUB = app.getAttribute("data-hub") || "";
+  /* Paths come from the page itself; accept only plain relative site paths. */
+  function safePath(v, fallback) { return /^[a-z0-9_.\/-]{1,120}$/i.test(v || "") && v.indexOf("..\/..\/..\/..") !== 0 && !/^\/\//.test(v) ? v : fallback; }
+  var ROOT = safePath(app.getAttribute("data-root"), "../../");
+  var SANDBOX = safePath(app.getAttribute("data-sandbox"), "../sandbox/index.html");
+  var HUB = safePath(app.getAttribute("data-hub"), "../index.html");
   var live = h("div", { class: "visually-hidden", "aria-live": "polite", role: "status" });
   document.body.appendChild(live);
   function say(t) { live.textContent = ""; setTimeout(function () { live.textContent = t; }, 30); }
