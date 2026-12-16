@@ -256,7 +256,7 @@
       " · Your progress is saved on this device only. · By Techbase Consultant Services"]));
   }
 
-  function certificate(band) { location.href = "../../certificate/index.html#holiday/" + band.id; }
+  function certificate(band) { location.href = "../../certificate/index.html#holiday/" + String(band.id).replace(/[^a-z]/g, ""); }
 
   /* ---------- one task ---------- */
   function viewTask(band, task) {
