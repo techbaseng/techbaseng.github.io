@@ -144,6 +144,11 @@
       pc.querySelector('.bar > i').style.width = Math.round(count / total * 100) + '%';
       pc.querySelector('[data-progress-text]').textContent = count + ' of ' + total + ' complete';
     }
+    var cl = pc && pc.querySelector('[data-cert-link]');
+    if (cl) {
+      cl.hidden = !(total && count / total >= 0.5);
+      cl.textContent = count >= total ? '🎓 Get your completion certificate' : '🎓 Get your participation certificate';
+    }
     var cont = document.getElementById('continue-btn');
     var last = load('tb:last:' + slug, null);
     if (cont) {

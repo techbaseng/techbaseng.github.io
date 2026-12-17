@@ -52,7 +52,7 @@ for page in pages:
             target = (DIST / unquote(path.lstrip("/"))) if path.startswith("/") else (page.parent / unquote(path)).resolve()
             if target.is_dir(): target = target / "index.html"
             if not target.exists(): errors.append(f"{rel}: broken link {ref}"); continue
-        if frag and frag not in JS_ANCHORS and target.suffix == ".html" and frag not in page_ids(target): errors.append(f"{rel}: missing anchor {ref}")
+        if frag and frag not in JS_ANCHORS and not re.match(r"^(course|holiday)/[a-z0-9-]+$", frag) and target.suffix == ".html" and frag not in page_ids(target): errors.append(f"{rel}: missing anchor {ref}")
 
 for stub in sorted(redirect_pages):
     if not stub.exists(): errors.append(f"missing redirect page {stub.relative_to(DIST)}"); continue

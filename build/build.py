@@ -51,6 +51,7 @@ NAV_MORE = [
 PORTAL_NAV = [
     {"label": "Courses", "href": "learn/", "key": "learn"},
     {"label": "Learning paths", "href": "learn/#paths", "key": "paths"},
+    {"label": "Certificates", "href": "certificate/", "key": "certificate"},
     {"label": "My account", "href": "account/", "key": "account"},
 ]
 warnings: list[str] = []
@@ -392,6 +393,13 @@ def main() -> int:
     # accounts
     render("login.html", "login/index.html", title="Log in or create a free account | Techbase Academy", description="Sign in or create a free Techbase account to save your progress across devices.",
            index=False, section="learn", nav_active="account", **company_ctx)
+    cert_data = {
+        "courses": [{"slug": c["slug"], "title": c["title"], "total": c["total"], "noun": c["noun"], "level": c["level"]} for c in courses],
+        "bands": [{"id": b["id"], "name": b["name"], "ages": b["ages"], "emoji": b["emoji"],
+                   "core": [t["id"] for t in b["tasks"] if not t.get("bonus")], "ids": [t["id"] for t in b["tasks"]]} for b in holiday["bands"]],
+    }
+    render("certificate.html", "certificate/index.html", title="Your certificates | Techbase", description="Print or save your Techbase course and Holiday Challenge certificates.",
+           index=False, section="learn", nav_active="certificate", cert_data=cert_data, **company_ctx)
     render("account.html", "account/index.html", title="Your account | Techbase Academy", description="Manage your Techbase account and see your learning progress.",
            index=False, section="learn", nav_active="account", **company_ctx)
     if site["accounts"]:
