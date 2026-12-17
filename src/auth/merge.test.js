@@ -48,3 +48,37 @@ test('sanitise drops malformed entries', () => {
   assert.deepEqual(Object.keys(out.phases), ['techbase_css_l01']);
   assert.equal(out.last, null);
 });
+
+import { extrasFromStorage, mergeExtras, sanitiseExtras, applyExtrasToStorage, sameExtras } from './merge.js';
+
+test('holiday progress and certificate dates follow the learner across devices', () => {
+  const phone = new Store();
+  phone.setItem('tb-holiday-v1', JSON.stringify({ name: 'Ada', done: { e1: 2, e2: 3 }, missions: { eo1: true }, sound: true, last: 'explorers' }));
+  phone.setItem('tb:certname', 'Ada Obi');
+  phone.setItem('tb:certdate:course/techbase-python:completion', '2026-12-20');
+  const laptop = new Store();
+  laptop.setItem('tb-holiday-v1', JSON.stringify({ name: '', done: { e1: 3, e3: 1 }, missions: {}, sound: false, last: 'builders' }));
+  laptop.setItem('tb:certdate:course/techbase-python:completion', '2026-12-18');
+
+  const merged = mergeExtras(extrasFromStorage(laptop), sanitiseExtras(extrasFromStorage(phone)));
+  assert.deepEqual(merged.holiday.done, { e1: 3, e2: 3, e3: 1 });          // best stars win
+  assert.equal(merged.holiday.missions.eo1, true);
+  assert.equal(merged.cert.name, 'Ada Obi');
+  assert.equal(merged.cert.dates['course~techbase-python~completion'], '2026-12-18'); // earliest date wins
+
+  applyExtrasToStorage(laptop, merged);
+  const h = JSON.parse(laptop.getItem('tb-holiday-v1'));
+  assert.equal(h.done.e2, 3);
+  assert.equal(h.last, 'builders');                                          // device-only settings are kept
+  assert.equal(laptop.getItem('tb:certname'), 'Ada Obi');
+  assert.ok(sameExtras(extrasFromStorage(laptop), merged));
+});
+
+test('extras are cleaned before they are sent', () => {
+  const x = sanitiseExtras({ holiday: { name: '<b>Ada</b>', done: { e1: 9, '../x': 2, e2: 2 }, missions: { 'bad id': true } }, cert: { name: 'A'.repeat(90), dates: { nope: '2026-01-01' } } });
+  assert.deepEqual(x.holiday.done, { e2: 2 });
+  assert.deepEqual(x.holiday.missions, {});
+  assert.equal(x.cert.name.length, 40);
+  assert.deepEqual(x.cert.dates, {});
+  assert.ok(!x.holiday.name.includes('<'));
+});

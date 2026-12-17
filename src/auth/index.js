@@ -8,7 +8,7 @@ import {
 } from 'firebase/auth';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, getDocs, serverTimestamp } from 'firebase/firestore';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
-import { snapshotFromStorage, mergeSnapshots, applySnapshotToStorage, sanitise, sameSnapshot } from './merge.js';
+import { snapshotFromStorage, mergeSnapshots, applySnapshotToStorage, sanitise, sameSnapshot, extrasFromStorage, mergeExtras, sanitiseExtras, applyExtrasToStorage, sameExtras } from './merge.js';
 import { friendly } from './errors.js';
 
 /* global __FIREBASE_CONFIG__ */
@@ -28,6 +28,7 @@ let syncing = false;
 
 const progressRef = (uid) => doc(db, 'progress', uid);
 const userRef = (uid) => doc(db, 'users', uid);
+const certsRef = (uid) => doc(db, 'certs', uid);
 
 async function pullAndMerge(user) {
   syncing = true;
@@ -42,6 +43,16 @@ async function pullAndMerge(user) {
       await setDoc(progressRef(user.uid), { ...sanitise(merged), updatedAt: serverTimestamp() });
     }
   } catch (e) { /* offline or rules not deployed yet: local progress keeps working */ }
+  // Holiday Challenge progress and certificate details travel with the account too (separate document, so a problem here never blocks lesson progress)
+  try {
+    const localX = extrasFromStorage(localStorage);
+    const remoteDoc = await getDoc(certsRef(user.uid));
+    const remoteX = remoteDoc.exists() ? remoteDoc.data() : null;
+    const mergedX = mergeExtras(localX, remoteX);
+    applyExtrasToStorage(localStorage, mergedX);
+    window.dispatchEvent(new CustomEvent('tb:repaint'));
+    if (!remoteDoc.exists() || !sameExtras(mergedX, remoteX)) await setDoc(certsRef(user.uid), { ...sanitiseExtras(mergedX), updatedAt: serverTimestamp() });
+  } catch (e) { /* rules for certificates not published yet: everything still works on this device */ }
   syncing = false;
 }
 
@@ -53,6 +64,7 @@ function schedulePush() {
       const snap = sanitise(mergeSnapshots(snapshotFromStorage(localStorage), { done: {}, phases: {}, last: null }));
       await setDoc(progressRef(current.uid), { ...snap, updatedAt: serverTimestamp() });
     } catch (e) { /* will retry on next change */ }
+    try { await setDoc(certsRef(current.uid), { ...sanitiseExtras(extrasFromStorage(localStorage)), updatedAt: serverTimestamp() }); } catch (e) { /* will retry on next change */ }
   }, 1500);
 }
 document.addEventListener('tb:progress', schedulePush);
@@ -129,7 +141,7 @@ TB.auth = {
       } else {
         await reauthenticateWithPopup(u, new GoogleAuthProvider());
       }
-      try { await deleteDoc(progressRef(u.uid)); await deleteDoc(userRef(u.uid)); } catch (e) { /* rules allow owner delete */ }
+      try { await deleteDoc(progressRef(u.uid)); await deleteDoc(userRef(u.uid)); await deleteDoc(certsRef(u.uid)); } catch (e) { /* rules allow owner delete */ }
       await deleteUser(u);
     });
   },

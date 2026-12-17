@@ -68,7 +68,7 @@ This guide is for the site owner and assumes you have never used Firebase before
 3. Back in Firebase, click inside the rules editor, press **Ctrl + A** (Mac: Cmd + A) to select everything, and paste.
 4. Click **Publish**.
 
-**You should now see** "Rules published" with today's date. These rules refuse everything except: learners reading and changing only their own profile and progress, and anyone sending (but never reading) an enquiry or application, anyone reading published blog posts, and only administrators writing posts (Step 8). If you published the rules earlier, publish this newer version again.
+**You should now see** "Rules published" with today's date. These rules refuse everything except: learners reading and changing only their own profile, progress and certificate details, and anyone sending (but never reading) an enquiry or application, anyone reading published blog posts, and only administrators writing posts (Step 8). If you published the rules earlier, publish this newer version again.
 
 ## Step 6. Give the settings to GitHub
 
