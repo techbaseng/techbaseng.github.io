@@ -12,7 +12,7 @@
 
   /* ---------- saved things ---------- */
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  function put(k, v) { try { localStorage.setItem(k, v); document.dispatchEvent(new CustomEvent("tb:progress")); } catch (e) { /* private mode */ } }
   function json(k, fb) { try { var v = JSON.parse(get(k)); return v == null ? fb : v; } catch (e) { return fb; } }
   function holiday() { var h = json(HOLIDAY_KEY, {}); return { done: (h && h.done) || {}, name: (h && h.name) || "" }; }
   var name = (get(NAME_KEY) || "").replace(/[<>]/g, "").slice(0, 40);
@@ -115,11 +115,18 @@
   }
 
   /* ---------- routing: #course/slug, #holiday/band, or the list ---------- */
+  /* where are the certificates kept? */
+  var signedIn = !!json("tb:signedin", null);
+  function syncNote() {
+    var box = $("cp-sync"); if (!box) return; clear(box);
+    if (signedIn) { box.className = "cp-sync is-in"; box.appendChild(h("span", { text: "✅ Signed in. Your certificates are saved to your account, so you can open them on any phone, tablet or computer. Just sign in there." })); }
+    else { box.className = "cp-sync"; box.appendChild(h("span", { text: "Want your certificates on every device? " })); box.appendChild(h("a", { href: "../login/index.html", text: "Sign in or create a free account" })); box.appendChild(h("span", { text: " and they follow you everywhere." })); }
+  }
   var current = null, hero = document.querySelector(".page-hero");
   function route() {
     var id = decodeURIComponent((location.hash || "").replace("#", "")).replace(/[^a-z0-9\/-]/gi, "");
     var it = id ? find(id) : null;
-    current = it;
+    current = it; syncNote();
     if (hero) hero.hidden = !!it;
     if (!it) { view.hidden = true; list.hidden = false; paintList(); return; }
     list.hidden = true; view.hidden = false;
@@ -152,6 +159,7 @@
   ["tb:repaint", "tb:progress"].forEach(function (ev) { window.addEventListener(ev, function () { if (!name) { name = (holiday().name || "").slice(0, 40); } route(); }); document.addEventListener(ev, function () { route(); }); });
   document.addEventListener("tb:auth", function (e) {
     var u = e.detail && e.detail.user;
+    signedIn = !!u;
     if (u && !name && u.displayName) { setName(u.displayName); }
     route();
   });

@@ -30,6 +30,20 @@ service cloud.firestore {
         && request.resource.data.phases.size() <= 600;
     }
 
+    // A learner's Holiday Challenge progress and certificate details (name and issue dates): only they can read or change it.
+    match /certs/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['holiday', 'cert', 'updatedAt'])
+        && request.resource.data.holiday is map && request.resource.data.cert is map
+        && request.resource.data.holiday.keys().hasOnly(['name', 'done', 'missions'])
+        && request.resource.data.cert.keys().hasOnly(['name', 'dates'])
+        && text(request.resource.data.holiday.name, 40) && text(request.resource.data.cert.name, 40)
+        && request.resource.data.holiday.done is map && request.resource.data.holiday.done.size() <= 80
+        && request.resource.data.holiday.missions is map && request.resource.data.holiday.missions.size() <= 80
+        && request.resource.data.cert.dates is map && request.resource.data.cert.dates.size() <= 80;
+    }
+
     // Website enquiries: anyone may send one, nobody can read, change or delete them from the website.
     // Read them in the Firebase console (Firestore Database > Data).
     match /enquiries/{id} {

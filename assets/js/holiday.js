@@ -24,7 +24,7 @@
     return d;
   }
   var S = loadState();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } try { document.dispatchEvent(new CustomEvent("tb:progress")); } catch (e) { /* ignore */ } }
   function xp() {
     var n = 0, k;
     for (k in S.done) n += S.done[k] * 10 + 10;
