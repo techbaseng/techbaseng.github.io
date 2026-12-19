@@ -92,6 +92,17 @@ Audit date: 19 December 2026. Built from `main` after PR #55 (Academy sections).
 - **Lighthouse scores:** cannot be run here.
 - **"Welcome" repeated in lesson 1:** not a duplicate. It is one heading and one intro paragraph.
 
-## 9. Still to do (later batches)
+## 10. Batch 3: Academy
+
+- **Course filters** on `/learn/`: All, Start here, Web, Coding, Robotics, Mobile apps, Kids, with a "N courses match" line.
+- **Search** now groups results (Courses, Pages, Lessons and sessions, Questions, Articles), keeps the last five searches on the device, and offers popular words when nothing matches.
+- The "Continue" button on `/learn/` already shows the last lesson title, so it was left as it is.
+
+## 11. Lesson fixes after batch 3
+
+- **Code windows in lessons and projects:** code inside a code window was picking up the inline-code style (an amber tint on a tinted background), so the typed code was hard to read, mostly in project sessions. The code window now keeps its own dark background and light text in both themes. Comment text was lightened to pass the 4.5:1 contrast rule.
+- **Reading bar** now shows on every lesson. Interactive lessons fill by phase; project-style lessons fill as you scroll.
+
+## 12. Still to do (later batches)
 
 Academy experience (goal picker, course filters, Continue strip, grouped search results), Lighthouse before and after, screenshots in `docs/redesign/`.

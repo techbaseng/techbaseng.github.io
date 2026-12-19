@@ -219,6 +219,24 @@
   paintHub();
   window.addEventListener('tb:repaint', paintHub);
 
+
+  /* ---- Academy: filter the course cards by topic ---- */
+  var cf = document.querySelector('[data-course-filter]');
+  if (cf) {
+    var ccards = Array.prototype.slice.call(document.querySelectorAll('.bento > .card[data-tags]')), ccount = document.querySelector('[data-filter-count]');
+    var chips = Array.prototype.slice.call(cf.querySelectorAll('[data-f]'));
+    var applyFilter = function (f) {
+      var n = 0;
+      ccards.forEach(function (c) {
+        var ok = f === 'all' || (c.getAttribute('data-tags') || '').split(' ').indexOf(f) > -1;
+        c.hidden = !ok; if (ok) n++;
+      });
+      chips.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === f ? 'true' : 'false'); });
+      if (ccount) ccount.textContent = f === 'all' ? '' : n + (n === 1 ? ' course matches.' : ' courses match.');
+    };
+    chips.forEach(function (b) { b.addEventListener('click', function () { applyFilter(b.getAttribute('data-f')); }); });
+  }
+
   /* ---- command palette (Ctrl/Cmd + K, or "/") ---- */
   var dlg = document.getElementById('palette');
   if (dlg && typeof dlg.showModal === 'function') {
@@ -238,29 +256,64 @@
       return s;
     };
     var say = function (msg) { while (list.firstChild) list.removeChild(list.firstChild); list.appendChild(h('li', { 'class': 'palette-empty' }, [msg])); };
+    var KINDS = { lesson: 'Lesson', course: 'Course', page: 'Page', faq: 'FAQ', post: 'Article', event: 'Programme' };
+    var GROUPS = [['course', 'Courses'], ['page', 'Pages'], ['lesson', 'Lessons and sessions'], ['faq', 'Questions'], ['post', 'Articles'], ['event', 'Programmes']];
+    var recent = function () { try { var r = JSON.parse(localStorage.getItem('tb:recent-search') || '[]'); return Array.isArray(r) ? r.filter(function (x) { return typeof x === 'string'; }).slice(0, 5) : []; } catch (e) { return []; } };
+    var remember = function (q) {
+      q = (q || '').trim(); if (q.length < 2) return;
+      try { var r = recent().filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); }); r.unshift(q.slice(0, 60)); localStorage.setItem('tb:recent-search', JSON.stringify(r.slice(0, 5))); } catch (e) { /* ignore */ }
+    };
+    var chipRow = function (label, words) {
+      var row = h('li', { 'class': 'palette-chips', role: 'presentation' }, [h('span', { 'class': 'palette-group' }, [label])]);
+      words.forEach(function (w) {
+        var b = h('button', { type: 'button', 'class': 'chip' }, [w]);
+        b.addEventListener('click', function () { input2.value = w; input2.focus(); run(); });
+        row.appendChild(b);
+      });
+      return row;
+    };
     var render = function () {
-      if (!results.length) { say(index ? 'Nothing matches that. Try a topic like "flexbox", or a word like "robotics" or "contact".' : 'Loading lessons…'); return; }
-      var kinds = { lesson: 'Lesson', course: 'Course', page: 'Page', faq: 'FAQ', post: 'Article', event: 'Programme' };
       while (list.firstChild) list.removeChild(list.firstChild);
+      if (!results.length) {
+        if (!index) { list.appendChild(h('li', { 'class': 'palette-empty' }, ['Loading lessons\u2026'])); return; }
+        list.appendChild(h('li', { 'class': 'palette-empty' }, ['Nothing matches that. Try one of these:']));
+        list.appendChild(chipRow('Popular', ['HTML', 'Scratch', 'robotics', 'Python', 'certificate', 'contact']));
+        return;
+      }
+      var last = '';
       results.forEach(function (r, i) {
-        var k = kinds[r.k || 'lesson'] ? (r.k || 'lesson') : 'page';
+        var k = KINDS[r.k || 'lesson'] ? (r.k || 'lesson') : 'page';
+        if (k !== last && input2.value.trim()) {
+          var g = GROUPS.filter(function (x) { return x[0] === k; })[0];
+          list.appendChild(h('li', { 'class': 'palette-group', role: 'presentation' }, [g ? g[1] : 'Other']));
+        }
+        last = k;
         var tile = h('span', { 'class': 'tile k-' + k, style: 'font:700 .72rem var(--font-mono)' }, []);
-        if (k === 'lesson' || k === 'course') tile.appendChild(document.createTextNode(String(r.n || '·')));
+        if (k === 'lesson' || k === 'course') tile.appendChild(document.createTextNode(String(r.n || '\u00b7')));
         else tile.appendChild(icon(k === 'page' ? 'arrow' : k === 'faq' ? 'message' : 'book'));
         var cls = /^[a-z0-9-]+$/.test(String(r.c)) ? r.c : 'site';
         var href = /^[a-z0-9\/_.#-]+$/i.test(String(r.u)) ? BASE + r.u : BASE + 'index.html';
         var a = h('a', { role: 'option', href: href, 'class': 'c-' + cls, 'aria-selected': String(i === sel), 'data-i': String(i) }, [tile,
           h('span', {}, [h('b', {}, [String(r.t)]), h('small', {}, [String(r.cs) + (r.d ? ' \u00b7 ' + r.d : '')])]),
-          h('span', { 'class': 'kind' }, [kinds[k]])]);
+          h('span', { 'class': 'kind' }, [KINDS[k]])]);
+        a.addEventListener('click', function () { remember(input2.value); });
         list.appendChild(h('li', {}, [a]));
       });
+      if (!input2.value.trim() && recent().length) list.appendChild(chipRow('Recent searches', recent()));
     };
     var run = function () {
       var q = input2.value.trim().toLowerCase();
       if (!index) { results = []; render(); return; }
       var terms = q.split(/\s+/).filter(Boolean);
-      results = (terms.length ? index.map(function (it) { return { it: it, s: score(it, terms) }; }).filter(function (x) { return x.s > 0; })
-        .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.it; }) : index.filter(function (it) { return it.k === 'page'; })).slice(0, 8);
+      var ranked = terms.length ? index.map(function (it) { return { it: it, s: score(it, terms) }; }).filter(function (x) { return x.s > 0; })
+        .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.it; }) : index.filter(function (it) { return it.k === 'page'; });
+      if (terms.length) {
+        /* group by kind (courses first), at most four of each, twelve in all */
+        results = [];
+        GROUPS.forEach(function (g) {
+          ranked.filter(function (it) { return (it.k || 'lesson') === g[0]; }).slice(0, 4).forEach(function (it) { if (results.length < 12) results.push(it); });
+        });
+      } else results = ranked.slice(0, 8);
       sel = 0; render();
     };
     var open = function () {
@@ -279,7 +332,7 @@
         sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; render();
         var cur = list.querySelector('[aria-selected="true"]'); if (cur) cur.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter' && results[sel]) {
-        e.preventDefault(); window.location.href = BASE + results[sel].u;
+        e.preventDefault(); remember(input2.value); window.location.href = BASE + results[sel].u;
       }
     });
     document.addEventListener('keydown', function (e) {
