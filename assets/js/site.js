@@ -371,7 +371,7 @@
         var ok = who === 'all' || (r.getAttribute('data-personas') || '').split(' ').indexOf(who) > -1;
         r.hidden = !ok; if (ok) shown++;
         var a = $('[data-enquire]', r);
-        if (a) { var base = a.getAttribute('href').split('&who=')[0]; a.setAttribute('href', who === 'all' ? base : base + '&who=' + who); }
+        if (a) { var sid = String(a.getAttribute('data-enquire')).replace(/[^a-z]/g, ''); a.setAttribute('href', '../contact/?service=' + sid + (who === 'all' ? '' : '&who=' + who)); }
       });
       $$('[data-persona]', pbar).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-persona') === who ? 'true' : 'false'); });
       if (pcount) pcount.textContent = who === 'all' ? '' : shown + (shown === 1 ? ' service suits' : ' services suit') + ' this choice.';
