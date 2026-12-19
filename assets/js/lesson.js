@@ -46,6 +46,15 @@
   if (total && key) { try { cur = parseInt(localStorage.getItem(key) || '1', 10) || 1; } catch (e) { cur = 1; } }
 
   function scrollTo(el) { if (el) setTimeout(function () { el.scrollIntoView({ behavior: behavior, block: 'start' }); }, 160); }
+  /* project-style lessons have no phases: the bar follows how far down the page you are */
+  if (bar && !total) {
+    var tickBar = function () {
+      var r = main.getBoundingClientRect(), span = r.height - window.innerHeight * 0.6;
+      var pct = span > 0 ? Math.min(1, Math.max(0, (-r.top + window.innerHeight * 0.2) / span)) : 1;
+      bar.style.width = Math.round(pct * 100) + '%';
+    };
+    window.addEventListener('scroll', tickBar, { passive: true }); window.addEventListener('resize', tickBar); tickBar();
+  }
   function paintBar(p) { if (bar) bar.style.width = (p !== undefined ? p : Math.round((cur - 1) / total * 95)) + '%'; }
   function paintRail() {
     railLinks.forEach(function (a, i) {
