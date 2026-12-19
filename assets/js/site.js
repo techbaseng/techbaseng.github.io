@@ -304,17 +304,39 @@
       f.classList.toggle('has-error', !!msg); $('.err', f).textContent = msg || '';
       var inp = $('input,select,textarea', f); if (inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
     };
+    var checkField = function (el) {
+      var v = (el.value || '').trim(), n = el.name, msg = '';
+      if (el.required && !v) msg = 'This field is required.';
+      else if (n === 'email' && v && !EMAIL.test(v)) msg = 'Enter a valid email address.';
+      else if (el.type === 'url' && v && !/^https?:\/\/\S+\.\S+/.test(v)) msg = 'Enter a full link starting with https://';
+      fieldErr(n, msg); return msg;
+    };
+    /* check a field when the person leaves it, and clear its message as soon as they fix it */
+    $$('[data-field] input, [data-field] select, [data-field] textarea', form).forEach(function (el) {
+      if (!el.name || el.name === 'website') return;
+      el.addEventListener('blur', function () { if (el.value || el.dataset.touched) { el.dataset.touched = '1'; checkField(el); } });
+      el.addEventListener('input', function () { if (el.getAttribute('aria-invalid') === 'true') checkField(el); });
+    });
+    /* contact page: /contact/?service=web&who=schools picks the matching options (unknown values are ignored) */
+    if (form.getAttribute('data-form') === 'enquiries' && window.URLSearchParams) {
+      var q = new URLSearchParams(location.search);
+      var pick = function (name, map) {
+        var el = $('[name="' + name + '"]', form), key = (q.get(name) || '').toLowerCase();
+        if (el && Object.prototype.hasOwnProperty.call(map, key)) {
+          Array.prototype.forEach.call(el.options, function (o) { if (o.value === map[key]) el.value = o.value; });
+        }
+      };
+      pick('service', { stem: 'STEM coding and robotics training', web: 'Web and app development', curriculum: 'Curriculum and teaching aids', ai: 'AI and tech solutions' });
+      pick('who', { schools: 'School or institution', parents: 'Parent', individual: 'Individual learner', business: 'Organisation or business' });
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var data = {}, bad = null;
       $$('input,select,textarea', form).forEach(function (el) { if (el.name) data[el.name] = (el.value || '').trim(); });
       if (data.website) return; // honeypot: real people leave this empty
       $$('[data-field]', form).forEach(function (f) {
-        var el = $('input,select,textarea', f), n = el.name, msg = '';
-        if (el.required && !data[n]) msg = 'This field is required.';
-        else if (n === 'email' && data[n] && !EMAIL.test(data[n])) msg = 'Enter a valid email address.';
-        else if (el.type === 'url' && data[n] && !/^https?:\/\/\S+\.\S+/.test(data[n])) msg = 'Enter a full link starting with https://';
-        fieldErr(n, msg); if (msg && !bad) bad = el;
+        var el = $('input,select,textarea', f), msg = checkField(el);
+        if (msg && !bad) bad = el;
       });
       if (bad) { bad.focus(); say('Please fix the highlighted fields.', 'err'); return; }
       delete data.website;
@@ -336,5 +358,60 @@
         showFallback(form, status, data, kind);
       }).then(function () { btn.disabled = false; label.textContent = form.getAttribute('data-form') === 'applications' ? 'Send application' : 'Send enquiry'; });
     });
+  });
+
+  /* services: show the services that suit a visitor, and carry the choice into the enquiry link */
+  var pbar = $('[data-persona-bar]');
+  if (pbar) {
+    var rows = $$('.svc-row'), pcount = $('[data-persona-count]'), personaIds = ['all', 'schools', 'parents', 'business'];
+    var SVC_IDS = { stem: 'stem', web: 'web', curriculum: 'curriculum', ai: 'ai' }, WHO_IDS = { all: 'all', schools: 'schools', parents: 'parents', business: 'business' };
+    var applyPersona = function (who) {
+      who = WHO_IDS[who] || 'all';
+      var shown = 0;
+      rows.forEach(function (r) {
+        var ok = who === 'all' || (r.getAttribute('data-personas') || '').split(' ').indexOf(who) > -1;
+        r.hidden = !ok; if (ok) shown++;
+        var a = $('[data-enquire]', r);
+        var sid = a ? SVC_IDS[a.getAttribute('data-enquire')] : '';
+        if (sid) a.setAttribute('href', '../contact/?service=' + sid + (who === 'all' ? '' : '&who=' + who));
+      });
+      $$('[data-persona]', pbar).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-persona') === who ? 'true' : 'false'); });
+      if (pcount) pcount.textContent = who === 'all' ? '' : shown + (shown === 1 ? ' service suits' : ' services suit') + ' this choice.';
+    };
+    $$('[data-persona]', pbar).forEach(function (b) { b.addEventListener('click', function () { applyPersona(b.getAttribute('data-persona')); }); });
+  }
+
+  /* tools: example starter prompts the visitor can edit and copy */
+  var pbox = $('[data-prompt-box]');
+  if (pbox) {
+    var PROMPTS = {
+      notes: 'Act as a [subject] teacher for [class or age group] in Nigeria. Write lesson notes on [topic] that follow the [curriculum or scheme of work]. Include learning objectives, key words, a short explanation, two worked examples and three questions to check understanding.',
+      exam: 'Write [number] exam questions on [topic] for [class] [subject]. Mix [multiple choice, short answer and essay] questions, match the difficulty to [term] level, and give the correct answer for each question.',
+      guide: 'Write a marking guide for these exam questions: [paste the questions]. For each question give the correct answer, how marks are shared, and common mistakes to watch for. The total is [number] marks.'
+    };
+    var out = $('[data-prompt-out]', pbox), picks = $$('[data-prompt-pick]', pbox), cbtn = $('[data-prompt-copy]', pbox);
+    var showPrompt = function (k) {
+      out.value = PROMPTS[k] || PROMPTS.notes;
+      picks.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-prompt-pick') === k ? 'true' : 'false'); });
+    };
+    picks.forEach(function (b) { b.addEventListener('click', function () { showPrompt(b.getAttribute('data-prompt-pick')); }); });
+    showPrompt('notes');
+    cbtn.addEventListener('click', function () {
+      var label = $('[data-label]', cbtn), done = function () { label.textContent = 'Copied'; setTimeout(function () { label.textContent = 'Copy prompt'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, function () { out.select(); });
+      else { out.select(); try { if (document.execCommand('copy')) done(); } catch (x) { /* ignore */ } }
+    });
+  }
+
+  /* blog: long year lists show the newest six first, with a button for the rest (all posts stay in the page for no-JS and search engines) */
+  $$('.cards-3').forEach(function (list) {
+    var cards = $$(':scope > .pcard', list), LIMIT = 6;
+    if (cards.length <= LIMIT + 2) return;
+    var extra = cards.slice(LIMIT); extra.forEach(function (c) { c.hidden = true; });
+    var year = (list.previousElementSibling && list.previousElementSibling.textContent || '').trim();
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn--ghost show-more';
+    btn.textContent = 'Show ' + extra.length + ' more' + (year ? ' from ' + year : '');
+    btn.addEventListener('click', function () { extra.forEach(function (c) { c.hidden = false; }); btn.remove(); });
+    list.insertAdjacentElement('afterend', btn);
   });
 })();
