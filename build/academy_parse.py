@@ -3,6 +3,7 @@ Moved unchanged from the original build script so the 472 lessons render exactly
 from __future__ import annotations
 
 import re
+from html import escape
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -174,6 +175,19 @@ def normalise_body(scope, name: str = "") -> None:
         el["aria-label"] = f"{clean(lang.get_text()) if lang else 'Code'} example"
     for el in scope.select("img:not([alt])"):
         el["alt"] = ""
+    # The same practice sentence closes thousands of phases. Turn it into a short checklist (same meaning, easier to act on).
+    for body in scope.select(".task-box .task-body"):
+        text = clean(body.get_text())
+        m = re.match(r"Practise what you just learned about (.+?)\. Open (your editor|Android Studio), type the examples (?:above )?by hand, (.+?) and observe what (?:changes|happens)\.$", text)
+        if not m:
+            continue
+        topic, tool = m.group(1), m.group(2)
+        body.clear()
+        body.append(frag(
+            f"<strong>Try it: {escape(topic)}</strong>"
+            f'<ul class="v2-ul"><li>Open {tool} and type the examples above by hand.</li>'
+            "<li>Change one value, then run it again.</li>"
+            "<li>Notice what changed, and say why in your own words.</li></ul>"))
     # syntax highlighting at build time
     for wrap in scope.select(".v2-code-wrap"):
         lang_el = wrap.select_one(".v2-code-lang")

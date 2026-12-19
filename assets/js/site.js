@@ -22,11 +22,11 @@
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         cio.unobserve(en.target);
-        var el = en.target, end = parseInt(el.getAttribute('data-count'), 10), t0 = null;
+        var el = en.target, end = parseInt(el.getAttribute('data-count'), 10), t0 = null, suffix = el.getAttribute('data-suffix') === '+' ? '+' : '';
         var step = function (t) {
           if (t0 === null) t0 = t;
           var p = Math.min(1, (t - t0) / 1100);
-          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + (p >= 1 ? suffix : '');
           if (p < 1) requestAnimationFrame(step);
         };
         el.textContent = '0'; requestAnimationFrame(step);
