@@ -364,14 +364,16 @@
   var pbar = $('[data-persona-bar]');
   if (pbar) {
     var rows = $$('.svc-row'), pcount = $('[data-persona-count]'), personaIds = ['all', 'schools', 'parents', 'business'];
+    var SVC_IDS = { stem: 'stem', web: 'web', curriculum: 'curriculum', ai: 'ai' }, WHO_IDS = { all: 'all', schools: 'schools', parents: 'parents', business: 'business' };
     var applyPersona = function (who) {
-      if (personaIds.indexOf(who) < 0) who = 'all';
+      who = WHO_IDS[who] || 'all';
       var shown = 0;
       rows.forEach(function (r) {
         var ok = who === 'all' || (r.getAttribute('data-personas') || '').split(' ').indexOf(who) > -1;
         r.hidden = !ok; if (ok) shown++;
         var a = $('[data-enquire]', r);
-        if (a) { var sid = String(a.getAttribute('data-enquire')).replace(/[^a-z]/g, ''); a.setAttribute('href', '../contact/?service=' + sid + (who === 'all' ? '' : '&who=' + who)); }
+        var sid = a ? SVC_IDS[a.getAttribute('data-enquire')] : '';
+        if (sid) a.setAttribute('href', '../contact/?service=' + sid + (who === 'all' ? '' : '&who=' + who));
       });
       $$('[data-persona]', pbar).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-persona') === who ? 'true' : 'false'); });
       if (pcount) pcount.textContent = who === 'all' ? '' : shown + (shown === 1 ? ' service suits' : ' services suit') + ' this choice.';
