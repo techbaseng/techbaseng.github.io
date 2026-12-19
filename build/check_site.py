@@ -34,6 +34,11 @@ for page in pages:
     if len(t) > 110: warns.append(f"{rel}: long title ({len(t)} chars)")
     if not soup.find("meta", attrs={"name": "description"}): errors.append(f"{rel}: missing meta description")
     if len(soup.find_all("h1")) != 1: errors.append(f"{rel}: expected exactly one <h1>")
+    rb = soup.find("meta", attrs={"name": "robots"})
+    if rb is not None:
+        rv = (rb.get("content") or "").strip().lower()
+        if rv in ("", "none", "none, follow") or not re.search(r"\b(index|noindex)\b", rv):
+            errors.append(f"{rel}: robots meta says {rb.get('content')!r}; Google reads 'none' as noindex,nofollow")
     if soup.select("[onclick],[onload],[onerror]"): errors.append(f"{rel}: inline event handler left in markup")
     seen = set()
     for el in soup.select("[id]"):
