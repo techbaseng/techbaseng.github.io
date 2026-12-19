@@ -8,8 +8,16 @@
 
 <section class="section svc-list">
   <div class="wrap">
+    <div class="persona-bar" role="group" aria-label="Show services for" data-persona-bar>
+      <span class="persona-label">Show services for</span>
+      <button type="button" class="chip" data-persona="all" aria-pressed="true">Everyone</button>
+      <button type="button" class="chip" data-persona="schools" aria-pressed="false">Schools</button>
+      <button type="button" class="chip" data-persona="parents" aria-pressed="false">Parents and youth</button>
+      <button type="button" class="chip" data-persona="business" aria-pressed="false">Businesses and NGOs</button>
+    </div>
+    <p class="persona-count" data-persona-count role="status" aria-live="polite"></p>
     {%- for s in services %}
-    <article class="svc-row reveal" id="{{ s.id }}">
+    <article class="svc-row reveal" id="{{ s.id }}" data-personas="{{ s.personas|join(' ') }}">
       <div class="svc-row-id"><span class="svc-icon">{{ icon(s.icon) }}</span><span class="svc-num">{{ '%02d'|format(loop.index) }}</span></div>
       <div class="svc-row-body">
         <h2>{{ s.title }}</h2>
@@ -18,7 +26,10 @@
           <div><h3>Who it is for</h3><ul class="checks">{% for i in s['for'] %}<li>{{ i }}</li>{% endfor %}</ul></div>
           <div><h3>What it includes</h3><ul class="checks">{% for i in s.includes %}<li>{{ i }}</li>{% endfor %}</ul></div>
         </div>
-        <a class="link-arrow" href="{{ s.link.href|u }}">{{ s.link.label }} {{ icon('arrow','icon-arrow') }}</a>
+        <div class="svc-actions">
+          <a class="btn btn--sm" data-enquire="{{ s.id }}" href="{{ ('contact/?service=' ~ s.id)|u }}">Enquire about this {{ icon('arrow','icon-arrow') }}</a>
+          <a class="link-arrow" href="{{ s.link.href|u }}">{{ s.link.label }} {{ icon('arrow','icon-arrow') }}</a>
+        </div>
       </div>
     </article>
     {%- endfor %}

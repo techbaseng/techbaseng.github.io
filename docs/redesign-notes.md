@@ -92,12 +92,12 @@ Audit date: 19 December 2026. Built from `main` after PR #55 (Academy sections).
 - **Lighthouse scores:** cannot be run here.
 - **"Welcome" repeated in lesson 1:** not a duplicate. It is one heading and one intro paragraph.
 
-## 9. Batch 3: Academy
+## 10. Batch 3: Academy
 
 - **Course filters** on `/learn/`: All, Start here, Web, Coding, Robotics, Mobile apps, Kids, with a "N courses match" line.
 - **Search** now groups results (Courses, Pages, Lessons and sessions, Questions, Articles), keeps the last five searches on the device, and offers popular words when nothing matches.
 - The "Continue" button on `/learn/` already shows the last lesson title, so it was left as it is.
 
-## 10. Still to do (later batches)
+## 11. Still to do (later batches)
 
 Academy experience (goal picker, course filters, Continue strip, grouped search results), Lighthouse before and after, screenshots in `docs/redesign/`.
