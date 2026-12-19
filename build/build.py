@@ -300,7 +300,7 @@ def main() -> int:
         ("services.html", "services/", "Services: STEM training, web and app development, curriculum and AI", "STEM coding and robotics training, web and app development, curriculum and teaching aids, and AI and tech solutions for schools, businesses and individuals.", "services", "Services", "STEM training, web and app development, curriculum, AI solutions"),
         ("team.html", "team/", "Our team: educators, developers and STEM practitioners", "Meet the Techbase team: experienced STEM educators and developers making technology accessible to every learner.", "about", "Team", "Meet the Techbase instructors and consultants"),
         ("testimonials.html", "testimonials/", "Testimonials: what schools, parents and professionals say", "Read what schools, parents and professionals say about working with Techbase Consultant Services.", "about", "Testimonials", "What clients say about Techbase"),
-        ("tools.html", "tools/", "Tools and resources built by Techbase", "Free tools and guides built by Techbase: the STEM Academy, an AI prompt library, career and Android guides and climate resources.", None, "Tools", "Free tools, guides and resources built by Techbase"),
+        ("tools.html", "tools/", "Tools and resources built by Techbase", "Free tools and guides built by Techbase: the Academy, an AI prompt library, career and Android guides and climate resources.", None, "Tools", "Free tools, guides and resources built by Techbase"),
         ("contact.html", "contact/", "Contact Techbase: start a conversation", "Contact Techbase Consultant Services in Moniya, Ibadan by WhatsApp, phone, email or the enquiry form.", "contact", "Contact", "Send an enquiry, call, email or WhatsApp"),
         ("careers.html", "careers/", "Careers: join the Techbase team", "Join Techbase as a STEM instructor, developer or curriculum designer and help Nigerian learners build digital skills.", "about", "Careers", "Apply to teach or build with Techbase"),
         ("holiday_task.html", "holiday-task/", "Holiday Task: a free coding challenge for Primary 1 to SS3", "A free holiday coding challenge from Techbase for children in Primary 1 to SS3: robot coding levels, a timed practice exam and a Python cheat sheet.", "holiday", "Holiday Task", "A free holiday coding challenge for children"),
@@ -436,7 +436,7 @@ def main() -> int:
     render("offline.html", "offline.html", title="Offline | Techbase", description="You are offline.", index=False, section="site", **company_ctx)
 
     # ---- Academy ------------------------------------------------------------
-    render("learn.html", "learn/index.html", title="Techbase STEM Academy: free coding courses", description=site["description"],
+    render("learn.html", "learn/index.html", title="Techbase Academy: free coding courses", description=site["description"],
            og="learn", og_alt="Techbase Academy: free coding and robotics courses from Ibadan, Nigeria", nav_active="learn", section="learn", **company_ctx,
            jsonld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": site["full_name"], "url": base_url + "/learn/", "inLanguage": "en", "publisher": org}, org]})
     add_search("page", "Academy", "Techbase Academy", f"{total_lessons} free lessons across {len(courses)} courses", "learn/index.html")

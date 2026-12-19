@@ -75,6 +75,23 @@ Audit date: 19 December 2026. Built from `main` after PR #55 (Academy sections).
 - Lessons: the sentence "Practise what you just learned about … type the examples by hand … observe what changes" ended about 2,900 phases. The build now turns it into a three-line checklist with the same meaning. Lesson sources are untouched.
 - Academy header on 412 px phones no longer overflows by 6 px.
 
-## 7. Still to do (later batches)
+## 7. Batch 2: services, forms, tools and audit fixes
 
-Academy experience (goal picker, filters, Continue strip, lesson reading bar for every lesson type, Next lesson card), Services filter and contact pre-fill, Tools previews, form checks, service-worker cache bump, Lighthouse before and after, screenshots in `docs/redesign/`.
+- **Services:** a "Show services for" filter (Everyone, Schools, Parents and youth, Businesses and NGOs). The groups come from each service's own "who it is for" list, saved as `personas` in `services.json`. Each service has an "Enquire about this" button that opens `/contact/?service=<id>&who=<group>`.
+- **Contact form:** reads `service` and `who` from the link and picks the matching options. Unknown values are ignored. Added a short "what happens next" list.
+- **Forms:** fields are checked when you leave them and the message clears as soon as it is fixed. Phone and email fields open the right phone keyboard.
+- **Tools:** each card has a small preview header, and there is an editable starter-prompt box (lesson note, exam questions, marking guide), clearly labelled as examples, not the PromptOS library.
+- **Blog:** each year shows the newest six posts with a "Show N more" button. All posts stay in the page, so search engines and no-JavaScript visitors still see everything.
+- **Naming:** "Techbase STEM Academy" is now "Techbase Academy" everywhere outside lesson text.
+- **Lesson fixes found by the audit:** two lessons (HTML lesson 1, Android lesson 30) showed raw triple-backtick characters because of broken code blocks. Both are repaired. The Android code block is now one block with its file name above it.
+
+## 8. Not changed, and why
+
+- **Duplicate colour tokens** across `app.css` and `site.css`: merging them touches every page and cannot be checked without a visual comparison tool. Left for a separate, small pull request.
+- **Four long-title warnings** in the site checker are Python lesson titles over 100 characters. They are the lesson titles themselves, so I did not shorten them.
+- **Lighthouse scores:** cannot be run here.
+- **"Welcome" repeated in lesson 1:** not a duplicate. It is one heading and one intro paragraph.
+
+## 9. Still to do (later batches)
+
+Academy experience (goal picker, course filters, Continue strip, grouped search results), Lighthouse before and after, screenshots in `docs/redesign/`.
