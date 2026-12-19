@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block head_css %}<link rel="stylesheet" href="{{ root }}assets/css/lesson.css?v={{ asset_v }}"><link rel="stylesheet" href="{{ root }}assets/css/projects.css?v={{ asset_v }}">{% endblock %}
+{% block after_header %}<div class="lesson-progress c-{{ project.colour }}" aria-hidden="true"><i id="lesson-bar"></i></div>{% endblock %}
+{% block scripts %}<script src="{{ root }}assets/js/project.js?v={{ asset_v }}" defer></script>{% endblock %}
+{% block body %}
+<div class="c-{{ project.colour }}">
+<section class="lesson-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ 'learn/'|u }}">Academy</a><span class="sep" aria-hidden="true">/</span><a href="{{ 'projects/'|u }}">Projects</a><span class="sep" aria-hidden="true">/</span><a href="{{ ('projects/' ~ project.slug ~ '/')|u }}">{{ project.title }}</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Session {{ session.n }}</span></nav>
+    <div class="kicker">{{ project.title }} · Session {{ session.n }} of {{ project.total }}</div>
+    <h1>{{ session.title }}</h1>
+    <div class="meta"><span class="meta-chip">{{ session.minutes }} min read</span>{% if project.level %}<span class="meta-chip">{{ project.level }}</span>{% endif %}</div>
+  </div>
+</section>
+<div class="wrap project-layout">
+  <main id="main"><div id="project-session" class="lesson-body" data-course="{{ project.progress_key }}" data-file="{{ session.file }}" data-title="{{ session.title }}" data-num="Session {{ session.n }}">
+    {{ session.html|safe }}
+    <nav class="lesson-pager" aria-label="Session navigation">
+      {%- if prev %}<a class="prev" href="{{ ('projects/' ~ project.slug ~ '/' ~ prev.file ~ '/')|u }}"><small>Previous</small><b>Session {{ prev.n }}: {{ prev.title }}</b></a>{% else %}<a class="prev" href="{{ ('projects/' ~ project.slug ~ '/')|u }}"><small>Back to</small><b>{{ project.title }} overview</b></a>{% endif %}
+      {%- if next %}<a class="next" href="{{ ('projects/' ~ project.slug ~ '/' ~ next.file ~ '/')|u }}"><small>Next</small><b>Session {{ next.n }}: {{ next.title }}</b></a>{% else %}<a class="next" href="{{ ('projects/' ~ project.slug ~ '/')|u }}"><small>Finished</small><b>Back to the project</b></a>{% endif %}
+    </nav>
+  </div></main>
+  <aside class="sidebar" aria-label="In this session">
+    <h2 class="side-h">In this session</h2>
+    <ol class="side-toc">{% for h in session.headings %}<li><a href="#{{ h.id }}">{{ h.text }}</a></li>{% endfor %}</ol>
+    <button class="mark-done" id="mark-done" type="button" aria-pressed="false">{{ icon('check') }}<span data-label>Mark as done</span></button>
+    <a class="side-link" href="{{ ('projects/' ~ project.slug ~ '/')|u }}#sessions">All {{ project.total }} sessions</a>
+  </aside>
+</div>
+<div class="wrap"><div class="lesson-foot">
+  <a href="{{ ('projects/' ~ project.slug ~ '/')|u }}">{{ project.title }} project</a><span>·</span><a href="{{ 'projects/'|u }}">All projects</a><span>·</span><a href="{{ 'learn/'|u }}">Techbase Academy</a>
+  <span>·</span><span>© {{ site.copyright_years }} {{ site.org }}, Ibadan</span>
+</div></div>
+</div>
+{% endblock %}
