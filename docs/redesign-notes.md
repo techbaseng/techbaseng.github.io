@@ -1,0 +1,80 @@
+# Redesign notes
+
+Working notes for the merged design, content and UX prompt. Phase 1 (audit) was read-only: nothing was changed to produce this section.
+
+Audit date: 19 December 2026. Built from `main` after PR #55 (Academy sections). Measured with a local build, headless Chromium, widths 320, 360, 768 and 1280.
+
+## 1. Claims from the prompt: true or false
+
+| Claim | Result |
+|---|---|
+| About page says "shine like a star" and "best accessory" | **True.** `templates/about.html` lines 16 and 17. |
+| `why.json` is generic | **True.** Six items; "All-in-one tech & business hub" and "Innovation-driven approach" say nothing specific. "Trusted by institutions" has no named institution beside it. Items are 17 to 24 words (target: 18 or fewer). |
+| Blog posts without pictures | **Partly true now.** An earlier PR added real pictures to many posts. **48 posts** still carry `image_todo` (see `docs/IMAGE_TODO.md`). |
+| Olympiad Lab warns "desktop or laptop, not a phone" | **True.** In `templates/holiday_task.html` and `content/challenges/challenges.json`. Whether the lab can work on phones is not known: its file must not be edited, so the warning is the honest answer. |
+| Float card `.fc-lesson` is hidden below 480 px | **True.** `assets/css/site.css` line 48. |
+| Search button only in the Academy topbar | **True.** The company home has no `data-open-search` button. Search works only through Ctrl+K and `/` there, which phones do not have. |
+| `team.json` lists WordPress and Framer | **True** for Favour Chibundu (`expertise`). Bios are 52 to 78 words. Whether these are still offered is unconfirmed. |
+| Lesson 1 repeats the Welcome block in `#phase1` | **Not yet checked in detail.** "Welcome" appears 4 times on the page. Needs a read of the lesson source before any fix. |
+| Phase task boxes end in boilerplate | **True.** "Practise what you just learned" appears 10 times on `techbase-css` lesson 1 and 14 times on lesson 5. It comes from the lesson source files, not the build. A build-level change in `academy_parse.py` is the only reasonable fix. |
+| Footer has many links, 4 WhatsApp links | **True.** 34 links in the home footer, 4 of them WhatsApp. Columns: Company 9, Techbase Academy 11, Get in touch 7. |
+| "Spark amber `#f5a524`" accent exists | **True** (the prompt's own search was wrong). `--accent: #f5a524` in `assets/css/app.css`, and the Holiday Challenge uses it too. `--fs-xs/sm/md` tokens also exist. |
+| CSP bans inline scripts; `data-action` convention | **True** for the CSP: `script-src` is built from file hashes and `style-src` allows `'unsafe-inline'` only for styles. `data-action` is used (copy buttons). |
+| Stats band has a hard-coded "5+" | **True.** `templates/home.html` line 60. |
+
+## 2. Measurements
+
+| Page (360 px wide) | Height | Notes |
+|---|---|---|
+| Home | 13,395 px | Ten sections. First button is visible at 604 px, so the first action is on the first screen. |
+| Learn | 9,163 px | First button at 632 px. |
+| Services | 10,949 px | |
+| Blog list | 31,377 px | Very long: every post is on one page. |
+
+- **Sideways scrolling:** none, on any page, at 320, 360 and 1280 px.
+- **Pictures without `alt`:** none.
+- **One `h1` per page:** yes, on every page checked.
+- **Touch targets under 44 px:** about 30 per page at 360 px. Of the 34 on home, 29 are in the footer (mostly 36 px high), 7 in sections and 1 in the header. This is the biggest accessibility gap found.
+- **Style sheets:** `app.css` (56 KB) is loaded everywhere. Company pages add `site.css` (56 KB). Lessons add `lesson.css` (21 KB). `app.css` has 16 `:root` blocks (light, dark and per-course colours) and `site.css` has 3, so tokens are defined in more than one place.
+- **Scripts:** `holiday.js` is 41 KB and `admin.js` 34 KB, but they only load on their own pages.
+- **Motion:** 4 `prefers-reduced-motion` rules across `site.css` and `app.css`. There is one marquee, floating hero cards, the `.reveal` animation, counters, the testimonial slider and lesson confetti. Each needs a check that it stops under reduced motion.
+- **Naming:** "Techbase Academy" appears 36 times, "learning portal" 13, "Techbase STEM Academy" 3, "Free Academy" once.
+- **Ages:** "5 to adult" (training), "8 to adult" (Academy), "8 to 16" (Scratch), "6 to 18" (Holiday Challenge). Each is correct in its own place but they are not always scoped.
+
+## 3. Not measured
+
+- **Lighthouse scores.** Lighthouse is not installed in this workspace and cannot be downloaded here. The GitHub "build" check runs `lighthouserc.json` with warn-only thresholds. Before and after numbers need to come from there, or from you running it.
+- **Dark mode contrast** pair by pair.
+- **Keyboard-only walkthrough** and screen reader behaviour.
+- **Real device checks.** Only emulated phone widths.
+
+## 4. Things I will not do without your approval
+
+- Generate artwork for blog covers (the repo policy says to avoid computer-generated pictures).
+- Remove or change team skills (WordPress, Framer).
+- Merge the company and Academy headers into one. You asked for them to be separate earlier.
+- Change any lesson meaning, URL, free-first-lesson rule or sign-in behaviour.
+
+## 5. Owner answers (19 December 2026)
+
+- First batch: **quick wins**.
+- Blog covers for the 48 posts without a picture: **generated artwork**. The site already makes a different abstract cover for each post from its slug (`build/content.py`, `make_cover`). Real photos replace it as soon as a picture is added. No change was needed here.
+- Team page: **shorten bios, keep skills** (WordPress and Framer stay).
+
+## 6. Batch 1: quick wins (this pull request)
+
+- About page: replaced the "shine like a star" and "best accessory" paragraphs with two concrete ones. Only facts already in the repo.
+- Why Techbase (`why.json`): six specific items, each 18 words or fewer. Facts used: 472 lessons, eight courses, in school or online, two named partner schools, team roles.
+- Team bios: two sentences each, from the existing text. No pronouns were added for Elvis or Favour because the original text had none.
+- Home hero: the support sentence is now 20 words.
+- Home on phones: a strip under the photos shows lessons, courses and partners (the floating cards stay hidden below 480 px).
+- Company header: a search button (it opens the same search as Ctrl+K).
+- Footer: Company links in two columns, the four WhatsApp links as one row of pills, and 44 px tap targets.
+- Stats band: the "5+" now counts up like the other numbers.
+- Floating hero cards stop moving when the visitor prefers reduced motion.
+- Lessons: the sentence "Practise what you just learned about … type the examples by hand … observe what changes" ended about 2,900 phases. The build now turns it into a three-line checklist with the same meaning. Lesson sources are untouched.
+- Academy header on 412 px phones no longer overflows by 6 px.
+
+## 7. Still to do (later batches)
+
+Academy experience (goal picker, filters, Continue strip, lesson reading bar for every lesson type, Next lesson card), Services filter and contact pre-fill, Tools previews, form checks, service-worker cache bump, Lighthouse before and after, screenshots in `docs/redesign/`.
