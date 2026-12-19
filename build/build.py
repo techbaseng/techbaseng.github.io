@@ -23,6 +23,7 @@ import academy_parse as ap
 
 import cloudposts
 import content as cm
+import projects as projects_mod
 
 ROOT = cm.ROOT
 CONTENT, TEMPLATES, ASSETS, DIST = ROOT / "content", ROOT / "templates", ROOT / "assets", ROOT / "dist"
@@ -36,7 +37,6 @@ NAV = [
     {"label": "Portfolio", "href": "portfolio/", "key": "portfolio"},
     {"label": "About", "href": "about/", "key": "about"},
     {"label": "Blog", "href": "blog/", "key": "blog"},
-    {"label": "Holiday Task", "href": "holiday-task/", "key": "holiday"},
 ]
 GALLERY_SHOTS = ["kbis-young-learners", "community-class", "instructor-teaching", "rise-conference-speaker", "bmhs-class", "girl-day-group",
                  "kbis-robotics-class", "holiday-session", "spelling-winner", "community-robotics", "girls-coding-session",
@@ -49,8 +49,9 @@ NAV_MORE = [
     {"label": "Tools", "href": "tools/", "note": "Free tools and guides"},
 ]
 PORTAL_NAV = [
-    {"label": "Courses", "href": "learn/", "key": "learn"},
-    {"label": "Learning paths", "href": "learn/#paths", "key": "paths"},
+    {"label": "Lessons", "href": "learn/", "key": "learn"},
+    {"label": "Projects", "href": "projects/", "key": "projects"},
+    {"label": "Challenges", "href": "challenges/", "key": "challenges"},
     {"label": "Certificates", "href": "certificate/", "key": "certificate"},
     {"label": "My account", "href": "account/", "key": "account"},
 ]
@@ -311,7 +312,7 @@ def main() -> int:
             extra["updated"] = "October 2026"
         if tpl == "holiday_task.html":
             extra["holiday"] = holiday
-        render(tpl, path + "index.html", title=title, description=desc, nav_active=nav, section="site",
+        render(tpl, path + "index.html", title=title, description=desc, nav_active=("challenges" if tpl == "holiday_task.html" else nav), section=("learn" if tpl == "holiday_task.html" else "site"),
                jsonld={"@context": "https://schema.org", **crumb(("Home", ""), (label, path))} if False else {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": base_url + "/"}, {"@type": "ListItem", "position": 2, "name": label, "item": f"{base_url}/{path}"}]},
                **company_ctx, **extra)
         add_search("page", label, label, sdesc, path + "index.html")
@@ -346,9 +347,34 @@ def main() -> int:
 
     render("holiday_play.html", "holiday-task/play/index.html", title="Play the Holiday Challenge: coding tasks for every age",
            description="Pick your age group and play free coding tasks: robot levels, Python, web pages, micro:bit lights and more, from Techbase.",
-           nav_active="holiday", section="site", holiday=holiday, **company_ctx)
+           nav_active="challenges", section="learn", holiday=holiday, **company_ctx)
     sitemap.append(f"{base_url}/holiday-task/play/")
     add_search("page", "Holiday Task", "Play the Holiday Challenge", "Coding tasks and games for ages 6 to 18", "holiday-task/play/index.html")
+    # Academy sections: Projects (guided build-alongs from Markdown) and Challenges (tasks and games)
+    projects = projects_mod.load_projects(CONTENT)
+    challenges = cm.read_json(CONTENT / "challenges" / "challenges.json")
+    render("projects.html", "projects/index.html", title="Projects: build real apps and games | Techbase Academy",
+           description="Free guided build-along projects from Techbase Academy. Start with QuizMaster and build a real quiz app, one small step at a time.",
+           og="learn", og_alt="Techbase Academy projects", nav_active="projects", section="learn", projects=projects, **company_ctx)
+    add_search("page", "Academy", "Projects", "Build real apps and games, step by step", "projects/index.html")
+    for pj in projects:
+        render("project.html", f"projects/{pj['slug']}/index.html", title=f"{pj['title']}: a free build-along project | Techbase Academy",
+               description=(pj["description"] or pj["tagline"])[:300], og="learn", og_alt=f"{pj['title']}, a Techbase Academy project",
+               nav_active="projects", section="learn", project=pj, body_class=f"c-{pj['colour']}", **company_ctx)
+        add_search("course", "Projects", pj["title"], pj["tagline"], f"projects/{pj['slug']}/index.html", c=pj["colour"], n=f"{pj['total']} sessions")
+        for i, ss in enumerate(pj["sessions"]):
+            render("project_session.html", f"projects/{pj['slug']}/{ss['file']}/index.html",
+                   title=f"{pj['title']} Session {ss['n']}: {ss['title']} | Techbase Academy",
+                   description=f"{pj['title']} project, session {ss['n']} of {pj['total']}: {ss['title']}.", og="learn",
+                   og_alt=f"{pj['title']} session {ss['n']}", nav_active="projects", section="learn", project=pj, session=ss,
+                   prev=pj["sessions"][i - 1] if i else None, next=pj["sessions"][i + 1] if i + 1 < len(pj["sessions"]) else None,
+                   body_class=f"c-{pj['colour']}", **company_ctx)
+            add_search("lesson", "Projects", f"{pj['title']} Session {ss['n']}: {ss['title']}", pj["title"], f"projects/{pj['slug']}/{ss['file']}/index.html", c=pj["colour"], n=f"Session {ss['n']}")
+    render("challenges.html", "challenges/index.html", title="Challenges: coding tasks and games | Techbase Academy",
+           description="Free coding challenges from Techbase Academy: the Holiday Challenge for ages 6 to 18 and the Olympiad Practice Lab.",
+           og="learn", og_alt="Techbase Academy challenges", nav_active="challenges", section="learn", challenges=challenges, **company_ctx)
+    add_search("page", "Academy", "Challenges", "Coding tasks and games with stars and certificates", "challenges/index.html")
+
     # code editor preview frame: a complete page with its own tight rules, never edited by the build
     sbx_out = DIST / "holiday-task" / "sandbox" / "index.html"
     sbx_out.parent.mkdir(parents=True, exist_ok=True)

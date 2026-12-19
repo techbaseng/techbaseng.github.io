@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block head_css %}<link rel="stylesheet" href="{{ root }}assets/css/projects.css?v={{ asset_v }}">{% endblock %}
+{% block scripts %}<script src="{{ root }}assets/js/project.js?v={{ asset_v }}" defer></script>{% endblock %}
+{% block body %}
+<main id="main" data-project-page="{{ project.progress_key }}" class="c-{{ project.colour }}">
+<section class="hero course-hero">
+  <div class="wrap hero-grid">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ 'learn/'|u }}">Academy</a><span class="sep" aria-hidden="true">/</span><a href="{{ 'projects/'|u }}">Projects</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">{{ project.title }}</span></nav>
+      <div style="height:1.5rem"></div>
+      <span class="proj-emoji proj-emoji--lg" aria-hidden="true">{{ project.emoji }}</span>
+      <span class="eyebrow">Project · {{ project.total }} sessions{% if project.level %} · {{ project.level }}{% endif %}</span>
+      <h1>{{ project.title }}</h1>
+      <p class="hero-sub">{{ project.description or project.tagline }}</p>
+      <div class="hero-actions">
+        <a class="btn btn--lg btn--course" id="start-btn" href="{{ project.sessions[0].file }}/">Start Session 1 {{ icon('arrow','icon-arrow') }}</a>
+        <a class="btn btn--lg btn--ghost" id="continue-btn" href="#" hidden>{{ icon('arrow','icon-arrow') }}<span data-label>Continue</span></a>
+      </div>
+    </div>
+    <aside class="progress-card reveal" id="progress-card" aria-label="Your progress">
+      <h2>Your progress</h2>
+      <div class="bar" style="opacity:1" aria-hidden="true"><i></i></div>
+      <p data-progress-text>Not started yet. Your progress is saved as you build.</p>
+      <p style="margin-top:1rem">{{ project.total }} sessions · free</p>
+    </aside>
+  </div>
+</section>
+
+{%- if project.outcomes or project.needs %}
+<section class="section" style="padding-top:2rem">
+  <div class="wrap split">
+    <div>
+      {%- if project.outcomes %}
+      <span class="eyebrow">What you will learn</span>
+      <ul class="checks">{% for o in project.outcomes %}<li>{{ o }}</li>{% endfor %}</ul>
+      {%- endif %}
+    </div>
+    <div>
+      {%- if project.needs %}
+      <span class="eyebrow">What you need</span>
+      <ul class="checks">{% for n in project.needs %}<li>{{ n }}</li>{% endfor %}</ul>
+      {%- endif %}
+      <p class="muted" style="font-size:.9rem;margin-top:1rem">Type the code yourself as you read. Each session ends with the full code so you can check your work.</p>
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+<section class="section band" id="sessions">
+  <div class="wrap">
+    <span class="eyebrow">All sessions</span>
+    <h2 class="h-section">{{ project.total }} sessions, one small step at a time</h2>
+    <ul class="lessons">
+      {%- for s in project.sessions %}
+      <li><a class="lesson" href="{{ s.file }}/" data-file="{{ s.file }}" data-num="Session {{ s.n }}">
+        <span class="num">{{ s.n }}</span>
+        <span><b>{{ s.title }}</b><small>{{ s.minutes }} min read</small></span>
+        <span class="state" aria-hidden="true"></span>
+      </a></li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+</main>
+{% endblock %}
