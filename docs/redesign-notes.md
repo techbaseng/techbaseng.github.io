@@ -106,3 +106,22 @@ Audit date: 19 December 2026. Built from `main` after PR #55 (Academy sections).
 ## 12. Still to do (later batches)
 
 Academy experience (goal picker, course filters, Continue strip, grouped search results), Lighthouse before and after, screenshots in `docs/redesign/`.
+
+## 13. Batch 4: speed, colours and the "Try it" playground
+
+**Speed scores (Lighthouse, mobile preset, run locally, so only compare before with after).**
+
+| Page | Before (Perf / A11y / Best practice / SEO) | After |
+|---|---|---|
+| Home | 98 / 100 / 96 / 69 | 98 / 100 / 96 / 100 |
+| Services | 88 / 100 / 96 / 69 | 88 / 100 / 96 / 100 |
+| Academy | 100 / 100 / 100 / 69 | 100 / 100 / 100 / 100 |
+| Blog | 88 / 100 / 96 / 69 | 88 / 100 / 96 / 100 |
+
+- **Real bug found:** 575 pages printed `<meta name="robots" content="None">`, which tells Google not to index them. Fixed in `base.html`, and `check_site.py` now fails the build if it ever happens again. This is what held SEO at 69.
+- Logo mark resized from 256 px (18 KB) to 96 px (6 KB). The brand link no longer has an accessible name that differs from its visible text.
+- Not changed: Services and Blog still show a 3.6 s largest paint in the test. The cause is the two stylesheets (site.css and app.css) that must load before the page paints. Splitting them safely needs per-page CSS, which is a bigger job. Best-practice 96 comes from blocked network hosts in the test sandbox, not from site errors.
+
+**Duplicate colour definitions.** There are none to merge. The many `:root` blocks in app.css are per-course ink colours, not duplicates, and site.css defines no tokens. Only a handful of hex values match a token; swapping them could shift dark mode, so they were left alone.
+
+**Try it playground.** HTML code blocks in lessons and project sessions get a "Try it" button. It opens an editable copy with Run, Reset and a live preview. The preview reuses the sandboxed frame from the Holiday Challenge (no access to the site, the account or saved progress). Blocks that load their own css or js files get no button, because they cannot run in isolation. Nothing is saved. Lesson text is unchanged.
