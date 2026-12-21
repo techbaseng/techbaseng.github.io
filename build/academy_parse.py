@@ -204,7 +204,9 @@ def normalise_body(scope, name: str = "") -> None:
             continue
         html = highlight(code.get_text(), lexer, HtmlFormatter(nowrap=True, classprefix="tk-"))
         code.clear()
-        code.append(frag(html))
+        # parse inside <pre> so runs of spaces (the indentation) are kept; outside it the parser squashes them to one space
+        for child in list(BeautifulSoup("<pre>" + html + "</pre>", "html.parser").pre.contents):
+            code.append(child)
 
 
 # --------------------------------------------------------------------------- #

@@ -83,7 +83,8 @@ def render_session_markdown(text: str) -> dict:
         new_pre = soup.new_tag("pre")
         new_code = soup.new_tag("code")
         if coloured is not None:
-            for child in list(BeautifulSoup(coloured, "lxml").body.children):
+            # parse inside <pre> so runs of spaces (the indentation) are kept
+            for child in list(BeautifulSoup("<pre>" + coloured + "</pre>", "lxml").pre.contents):
                 new_code.append(child)
         else:
             new_code.string = raw
