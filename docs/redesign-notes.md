@@ -136,3 +136,7 @@ Python and JavaScript code blocks (about 5,300 across the lessons) now have the 
 - Runs in a new sandboxed frame, `/holiday-task/runner/`, which has no access to the site, the account or saved progress.
 - JavaScript runs directly in that frame. Python is Pyodide (version 0.26.4) loaded from cdn.jsdelivr.net, in a background worker, only when a learner first presses Run on Python. It is about 10 MB the first time and is then cached by the browser. Stop ends the run. If jsdelivr cannot be reached, the learner sees "Python could not load".
 - Tested here using a local copy of the same Pyodide files; the real CDN could not be reached from this workspace.
+
+## 15. Services and Blog speed
+
+The slow "largest paint" (3.7 s on Services and Blog) was caused by the fade-in effect: text started invisible and only appeared once the page script ran. The effect is now a slide only, so text is visible from the first paint. Lighthouse (mobile, local): Services 88 to 98 (main text at 1.8 s), Blog 88 to 95. Home, Academy unchanged (98, 100).
