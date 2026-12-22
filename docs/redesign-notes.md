@@ -125,3 +125,7 @@ Academy experience (goal picker, course filters, Continue strip, grouped search 
 **Duplicate colour definitions.** There are none to merge. The many `:root` blocks in app.css are per-course ink colours, not duplicates, and site.css defines no tokens. Only a handful of hex values match a token; swapping them could shift dark mode, so they were left alone.
 
 **Try it playground.** HTML code blocks in lessons and project sessions get a "Try it" button. It opens an editable copy with Run, Reset and a live preview. The preview reuses the sandboxed frame from the Holiday Challenge (no access to the site, the account or saved progress). Blocks that load their own css or js files get no button, because they cannot run in isolation. Nothing is saved. Lesson text is unchanged.
+
+## 14. Signed-in header on phones
+
+When a learner was signed in, the portal header (logo, search, account chip, menu button) was 35 px too wide on a 360 px phone, so the page scrolled sideways and the menu button was off screen. The earlier phone checks were done signed out, which hid it. The header now fits at 320, 360 and 412 px (the name wraps to two lines on the narrowest phones), and the sweep was repeated signed in on ten pages.
