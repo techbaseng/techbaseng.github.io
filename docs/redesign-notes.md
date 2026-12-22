@@ -129,3 +129,7 @@ Academy experience (goal picker, course filters, Continue strip, grouped search 
 ## 14. Signed-in header on phones
 
 When a learner was signed in, the portal header (logo, search, account chip, menu button) was 35 px too wide on a 360 px phone, so the page scrolled sideways and the menu button was off screen. The earlier phone checks were done signed out, which hid it. The header now fits at 320, 360 and 412 px (the name wraps to two lines on the narrowest phones), and the sweep was repeated signed in on ten pages.
+
+## 16. Signed-in check on phones
+
+Tested signed in (account chip, popup and menu injected) on 22 pages at 320, 360 and 412 px, in light and dark. No page scrolls sideways and the menu button is always visible. One real bug: the account popup was cut off on the left at 320 and 360 px, and the learner's name inside it was white on white. The popup now sits under the header across the full phone width, and the name uses the normal text colour.
