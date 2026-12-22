@@ -129,3 +129,10 @@ Academy experience (goal picker, course filters, Continue strip, grouped search 
 ## 14. Signed-in header on phones
 
 When a learner was signed in, the portal header (logo, search, account chip, menu button) was 35 px too wide on a 360 px phone, so the page scrolled sideways and the menu button was off screen. The earlier phone checks were done signed out, which hid it. The header now fits at 320, 360 and 412 px (the name wraps to two lines on the narrowest phones), and the sweep was repeated signed in on ten pages.
+
+## 17. "Try it" for Python and JavaScript
+
+Python and JavaScript code blocks (about 5,300 across the lessons) now have the same "Try it" button as HTML. It opens an editable copy with Run, Reset and Stop. If the code asks for typing (`input()` or `prompt()`), a box appears for the answers, one per line. JavaScript blocks that work on a web page's own elements (`document`, `window`, `fetch`) get no button, because there is no page to work on.
+- Runs in a new sandboxed frame, `/holiday-task/runner/`, which has no access to the site, the account or saved progress.
+- JavaScript runs directly in that frame. Python is Pyodide (version 0.26.4) loaded from cdn.jsdelivr.net, in a background worker, only when a learner first presses Run on Python. It is about 10 MB the first time and is then cached by the browser. Stop ends the run. If jsdelivr cannot be reached, the learner sees "Python could not load".
+- Tested here using a local copy of the same Pyodide files; the real CDN could not be reached from this workspace.

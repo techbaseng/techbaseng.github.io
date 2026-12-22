@@ -379,6 +379,9 @@ def main() -> int:
     sbx_out = DIST / "holiday-task" / "sandbox" / "index.html"
     sbx_out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(CONTENT / "holiday" / "sandbox.html", sbx_out)
+    run_out = DIST / "holiday-task" / "runner" / "index.html"  # Python and JavaScript preview for the lesson "Try it" buttons
+    run_out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(CONTENT / "holiday" / "runner.html", run_out)
 
     # Holiday Task practice tool: a complete single-file page, copied exactly as supplied (never edited by the build)
     lab_src = CONTENT / "holiday-task" / "olympiad-practice-lab.html"
