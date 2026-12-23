@@ -23,6 +23,7 @@ import academy_parse as ap
 
 import cloudposts
 import content as cm
+import covers
 import projects as projects_mod
 
 ROOT = cm.ROOT
@@ -402,8 +403,12 @@ def main() -> int:
         elif p.get("cover_file"):
             cm.make_og_from_file(DIST / p["cover_file"], DIST / og_rel)
         elif p.get("stock"):
-            cm.make_cover(p["slug"], p["art"]["theme"], DIST / p["stock"]["url"])
-            cm.make_og_from_file(DIST / p["stock"]["url"], DIST / og_rel)
+            covers.make_cover_svg(p["slug"], p["art"]["theme"], DIST / p["stock"]["url"])   # the picture on the page (sharp at any size)
+            import tempfile
+            with tempfile.TemporaryDirectory() as tmp:   # social share previews need a normal picture file
+                raster = Path(tmp) / "cover.webp"
+                cm.make_cover(p["slug"], p["art"]["theme"], raster)
+                cm.make_og_from_file(raster, DIST / og_rel)
         else:
             og_rel = "assets/img/og/company.png"
         lo = max(0, min(i - 1, len(posts) - 4))   # posts published around the same time
@@ -434,7 +439,7 @@ def main() -> int:
     if site["accounts"]:
         add_search("page", "Account", "Log in or create an account", "Save your progress across devices", "login/index.html")
     # blog admin + the live page for posts published since the last build (neither is listed in search engines)
-    render("admin.html", "admin/index.html", title="Admin | Techbase", description="Write and publish blog posts.", index=False, section="site", nav_active="blog", blog_pics=[{"slug": p["slug"], "title": p["title"], "images": [{"url": x["url"], "alt": x["alt"]} for x in p["pics"]]} for p in posts if p.get("pics")], **company_ctx)
+    render("admin.html", "admin/index.html", title="Admin | Techbase", description="Write and publish blog posts.", index=False, section="site", nav_active="blog", blog_pics=[{"slug": p["slug"], "title": p["title"], "images": [{"url": x["url"], "alt": x["alt"]} for x in p["pics"]]} for p in posts if p.get("pics") or p.get("stock")], **company_ctx)
     render("post_live.html", "blog/post/index.html", title="Article | Techbase blog", description="A Techbase blog article.", index=False, section="site", nav_active="blog", **company_ctx)
     render("offline.html", "offline.html", title="Offline | Techbase", description="You are offline.", index=False, section="site", **company_ctx)
 
