@@ -133,3 +133,7 @@ When a learner was signed in, the portal header (logo, search, account chip, men
 ## 15. Services and Blog speed
 
 The slow "largest paint" (3.7 s on Services and Blog) was caused by the fade-in effect: text started invisible and only appeared once the page script ran. The effect is now a slide only, so text is visible from the first paint. Lighthouse (mobile, local): Services 88 to 98 (main text at 1.8 s), Blog 88 to 95. Home, Academy unchanged (98, 100).
+
+## 18. Designed graphics for blog covers
+
+The 48 blog posts without a photo of their own now show designed illustrations instead of the Wikimedia photos. `build/covers.py` draws one scene per topic (AI network, code window, robot, shield, open book and cap, trophy, laptop with chart) as a small SVG. Each post gets its own colours, background pattern, floating shapes, size and mirror, taken from its slug, so no two look the same. The 11 posts with Techbase's own photos are unchanged. The Commons photos are switched off in `build/content.py` (`USE_COMMONS_PHOTOS = False`) but kept in `content/blog_images.json`. The admin "Post pictures" tab still works: a picture added there shows over the graphic. Social share previews still use the older flat cover, because turning an SVG into a normal picture needs a tool the build does not have.

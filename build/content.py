@@ -273,9 +273,14 @@ def make_cover(slug: str, theme: str, out: Path) -> None:
     img.save(out, "WEBP", quality=82)
 
 
+USE_COMMONS_PHOTOS = False   # posts show the designed graphics (build/covers.py); set True to bring back the Commons photos in content/blog_images.json
+
+
 def commons_pics(slug: str) -> list:
-    """Photos chosen for a post from Wikimedia Commons (free to reuse), as web addresses that resize themselves."""
+    """Photos chosen for a post from Wikimedia Commons (free to reuse), as web addresses that resize themselves. Off by default."""
     from urllib.parse import quote
+    if not USE_COMMONS_PHOTOS:
+        return []
     path = CONTENT / "blog_images.json"
     data = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
     out = []
@@ -307,7 +312,7 @@ def load_articles(folder: str, photos: dict, kind: str) -> list[dict]:
         }
         item["art"] = cover_art(item["title"], item["slug"])
         item["pics"] = [] if (item["image"] or item.get("cover_file")) or kind != "blog" else commons_pics(item["slug"])
-        item["stock"] = None if (item["image"] or item.get("cover_file")) or kind != "blog" else {"url": f"assets/img/covers/{item['slug']}.webp", "alt": ""}
+        item["stock"] = None if (item["image"] or item.get("cover_file")) or kind != "blog" else {"url": f"assets/img/covers/{item['slug']}.svg", "alt": ""}
         if item["image"] and item["image"] not in photos:
             raise ValueError(f"{path.name}: unknown photo '{item['image']}' (add it to content/photos)")
         items.append(item)
