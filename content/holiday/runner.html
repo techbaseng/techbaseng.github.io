@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run</title>
+<style>
+body{margin:0;padding:12px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;background:#0e1525;color:#e6ecf8}
+#st{color:#9fb0cf;font-family:system-ui,sans-serif;font-size:13px;margin:0 0 8px}
+#out{margin:0;white-space:pre-wrap;word-break:break-word}
+.err{color:#ff9d8f}
+</style>
+</head><body>
+<p id="st">Ready.</p><pre id="out"></pre>
+<script>
+/* Runs a learner's Python or JavaScript from the lesson pages. This page sits in a sandboxed frame with no access to the site,
+   the account or saved progress. Python is Pyodide, loaded from jsdelivr only when a learner first presses Run on Python. */
+(function () {
+  var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+  var out = document.getElementById("out"), st = document.getElementById("st");
+  function line(text, cls) { var s = document.createElement("span"); if (cls) s.className = cls; s.textContent = text + "\n"; out.appendChild(s); }
+  function stdinLines(text) { return String(text || "").split(/\r?\n/); }
+
+  function runJs(code, input) {
+    var lines = stdinLines(input), shown = false;
+    var log = function () { line(Array.prototype.map.call(arguments, function (a) { try { return typeof a === "string" ? a : JSON.stringify(a); } catch (e) { return String(a); } }).join(" ")); };
+    var con = { log: log, info: log, warn: log, error: function () { line(Array.prototype.join.call(arguments, " "), "err"); } };
+    var prompt = function (q) { if (q) line(String(q)); return lines.length ? lines.shift() : null; };
+    st.textContent = "Running JavaScript";
+    try { new Function("console", "prompt", "alert", code)(con, prompt, function (m) { line(String(m)); }); st.textContent = "Done."; }
+    catch (e) { line(String(e && e.message || e), "err"); st.textContent = "Stopped with an error."; }
+  }
+
+  var WORKER = "self.onmessage=async function(e){var d=e.data;try{importScripts(d.base+'pyodide.js');"
+    + "var py=await loadPyodide({indexURL:d.base});var lines=(d.input||'').split(/\\r?\\n/);"
+    + "py.setStdout({batched:function(s){postMessage({k:'o',t:s})}});py.setStderr({batched:function(s){postMessage({k:'e',t:s})}});"
+    + "py.setStdin({stdin:function(){return lines.length?lines.shift():null}});postMessage({k:'s',t:'Running Python'});"
+    + "try{await py.runPythonAsync(d.code);postMessage({k:'d'})}catch(err){var m=String(err&&err.message||err).trim().split('\\n');var at=-1;for(var i=0;i<m.length;i++){if(m[i].indexOf('<exec>')>-1)at=i}postMessage({k:'e',t:(at>-1?m.slice(at):m.slice(-3)).join('\\n')});postMessage({k:'x'})}"
+    + "}catch(err){postMessage({k:'e',t:'Python could not load. Check your internet and press Run again.'});postMessage({k:'x'})}};";
+
+  function runPy(code, input) {
+    st.textContent = "Loading Python. The first time takes a little while (about 10 MB), then it is saved on this device.";
+    var w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })));
+    w.onmessage = function (m) {
+      var d = m.data;
+      if (d.k === "o") line(d.t); else if (d.k === "e") line(d.t, "err");
+      else if (d.k === "s") st.textContent = d.t;
+      else if (d.k === "d") { st.textContent = "Done."; w.terminate(); }
+      else if (d.k === "x") { st.textContent = "Stopped with an error."; w.terminate(); }
+    };
+    w.postMessage({ base: PYODIDE, code: code, input: input });
+  }
+
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent || !e.data || e.data.type !== "tb-run" || typeof e.data.code !== "string") return;
+    out.textContent = "";
+    var code = e.data.code.slice(0, 20000), input = typeof e.data.input === "string" ? e.data.input.slice(0, 2000) : "";
+    if (e.data.lang === "python") runPy(code, input); else runJs(code, input);
+  });
+})();
+</script>
+</body></html>
