@@ -148,3 +148,9 @@ The slow "largest paint" (3.7 s on Services and Blog) was caused by the fade-in 
 ## 18. Designed graphics for blog covers
 
 The 48 blog posts without a photo of their own now show designed illustrations instead of the Wikimedia photos. `build/covers.py` draws one scene per topic (AI network, code window, robot, shield, open book and cap, trophy, laptop with chart) as a small SVG. Each post gets its own colours, background pattern, floating shapes, size and mirror, taken from its slug, so no two look the same. The 11 posts with Techbase's own photos are unchanged. The Commons photos are switched off in `build/content.py` (`USE_COMMONS_PHOTOS = False`) but kept in `content/blog_images.json`. The admin "Post pictures" tab still works: a picture added there shows over the graphic. Social share previews still use the older flat cover, because turning an SVG into a normal picture needs a tool the build does not have.
+
+## 19. Academy page: three fixes
+
+- **Page glitch at the top.** The header shrank from 72 to 60 px as soon as the page moved 8 px. Because the header is sticky, that moved the page itself, the scroll position jumped back under 8 px, and the header grew again, so it flickered near the top. The header now keeps one height (only its shadow and blur change). Tested: scrolling near the top is steady on the Academy, Blog and lesson pages.
+- **Lessons, Projects, Challenges** on the Academy page showed as blue underlined text because their styles (`projects.css`) were not loaded there. They are now the same card-buttons as on the Projects page.
+- **Course cards led back to the same page.** A typo (`href=""`) in the course card links, added with the course filters, made every card point to the Academy page itself. Fixed; each card opens its course.
