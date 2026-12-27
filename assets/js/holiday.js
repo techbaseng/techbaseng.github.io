@@ -125,6 +125,7 @@
   var cleanup = null; // stops timers of the task that is open
   function route() {
     if (cleanup) { cleanup(); cleanup = null; }
+    document.documentElement.classList.remove("hc-fit");
     var m = (location.hash || "").replace("#", "").split("/"), band = bandsById[m[0]];
     clear(app);
     if (!band) return viewPicker();
@@ -137,6 +138,8 @@
     var hd = app.querySelector("h1"); if (hd) { hd.setAttribute("tabindex", "-1"); hd.focus({ preventScroll: true }); }
   }
   window.addEventListener("hashchange", route);
+  function fitTop() { var t = document.querySelector(".topbar"); document.documentElement.style.setProperty("--hc-top", (t ? Math.round(t.getBoundingClientRect().height) : 73) + "px"); }
+  window.addEventListener("resize", fitTop);
 
   function go(band, id) { location.hash = "#" + band.id + (id ? "/" + id : ""); }
   function bandDone(b) { var n = 0; b.tasks.forEach(function (t) { if (!t.bonus && S.done[t.id]) n++; }); return n; }
@@ -153,12 +156,12 @@
   }
 
   /* ---------- top bar ---------- */
-  function topBar(band) {
+  function topBar(band, mapLink) {
     var x = xp(), into = x % 60;
     var snd = h("button", { type: "button", class: "hc-sound", "aria-pressed": S.sound ? "true" : "false", title: "Sounds on or off",
       onclick: function () { S.sound = !S.sound; save(); snd.setAttribute("aria-pressed", S.sound ? "true" : "false"); snd.textContent = S.sound ? "🔊 Sound on" : "🔇 Sound off"; if (S.sound) sfx.good(); } }, [S.sound ? "🔊 Sound on" : "🔇 Sound off"]);
     return h("div", { class: "hc-bar" }, [
-      h("a", { class: "hc-back", href: HUB }, ["← Change age group"]),
+      h("div", { class: "hc-nav" }, [h("a", { class: "hc-back", href: HUB }, ["← Change age group"]), mapLink || null]),
       h("div", { class: "hc-stats", "aria-label": "Your score" }, [
         h("span", { class: "hc-pill" }, ["⭐ " + bandStars(band)]),
         h("span", { class: "hc-pill" }, ["🏅 " + levelName(x)]),
@@ -261,8 +264,8 @@
   /* ---------- one task ---------- */
   function viewTask(band, task) {
     var tr = D.tracks[task.track], hinted = false, finished = false;
-    app.appendChild(topBar(band));
-    app.appendChild(h("a", { class: "hc-back hc-back--map", href: "#" + band.id }, ["← Back to the map"]));
+    document.documentElement.classList.add("hc-fit"); fitTop();
+    app.appendChild(topBar(band, h("a", { class: "hc-back hc-back--map", href: "#" + band.id }, ["← Back to the map"])));
     var stage = h("div", { class: "hc-stage" }), feedback = h("p", { class: "hc-feedback", role: "status", "aria-live": "polite" });
     var hintBox = h("p", { class: "hc-hintbox", hidden: true });
     var hintBtn = h("button", { type: "button", class: "btn btn--ghost hc-hintbtn", onclick: function () {
@@ -291,8 +294,10 @@
       sfx.win(); confetti();
       clear(win); win.hidden = false;
       var nxt = nextTask(band, task);
-      win.appendChild(bit("hc-bit--win"));
-      win.appendChild(h("div", { class: "hc-win-body" }, [
+      var card = h("div", { class: "hc-win-card" });
+      win.appendChild(card);
+      card.appendChild(bit("hc-bit--win"));
+      card.appendChild(h("div", { class: "hc-win-body" }, [
         h("h2", { text: PRAISE[Math.floor(Math.random() * PRAISE.length)] }),
         h("p", { class: "hc-win-stars", "aria-label": stars + " stars", text: starsText(stars) }),
         h("p", { text: gained > 0 ? "+" + gained + " XP" : "Practice makes perfect!" }),
@@ -304,7 +309,7 @@
           h("button", { type: "button", class: "btn btn--ghost", onclick: function () { route(); } }, ["Play this again"])])
       ]));
       say("Task complete. " + stars + " stars.");
-      win.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      var go1 = win.querySelector(".hc-win-actions a"); if (go1) go1.focus({ preventScroll: true });
     }
     var api = { stage: stage, say: function (t, cls) { feedback.textContent = t; feedback.className = "hc-feedback" + (cls ? " is-" + cls : ""); }, done: done, onLeave: function (fn) { cleanup = fn; } };
     var eng = ENGINES[task.type];
