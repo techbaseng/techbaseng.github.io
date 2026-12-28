@@ -1,4 +1,4 @@
-/* Techbase Holiday Challenge: age-based coding tasks for children. Progress is kept in this browser only. */
+/* Techbase Olympiad Challenge: age-based coding tasks for children. Progress is kept in this browser only. */
 (function () {
   "use strict";
   var KEY = "tb-holiday-v1";
@@ -117,7 +117,7 @@
   var bandsById = {};
   D.bands.forEach(function (b) { bandsById[b.id] = b; });
   /* This page always lives at holiday-task/play/, so these paths are fixed. */
-  var ROOT = "../../", SANDBOX = "../sandbox/index.html", HUB = "../index.html";
+  var ROOT = "../../", SANDBOX = "../sandbox/index.html", HUB = "../index.html", LAB = "../olympiad-practice-lab/index.html";
   var live = h("div", { class: "visually-hidden", "aria-live": "polite", role: "status" });
   document.body.appendChild(live);
   function say(t) { live.textContent = ""; setTimeout(function () { live.textContent = t; }, 30); }
@@ -180,7 +180,9 @@
       h("div", { class: "hc-bands" }, D.bands.map(function (b) {
         return h("a", { class: "hc-band", "data-band": b.id, href: "#" + b.id }, [
           h("span", { class: "hc-band-emoji", "aria-hidden": "true" }, [b.emoji]), h("span", { class: "hc-band-age" }, ["Ages " + b.ages]), h("span", { class: "hc-band-name" }, [b.name]), h("span", { class: "hc-band-tag" }, [b.tagline])]);
-      }))
+      }).concat([h("a", { class: "hc-band hc-band--lab", "data-band": "lab", href: LAB }, [
+        h("span", { class: "hc-band-emoji", "aria-hidden": "true" }, ["🏅"]), h("span", { class: "hc-band-age" }, ["Primary 1 to SS3"]), h("span", { class: "hc-band-name" }, ["Olympiad Lab"]),
+        h("span", { class: "hc-band-tag" }, ["Robot levels, a timed mock exam and a cheat sheet."]), h("span", { class: "hc-band-go" }, ["Open the Lab →"])])]))
     ]));
   }
 

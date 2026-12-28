@@ -304,7 +304,7 @@ def main() -> int:
         ("tools.html", "tools/", "Tools and resources built by Techbase", "Free tools and guides built by Techbase: the Academy, an AI prompt library, career and Android guides and climate resources.", None, "Tools", "Free tools, guides and resources built by Techbase"),
         ("contact.html", "contact/", "Contact Techbase: start a conversation", "Contact Techbase Consultant Services in Moniya, Ibadan by WhatsApp, phone, email or the enquiry form.", "contact", "Contact", "Send an enquiry, call, email or WhatsApp"),
         ("careers.html", "careers/", "Careers: join the Techbase team", "Join Techbase as a STEM instructor, developer or curriculum designer and help Nigerian learners build digital skills.", "about", "Careers", "Apply to teach or build with Techbase"),
-        ("holiday_task.html", "holiday-task/", "Holiday Task: a free coding challenge for Primary 1 to SS3", "A free holiday coding challenge from Techbase for children in Primary 1 to SS3: robot coding levels, a timed practice exam and a Python cheat sheet.", "holiday", "Holiday Task", "A free holiday coding challenge for children"),
+        ("holiday_task.html", "holiday-task/", "Olympiad Challenge: free coding tasks for Primary 1 to SS3", "A free Olympiad coding challenge from Techbase for children in Primary 1 to SS3: age-based tasks, robot coding levels, a timed practice exam and a Python cheat sheet.", "holiday", "Olympiad Challenge", "A free Olympiad coding challenge for children"),
         ("privacy.html", "privacy/", "Privacy: how this website handles your data", "A plain-language description of what the Techbase website stores, where, and the choices you have.", None, "Privacy", "How this website handles your data"),
     ]
     for tpl, path, title, desc, nav, label, sdesc in simple_pages:
@@ -346,11 +346,11 @@ def main() -> int:
                **company_ctx)
         add_search("event", "Portfolio", e["title"], e["location"], f"portfolio/{e['slug']}/index.html")
 
-    render("holiday_play.html", "holiday-task/play/index.html", title="Play the Holiday Challenge: coding tasks for every age",
+    render("holiday_play.html", "holiday-task/play/index.html", title="Play the Olympiad Challenge: coding tasks for every age",
            description="Pick your age group and play free coding tasks: robot levels, Python, web pages, micro:bit lights and more, from Techbase.",
            nav_active="challenges", section="learn", holiday=holiday, **company_ctx)
     sitemap.append(f"{base_url}/holiday-task/play/")
-    add_search("page", "Holiday Task", "Play the Holiday Challenge", "Coding tasks and games for ages 6 to 18", "holiday-task/play/index.html")
+    add_search("page", "Challenges", "Play the Olympiad Challenge", "Coding tasks and games for ages 6 to 18", "holiday-task/play/index.html")
     # Academy sections: Projects (guided build-alongs from Markdown) and Challenges (tasks and games)
     projects = projects_mod.load_projects(CONTENT)
     challenges = cm.read_json(CONTENT / "challenges" / "challenges.json")
@@ -372,7 +372,7 @@ def main() -> int:
                    body_class=f"c-{pj['colour']}", **company_ctx)
             add_search("lesson", "Projects", f"{pj['title']} Session {ss['n']}: {ss['title']}", pj["title"], f"projects/{pj['slug']}/{ss['file']}/index.html", c=pj["colour"], n=f"Session {ss['n']}")
     render("challenges.html", "challenges/index.html", title="Challenges: coding tasks and games | Techbase Academy",
-           description="Free coding challenges from Techbase Academy: the Holiday Challenge for ages 6 to 18 and the Olympiad Practice Lab.",
+           description="Free coding challenges from Techbase Academy: the Olympiad Challenge for Primary 1 to SS3, with age-based tasks and the Olympiad Lab.",
            og="learn", og_alt="Techbase Academy challenges", nav_active="challenges", section="learn", challenges=challenges, **company_ctx)
     add_search("page", "Academy", "Challenges", "Coding tasks and games with stars and certificates", "challenges/index.html")
 
@@ -390,7 +390,7 @@ def main() -> int:
     lab_out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(lab_src, lab_out)
     sitemap.append(f"{base_url}/holiday-task/olympiad-practice-lab/")
-    add_search("page", "Holiday Task", "Olympiad Practice Lab", "Arena Lab, Challenge Mock and a Python cheat sheet", "holiday-task/olympiad-practice-lab/index.html")
+    add_search("page", "Challenges", "Olympiad Lab", "Arena Lab, Challenge Mock and a Python cheat sheet", "holiday-task/olympiad-practice-lab/index.html")
 
     # blog
     render("blog.html", "blog/index.html", title="Blog: coding, robotics and AI guides for Nigerian parents and teachers", description="Practical guides on why children should learn to code, robotics for schools, AI for teachers and the STEM skills Nigerian children need for 2030.",
@@ -428,11 +428,13 @@ def main() -> int:
     render("login.html", "login/index.html", title="Log in or create a free account | Techbase Academy", description="Sign in or create a free Techbase account to save your progress across devices.",
            index=False, section="learn", nav_active="account", **company_ctx)
     cert_data = {
-        "courses": [{"slug": c["slug"], "title": c["title"], "total": c["total"], "noun": c["noun"], "level": c["level"]} for c in courses],
+        "courses": [{"slug": c["slug"], "title": c["title"], "total": c["total"], "noun": c["noun"], "level": c["level"],
+                     "lessons": [{"f": l["file"].rsplit(".", 1)[0], "t": l["title"], "n": l.get("num") or i + 1} for i, l in enumerate(c["flat"])]} for c in courses],
+        "projects": [{"slug": pj["slug"], "title": pj["title"], "emoji": pj.get("emoji", ""), "total": pj["total"], "level": pj.get("level", "")} for pj in projects],
         "bands": [{"id": b["id"], "name": b["name"], "ages": b["ages"], "emoji": b["emoji"],
                    "core": [t["id"] for t in b["tasks"] if not t.get("bonus")], "ids": [t["id"] for t in b["tasks"]]} for b in holiday["bands"]],
     }
-    render("certificate.html", "certificate/index.html", title="Your certificates | Techbase", description="Print or save your Techbase course and Holiday Challenge certificates.",
+    render("certificate.html", "certificate/index.html", title="Your certificates | Techbase", description="Print or save your Techbase lesson, course, project and challenge certificates.",
            index=False, section="learn", nav_active="certificate", cert_data=cert_data, **company_ctx)
     render("account.html", "account/index.html", title="Your account | Techbase Academy", description="Manage your Techbase account and see your learning progress.",
            index=False, section="learn", nav_active="account", **company_ctx)

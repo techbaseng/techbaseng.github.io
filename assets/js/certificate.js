@@ -1,4 +1,4 @@
-/* Techbase certificates: built from the progress saved on this device (course lessons and the Holiday Challenge). */
+/* Techbase certificates: built from saved progress. Sections: Lessons (one per lesson and one per course), Projects, Challenges. */
 (function () {
   "use strict";
   var data;
@@ -6,6 +6,9 @@
   var SAFE = /^[a-z0-9-]{1,60}$/;
   data.courses = (data.courses || []).filter(function (c) { return SAFE.test(c.slug); });
   data.bands = (data.bands || []).filter(function (b) { return SAFE.test(b.id); });
+  data.projects = (data.projects || []).filter(function (p) { return SAFE.test(p.slug); });
+  var LSAFE = /^lesson_\d{1,4}$/;
+  data.courses.forEach(function (c) { c.lessons = (c.lessons || []).filter(function (l) { return LSAFE.test(l.f); }); });
   var $ = function (id) { return document.getElementById(id); };
   var NAME_KEY = "tb:certname", HOLIDAY_KEY = "tb-holiday-v1", PARTIAL = 0.5, HOLIDAY_PASS = 0.8;
   var list = $("cp-list"), view = $("cp-view"), stage = $("cert-stage"), cert = $("cert");
@@ -22,8 +25,18 @@
   function courseItems() {
     return data.courses.map(function (c) {
       var d = json("tb:done:" + c.slug, []), n = Array.isArray(d) ? Math.min(new Set(d).size, c.total) : 0, pct = c.total ? n / c.total : 0;
-      return { id: "course/" + c.slug, group: "course", c: c, n: n, total: c.total, pct: pct, tier: pct >= 1 ? "completion" : pct >= PARTIAL ? "participation" : null };
+      return { id: "course/" + c.slug, group: "course", section: "lessons", c: c, n: n, total: c.total, pct: pct, tier: pct >= 1 ? "completion" : pct >= PARTIAL ? "participation" : null };
     });
+  }
+  function projectItems() {
+    return data.projects.map(function (c) {
+      var d = json("tb:done:project-" + c.slug, []), n = Array.isArray(d) ? Math.min(new Set(d).size, c.total) : 0, pct = c.total ? n / c.total : 0;
+      return { id: "project/" + c.slug, group: "project", section: "projects", c: c, n: n, total: c.total, pct: pct, tier: pct >= 1 ? "completion" : pct >= PARTIAL ? "participation" : null };
+    });
+  }
+  function lessonItem(c, l) {
+    var d = json("tb:done:" + c.slug, []), on = Array.isArray(d) && d.indexOf(l.f + ".html") > -1;
+    return { id: "lesson/" + c.slug + "/" + l.f, group: "lesson", section: "lessons", c: c, l: l, n: on ? 1 : 0, total: 1, pct: on ? 1 : 0, tier: on ? "completion" : null };
   }
   function bandItems() {
     var h = holiday();
@@ -32,7 +45,7 @@
       b.core.forEach(function (id) { if (h.done[id]) n++; });
       b.ids.forEach(function (id) { stars += +h.done[id] || 0; });
       var need = Math.ceil(b.core.length * HOLIDAY_PASS);
-      return { id: "holiday/" + b.id, group: "holiday", b: b, n: n, total: b.core.length, need: need, stars: stars, pct: b.core.length ? n / b.core.length : 0, tier: n >= need ? "achievement" : null };
+      return { id: "holiday/" + b.id, group: "holiday", section: "challenges", b: b, n: n, total: b.core.length, need: need, stars: stars, pct: b.core.length ? n / b.core.length : 0, tier: n >= need ? "achievement" : null };
     });
   }
   function describe(it) {
@@ -41,10 +54,26 @@
       if (it.tier === "completion") return { sub: "of Completion", text: "for successfully completing the course", subject: c.title, detail: "All " + c.total + " " + noun + " completed · " + c.level + " level" };
       return { sub: "of Participation", text: "for actively taking part in the course", subject: c.title, detail: "Completed " + it.n + " of " + c.total + " " + noun + " (" + Math.round(it.pct * 100) + "%)" };
     }
+    if (it.group === "lesson") {
+      var nn = it.c.noun.charAt(0).toUpperCase() + it.c.noun.slice(1);
+      return { sub: "of Completion", text: "for successfully completing the " + it.c.noun, subject: it.l.t, detail: nn + " " + it.l.n + " of the " + it.c.title + " course" };
+    }
+    if (it.group === "project") {
+      var pj = it.c;
+      if (it.tier === "completion") return { sub: "of Completion", text: "for successfully completing the project", subject: pj.title, detail: "All " + pj.total + " sessions completed · " + pj.level + " level" };
+      return { sub: "of Participation", text: "for actively taking part in the project", subject: pj.title, detail: "Completed " + it.n + " of " + pj.total + " sessions (" + Math.round(it.pct * 100) + "%)" };
+    }
     var b = it.b;
-    return { sub: "of Achievement", text: "for completing the Techbase Holiday Challenge", subject: b.name + " · Ages " + b.ages, detail: "Finished " + it.n + " of " + it.total + " tasks and earned " + it.stars + " stars" };
+    return { sub: "of Achievement", text: "for completing the Techbase Olympiad Challenge", subject: b.name + " · Ages " + b.ages, detail: "Finished " + it.n + " of " + it.total + " tasks and earned " + it.stars + " stars" };
   }
-  function find(id) { return courseItems().concat(bandItems()).filter(function (x) { return x.id === id; })[0] || null; }
+  function find(id) {
+    var m = id.split("/");
+    if (m[0] === "lesson" && m.length === 3) {
+      var c = data.courses.filter(function (x) { return x.slug === m[1]; })[0], l = c && c.lessons.filter(function (x) { return x.f === m[2]; })[0];
+      return c && l ? lessonItem(c, l) : null;
+    }
+    return courseItems().concat(projectItems(), bandItems()).filter(function (x) { return x.id === id; })[0] || null;
+  }
 
   /* ---------- the date a certificate was first issued is remembered ---------- */
   function issued(id, tier) {
@@ -65,30 +94,71 @@
   var CERT_PAGE = location.pathname.replace(/[^/]*$/, "");
 
   /* ---------- the list ---------- */
+  var tab = "lessons";
+  try { var tv = sessionStorage.getItem("tb:certtab"); if (tv === "projects" || tv === "challenges" || tv === "lessons") tab = tv; } catch (e) { /* ignore */ }
+  function keepLink(it) {
+    if (it.group === "course" || it.group === "lesson") return "../" + it.c.slug + "/index.html";
+    if (it.group === "project") return "../projects/" + it.c.slug + "/index.html";
+    return "../holiday-task/play/index.html#" + it.b.id;
+  }
   function card(it) {
-    var earned = !!it.tier, title = it.group === "course" ? it.c.title : it.b.emoji + " " + it.b.name + " (ages " + it.b.ages + ")";
-    var status, hint;
-    if (it.group === "course") {
+    var earned = !!it.tier, title = it.group === "holiday" ? it.b.emoji + " " + it.b.name + " (ages " + it.b.ages + ")" : (it.group === "project" ? (it.c.emoji ? it.c.emoji + " " : "") + it.c.title : it.c.title);
+    var status, hint, noun = it.group === "holiday" ? "task" : (it.group === "project" ? "session" : it.c.noun);
+    if (it.group !== "holiday") {
       status = it.tier === "completion" ? "Completion certificate ready" : it.tier === "participation" ? "Participation certificate ready" : "Not unlocked yet";
-      hint = it.tier === "completion" ? "You finished all " + it.total + " " + it.c.noun + "s." : it.n + " of " + it.total + " " + it.c.noun + "s done. " + (it.tier ? "Finish them all for the completion certificate." : "Finish " + (Math.ceil(it.total * PARTIAL) - it.n) + " more to unlock a participation certificate.");
+      hint = it.tier === "completion" ? "You finished all " + it.total + " " + noun + "s." : it.n + " of " + it.total + " " + noun + "s done. " + (it.tier ? "Finish them all for the completion certificate." : "Finish " + (Math.ceil(it.total * PARTIAL) - it.n) + " more for a participation certificate.");
     } else {
       status = earned ? "Achievement certificate ready" : "Not unlocked yet";
       hint = it.n + " of " + it.total + " main tasks done." + (earned ? "" : " Finish " + (it.need - it.n) + " more to unlock it.");
     }
-    var btn = earned ? h("a", { class: "btn", href: "#" + it.id }, ["View certificate"])
-      : h("a", { class: "btn btn--ghost", href: it.group === "course" ? "../" + it.c.slug + "/index.html" : "../holiday-task/play/index.html#" + it.b.id }, [it.group === "course" ? "Keep learning" : "Play the Holiday Challenge"]);
-    return h("li", null, [h("article", { class: "cp-card" + (earned ? " is-earned" : "") }, [
-      h("span", { class: "cp-status", text: (earned ? "🎓 " : "🔒 ") + status }), h("h3", { text: title }),
+    var kids = [h("span", { class: "cp-status", text: (earned ? "🎓 " : "🔒 ") + status }), h("h3", { text: title }),
       h("span", { class: "cp-meter", role: "img", "aria-label": Math.round(it.pct * 100) + " percent done" }, [h("i", { style: "width:" + Math.round(it.pct * 100) + "%" })]),
-      h("p", { text: hint }), btn])]);
+      h("p", { text: hint })];
+    if (it.group === "course") kids.push(lessonList(it));
+    kids.push(earned ? h("a", { class: "btn", href: "#" + it.id }, ["View certificate"])
+      : h("a", { class: "btn btn--ghost", href: keepLink(it) }, [it.group === "holiday" ? "Play the Olympiad Challenge" : it.group === "project" ? "Keep building" : "Keep learning"]));
+    return h("li", { id: it.group === "course" ? "cp-c-" + it.c.slug : null }, [h("article", { class: "cp-card" + (earned ? " is-earned" : "") }, kids)]);
+  }
+  function lessonList(courseItem) {
+    var c = courseItem.c, got = c.lessons.map(function (l) { return lessonItem(c, l); }).filter(function (x) { return x.tier; });
+    if (!got.length) return h("p", { class: "cp-none", text: "No lesson certificates yet. Finish a " + c.noun + " to earn the first one." });
+    var ul = h("ul", { class: "cp-lessons" });
+    got.forEach(function (x) { ul.appendChild(h("li", null, [h("a", { href: "#" + x.id }, [h("span", { class: "cp-ln", text: String(x.l.n) }), h("span", { text: x.l.t })])])); });
+    return h("details", { class: "cp-more" }, [h("summary", { text: "🎓 " + got.length + " lesson certificate" + (got.length === 1 ? "" : "s") }), ul]);
   }
   function paintList() {
-    var cs = courseItems(), bs = bandItems(), all = cs.concat(bs), earned = all.filter(function (x) { return x.tier; }).length;
-    clear($("cp-courses")); cs.forEach(function (x) { $("cp-courses").appendChild(card(x)); });
+    var cs = courseItems(), ps = projectItems(), bs = bandItems(), nLess = 0;
+    data.courses.forEach(function (c) { c.lessons.forEach(function (l) { if (lessonItem(c, l).tier) nLess++; }); });
+    var nc = cs.filter(function (x) { return x.tier; }).length, np = ps.filter(function (x) { return x.tier; }).length, nb = bs.filter(function (x) { return x.tier; }).length;
+    var counts = { lessons: nLess + nc, projects: np, challenges: nb }, earned = counts.lessons + np + nb;
+    var box = $("cp-courses"); clear(box);
+    var ordered = cs.slice().sort(function (a, b) { return (b.n > 0) - (a.n > 0); });
+    var grid = h("ul", { class: "cp-grid" }); ordered.forEach(function (x) { grid.appendChild(card(x)); }); box.appendChild(grid);
+    var jump = $("cp-jump"); clear(jump);
+    jump.appendChild(h("option", { value: "", text: "Choose a course…" }));
+    ordered.forEach(function (x) { jump.appendChild(h("option", { value: x.c.slug, text: x.c.title + (x.n ? " (" + x.n + " done)" : "") })); });
+    clear($("cp-projects")); ps.forEach(function (x) { $("cp-projects").appendChild(card(x)); });
+    if (!ps.length) $("cp-projects").appendChild(h("li", null, [h("p", { class: "cp-none", text: "No projects yet." })]));
     clear($("cp-bands")); bs.forEach(function (x) { $("cp-bands").appendChild(card(x)); });
-    $("cp-summary").textContent = earned ? "You have earned " + earned + (earned === 1 ? " certificate." : " certificates.") + " Tap View certificate to print one." : "Finish half of a course, or all of it, and your first certificate will appear here.";
+    ["lessons", "projects", "challenges"].forEach(function (k) {
+      var cnt = document.querySelector('[data-count="' + k + '"]'); if (cnt) cnt.textContent = counts[k] ? String(counts[k]) : "";
+    });
+    showTab(tab);
+    $("cp-summary").textContent = earned ? "You have earned " + earned + (earned === 1 ? " certificate." : " certificates.") + " Pick a section, then tap View certificate to print one." : "Finish a lesson, half of a course or project, or most of a challenge level, and your first certificate will appear here.";
     $("cp-name-in").value = name;
   }
+  function showTab(t) {
+    tab = t; try { sessionStorage.setItem("tb:certtab", t); } catch (e) { /* ignore */ }
+    ["lessons", "projects", "challenges"].forEach(function (k) {
+      var pn = $("cp-p-" + k); if (pn) pn.hidden = k !== t;
+      var bt = document.querySelector('.cp-tab[data-tab="' + k + '"]'); if (bt) bt.setAttribute("aria-pressed", k === t ? "true" : "false");
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".cp-tab"), function (bt) { bt.addEventListener("click", function () { showTab(bt.getAttribute("data-tab")); }); });
+  $("cp-jump").addEventListener("change", function (e) {
+    var v = e.target.value, el = v && $("cp-c-" + v); if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" }); var dt = el.querySelector("details"); if (dt) dt.open = true; e.target.value = "";
+  });
 
   /* ---------- fitting long text onto the certificate ---------- */
   function fit(el, px, min, maxH) {
@@ -124,9 +194,10 @@
   }
   var current = null, hero = document.querySelector(".page-hero");
   function route() {
-    var id = decodeURIComponent((location.hash || "").replace("#", "")).replace(/[^a-z0-9\/-]/gi, "");
+    var id = decodeURIComponent((location.hash || "").replace("#", "")).replace(/[^a-z0-9_\/-]/gi, "");
     var it = id ? find(id) : null;
     current = it; syncNote();
+    if (it && it.section) { tab = it.section; }
     if (hero) hero.hidden = !!it;
     if (!it) { view.hidden = true; list.hidden = false; paintList(); return; }
     list.hidden = true; view.hidden = false;
@@ -137,8 +208,8 @@
       stage.hidden = true; $("cp-print").disabled = true; $("cp-tip").textContent = "";
       clear(locked); locked.hidden = false;
       locked.appendChild(h("h2", { text: "Not unlocked yet" }));
-      locked.appendChild(h("p", { text: it.group === "course" ? "You have done " + it.n + " of " + it.total + " " + it.c.noun + "s. Finish at least half to unlock a participation certificate, or all of them for a completion certificate." : "Finish " + it.need + " of the " + it.total + " main tasks to unlock this certificate. You have done " + it.n + "." }));
-      locked.appendChild(h("a", { class: "btn", href: it.group === "course" ? "../" + it.c.slug + "/index.html" : "../holiday-task/play/index.html#" + it.b.id }, [it.group === "course" ? "Keep learning" : "Play the Holiday Challenge"]));
+      locked.appendChild(h("p", { text: it.group === "lesson" ? "Finish this " + it.c.noun + " to unlock its certificate." : it.group !== "holiday" ? "You have done " + it.n + " of " + it.total + " " + (it.group === "project" ? "session" : it.c.noun) + "s. Finish at least half to unlock a participation certificate, or all of them for a completion certificate." : "Finish " + it.need + " of the " + it.total + " main tasks to unlock this certificate. You have done " + it.n + "." }));
+      locked.appendChild(h("a", { class: "btn", href: keepLink(it) }, [it.group === "holiday" ? "Play the Olympiad Challenge" : it.group === "project" ? "Keep building" : "Keep learning"]));
       return;
     }
     locked.hidden = true; stage.hidden = false;
