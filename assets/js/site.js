@@ -161,7 +161,18 @@
     var mail = form.getAttribute('data-mail-to'), wa = form.getAttribute('data-wa');
     var box = document.createElement('div'); box.className = 'form-fallback';
     if (mail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { var a = document.createElement('a'); a.className = 'btn btn--ghost'; a.href = 'mailto:' + encodeURIComponent(mail).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(kind === 'applications' ? 'Instructor application' : kind === 'subscribe' ? 'Blog subscription request' : 'Website enquiry') + '&body=' + encodeURIComponent(text); a.textContent = 'Send by email'; box.appendChild(a); }
-    if (wa) { var w = document.createElement('a'); w.className = 'btn btn--ghost'; w.href = wa + '?text=' + encodeURIComponent(text); w.target = '_blank'; w.rel = 'noopener noreferrer'; w.textContent = 'Send on WhatsApp'; box.appendChild(w); }
+    if (wa) {
+      try {
+        var waUrl = new URL(wa, window.location.origin);
+        var waHost = waUrl.hostname.toLowerCase();
+        var waAllowed = (waUrl.protocol === 'https:' || waUrl.protocol === 'http:') && (waHost === 'wa.me' || waHost === 'api.whatsapp.com');
+        if (waAllowed) {
+          var w = document.createElement('a'); w.className = 'btn btn--ghost';
+          w.href = waUrl.toString() + (waUrl.search ? '&' : '?') + 'text=' + encodeURIComponent(text);
+          w.target = '_blank'; w.rel = 'noopener noreferrer'; w.textContent = 'Send on WhatsApp'; box.appendChild(w);
+        }
+      } catch (e) {}
+    }
     status.insertAdjacentElement('afterend', box);
   }
 
