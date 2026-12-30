@@ -17,7 +17,7 @@
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); document.dispatchEvent(new CustomEvent("tb:progress")); } catch (e) { /* private mode */ } }
   function json(k, fb) { try { var v = JSON.parse(get(k)); return v == null ? fb : v; } catch (e) { return fb; } }
-  function holiday() { var h = json(HOLIDAY_KEY, {}); return { done: (h && h.done) || {}, name: (h && h.name) || "" }; }
+  function holiday() { var h = json(HOLIDAY_KEY, {}), bs = (h && h.boss) || {}; return { done: (h && h.done) || {}, name: (h && h.name) || "", best: Math.max(0, Math.min(99, +bs.best || 0)), passed: !!bs.passed }; }
   var name = (get(NAME_KEY) || "").replace(/[<>]/g, "").slice(0, 40);
   function setName(v) { name = v.replace(/[<>]/g, "").slice(0, 40); put(NAME_KEY, name); }
 
@@ -40,13 +40,18 @@
   }
   function bandItems() {
     var h = holiday();
-    return data.bands.map(function (b) {
+    var out = [];
+    if (data.boss && SAFE.test(data.boss.id)) {
+      var hb = holiday();
+      out.push({ id: "holiday/" + data.boss.id, group: "holiday", section: "challenges", b: { id: data.boss.id, name: data.boss.name, emoji: data.boss.emoji, boss: true }, n: hb.best, total: data.boss.total, need: data.boss.need, stars: 0, pct: data.boss.total ? hb.best / data.boss.total : 0, tier: hb.passed ? "achievement" : null });
+    }
+    return out.concat(data.bands.map(function (b) {
       var n = 0, stars = 0;
       b.core.forEach(function (id) { if (h.done[id]) n++; });
       b.ids.forEach(function (id) { stars += +h.done[id] || 0; });
       var need = Math.ceil(b.core.length * HOLIDAY_PASS);
       return { id: "holiday/" + b.id, group: "holiday", section: "challenges", b: b, n: n, total: b.core.length, need: need, stars: stars, pct: b.core.length ? n / b.core.length : 0, tier: n >= need ? "achievement" : null };
-    });
+    }));
   }
   function describe(it) {
     if (it.group === "course") {
@@ -64,7 +69,8 @@
       return { sub: "of Participation", text: "for actively taking part in the project", subject: pj.title, detail: "Completed " + it.n + " of " + pj.total + " sessions (" + Math.round(it.pct * 100) + "%)" };
     }
     var b = it.b;
-    return { sub: "of Achievement", text: "for completing the Techbase Olympiad Challenge", subject: b.name + " · Ages " + b.ages, detail: "Finished " + it.n + " of " + it.total + " tasks and earned " + it.stars + " stars" };
+    if (b.boss) return { sub: "of Achievement", text: "for passing the Final Contest of the Techbase Olympiad Challenge", subject: b.name, detail: "Best score " + it.n + " of " + it.total + " in the timed contest" };
+    return { sub: "of Achievement", text: "for completing the Techbase Olympiad Challenge", subject: b.name, detail: "Finished " + it.n + " of " + it.total + " tasks and earned " + it.stars + " stars" };
   }
   function find(id) {
     var m = id.split("/");
@@ -102,14 +108,14 @@
     return "../holiday-task/play/index.html#" + it.b.id;
   }
   function card(it) {
-    var earned = !!it.tier, title = it.group === "holiday" ? it.b.emoji + " " + it.b.name + " (ages " + it.b.ages + ")" : (it.group === "project" ? (it.c.emoji ? it.c.emoji + " " : "") + it.c.title : it.c.title);
+    var earned = !!it.tier, title = it.group === "holiday" ? it.b.emoji + " " + it.b.name : (it.group === "project" ? (it.c.emoji ? it.c.emoji + " " : "") + it.c.title : it.c.title);
     var status, hint, noun = it.group === "holiday" ? "task" : (it.group === "project" ? "session" : it.c.noun);
     if (it.group !== "holiday") {
       status = it.tier === "completion" ? "Completion certificate ready" : it.tier === "participation" ? "Participation certificate ready" : "Not unlocked yet";
       hint = it.tier === "completion" ? "You finished all " + it.total + " " + noun + "s." : it.n + " of " + it.total + " " + noun + "s done. " + (it.tier ? "Finish them all for the completion certificate." : "Finish " + (Math.ceil(it.total * PARTIAL) - it.n) + " more for a participation certificate.");
     } else {
       status = earned ? "Achievement certificate ready" : "Not unlocked yet";
-      hint = it.n + " of " + it.total + " main tasks done." + (earned ? "" : " Finish " + (it.need - it.n) + " more to unlock it.");
+      hint = it.b.boss ? "Best score " + it.n + " of " + it.total + ". " + (earned ? "You passed!" : "Score " + it.need + " or more in the timed contest to unlock it.") : it.n + " of " + it.total + " main tasks done." + (earned ? "" : " Finish " + (it.need - it.n) + " more to unlock it.");
     }
     var kids = [h("span", { class: "cp-status", text: (earned ? "🎓 " : "🔒 ") + status }), h("h3", { text: title }),
       h("span", { class: "cp-meter", role: "img", "aria-label": Math.round(it.pct * 100) + " percent done" }, [h("i", { style: "width:" + Math.round(it.pct * 100) + "%" })]),

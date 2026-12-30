@@ -9,7 +9,7 @@
 
   /* ---------- saved progress ---------- */
   function loadState() {
-    var d = { name: "", done: {}, missions: {}, sound: false, last: "" };
+    var d = { name: "", done: {}, missions: {}, sound: false, last: "", boss: { best: 0, tries: 0, passed: false } };
     try {
       var r = JSON.parse(localStorage.getItem(KEY) || "null");
       if (r && typeof r === "object") {
@@ -17,6 +17,7 @@
         var k, v;
         if (r.done && typeof r.done === "object") for (k in r.done) { v = +r.done[k]; if (/^[a-z0-9]{1,8}$/.test(k) && v >= 1 && v <= 3) d.done[k] = v; }
         if (r.missions && typeof r.missions === "object") for (k in r.missions) if (/^[a-z0-9]{1,8}$/.test(k) && r.missions[k]) d.missions[k] = true;
+        if (r.boss && typeof r.boss === "object") { d.boss.best = Math.max(0, Math.min(20, +r.boss.best || 0)); d.boss.tries = Math.max(0, Math.min(999, +r.boss.tries || 0)); d.boss.passed = !!r.boss.passed; }
         d.sound = !!r.sound;
         if (typeof r.last === "string" && /^[a-z]{1,12}$/.test(r.last)) d.last = r.last;
       }
@@ -87,14 +88,28 @@
      HUB PAGE: progress on the age cards and a "keep playing" banner
      ===================================================================== */
   var cards = document.querySelectorAll(".hc-band");
-  if (cards.length) {
+  if (cards.length && document.getElementById("hc-resume")) {
+    var corePct = {}, allOpen = true;
     Array.prototype.forEach.call(cards, function (c) {
-      var ids = (c.getAttribute("data-ids") || "").split(","), total = ids.length, n = 0;
+      var core = (c.getAttribute("data-core") || "").split(",").filter(Boolean), nd = 0;
+      core.forEach(function (id) { if (S.done[id]) nd++; });
+      if (core.length) corePct[c.getAttribute("data-n")] = nd / core.length;
+    });
+    for (var q = 1; q <= 4; q++) if (!(corePct[q] >= 0.8)) allOpen = false;
+    Array.prototype.forEach.call(cards, function (c) {
+      var ids = (c.getAttribute("data-ids") || "").split(","), total = ids.length, n = 0, nn = +c.getAttribute("data-n") || 0, isBoss = c.getAttribute("data-band") === "final";
       ids.forEach(function (id) { if (S.done[id] || S.missions[id]) n++; });
+      var open = isBoss ? allOpen : (nn <= 1 || corePct[nn - 1] >= 0.8);
+      c.classList.toggle("is-locked", !open);
+      var go = c.querySelector(".hc-band-go");
       var bar = c.querySelector("[data-prog]");
       if (n && bar) { bar.hidden = false; bar.firstChild.style.width = Math.round(n * 100 / total) + "%"; bar.setAttribute("title", n + " of " + total + " done"); }
-      if (n) c.querySelector(".hc-band-go").firstChild.textContent = "Keep playing ";
-      if (S.last && c.getAttribute("data-band") === S.last) {
+      if (go && go.firstChild) {
+        if (isBoss) go.firstChild.textContent = open ? (S.boss.tries ? "Best score " + S.boss.best + " of 20. Try again " : "Take the contest ") : "Opens after all four levels";
+        else if (open && n) go.firstChild.textContent = "Keep playing ";
+        else if (!open) go.firstChild.textContent = "Opens after Level " + (nn - 1);
+      }
+      if (S.last && c.getAttribute("data-band") === S.last && !isBoss) {
         var box = document.getElementById("hc-resume");
         if (box) {
           box.hidden = false;
@@ -117,7 +132,7 @@
   var bandsById = {};
   D.bands.forEach(function (b) { bandsById[b.id] = b; });
   /* This page always lives at holiday-task/play/, so these paths are fixed. */
-  var ROOT = "../../", SANDBOX = "../sandbox/index.html", HUB = "../index.html", LAB = "../olympiad-practice-lab/index.html";
+  var ROOT = "../../", SANDBOX = "../sandbox/index.html", HUB = "../index.html";
   var live = h("div", { class: "visually-hidden", "aria-live": "polite", role: "status" });
   document.body.appendChild(live);
   function say(t) { live.textContent = ""; setTimeout(function () { live.textContent = t; }, 30); }
@@ -128,7 +143,9 @@
     document.documentElement.classList.remove("hc-fit");
     var m = (location.hash || "").replace("#", "").split("/"), band = bandsById[m[0]];
     clear(app);
+    if (m[0] === "final") { app.removeAttribute("data-band"); window.scrollTo(0, 0); return viewBoss(); }
     if (!band) return viewPicker();
+    if (!unlocked(band)) { app.removeAttribute("data-band"); window.scrollTo(0, 0); return viewLocked(band); }
     app.setAttribute("data-band", band.id);
     S.last = band.id; save();
     var task = null;
@@ -155,13 +172,18 @@
     return all.length > 0 && all.every(function (t) { return S.done[t.id]; });
   }
 
+  /* A level opens when 80% of the main tasks in the level before it are done. The Final Contest opens when all four levels are at 80%. */
+  function pct(b) { var core = b.tasks.filter(function (t) { return !t.bonus; }).length; return core ? bandDone(b) / core : 0; }
+  function unlocked(b) { return b.n === 1 || pct(D.bands[b.n - 2]) >= 0.8; }
+  function bossOpen() { return D.bands.every(function (b) { return pct(b) >= 0.8; }); }
+
   /* ---------- top bar ---------- */
   function topBar(band, mapLink) {
     var x = xp(), into = x % 60;
     var snd = h("button", { type: "button", class: "hc-sound", "aria-pressed": S.sound ? "true" : "false", title: "Sounds on or off",
       onclick: function () { S.sound = !S.sound; save(); snd.setAttribute("aria-pressed", S.sound ? "true" : "false"); snd.textContent = S.sound ? "🔊 Sound on" : "🔇 Sound off"; if (S.sound) sfx.good(); } }, [S.sound ? "🔊 Sound on" : "🔇 Sound off"]);
     return h("div", { class: "hc-bar" }, [
-      h("div", { class: "hc-nav" }, [h("a", { class: "hc-back", href: HUB }, ["← Change age group"]), mapLink || null]),
+      h("div", { class: "hc-nav" }, [h("a", { class: "hc-back", href: HUB }, ["← All levels"]), mapLink || null]),
       h("div", { class: "hc-stats", "aria-label": "Your score" }, [
         h("span", { class: "hc-pill" }, ["⭐ " + bandStars(band)]),
         h("span", { class: "hc-pill" }, ["🏅 " + levelName(x)]),
@@ -172,18 +194,31 @@
   }
   function bit(extra) { var s = h("span", { class: "hc-bit" + (extra ? " " + extra : ""), "aria-hidden": "true" }); s.innerHTML = BIT_SVG; return s; }
 
-  /* ---------- no age chosen ---------- */
+  /* ---------- level ladder ---------- */
   function viewPicker() {
     app.removeAttribute("data-band");
+    var cards = D.bands.map(function (b) {
+      var open = unlocked(b), p = Math.round(pct(b) * 100);
+      return h(open ? "a" : "div", { class: "hc-band" + (open ? "" : " is-locked"), "data-band": b.id, href: open ? "#" + b.id : null }, [
+        h("span", { class: "hc-band-emoji", "aria-hidden": "true" }, [open ? b.emoji : "🔒"]), h("span", { class: "hc-band-name" }, [b.name]), h("span", { class: "hc-band-tag" }, [b.tagline]),
+        h("span", { class: "hc-band-meta" }, [h("span", { text: open ? p + "% done" : "Finish 80% of Level " + (b.n - 1) + " to unlock" })]),
+        open ? h("span", { class: "hc-band-go" }, [p ? "Keep playing →" : "Play →"]) : null]);
+    });
+    var bo = bossOpen(), B = D.boss;
+    cards.push(h(bo ? "a" : "div", { class: "hc-band hc-band--boss" + (bo ? "" : " is-locked"), "data-band": "final", href: bo ? "#final" : null }, [
+      h("span", { class: "hc-band-emoji", "aria-hidden": "true" }, [bo ? B.emoji : "🔒"]), h("span", { class: "hc-band-name" }, [B.name]),
+      h("span", { class: "hc-band-tag" }, [B.intro]),
+      h("span", { class: "hc-band-meta" }, [h("span", { text: bo ? (S.boss.tries ? "Best score: " + S.boss.best + " of " + (B.draw * 4) : "30 minutes · 20 questions") : "Finish 80% of all four levels to unlock" })]),
+      bo ? h("span", { class: "hc-band-go" }, ["Take the contest →"]) : null]));
     app.appendChild(h("div", { class: "hc-picker" }, [
-      bit("hc-bit--big"), h("h1", { text: "How old are you?" }), h("p", { class: "hc-sub", text: "Pick your age group to start." }),
-      h("div", { class: "hc-bands" }, D.bands.map(function (b) {
-        return h("a", { class: "hc-band", "data-band": b.id, href: "#" + b.id }, [
-          h("span", { class: "hc-band-emoji", "aria-hidden": "true" }, [b.emoji]), h("span", { class: "hc-band-age" }, ["Ages " + b.ages]), h("span", { class: "hc-band-name" }, [b.name]), h("span", { class: "hc-band-tag" }, [b.tagline])]);
-      }).concat([h("a", { class: "hc-band hc-band--lab", "data-band": "lab", href: LAB }, [
-        h("span", { class: "hc-band-emoji", "aria-hidden": "true" }, ["🏅"]), h("span", { class: "hc-band-age" }, ["Primary 1 to SS3"]), h("span", { class: "hc-band-name" }, ["Olympiad Lab"]),
-        h("span", { class: "hc-band-tag" }, ["Robot levels, a timed mock exam and a cheat sheet."]), h("span", { class: "hc-band-go" }, ["Open the Lab →"])])]))
-    ]));
+      bit("hc-bit--big"), h("h1", { text: "Pick your level" }), h("p", { class: "hc-sub", text: "Climb the four levels one by one, then face the Final Contest." }),
+      h("div", { class: "hc-bands" }, cards)]));
+  }
+  function viewLocked(band) {
+    var prev = D.bands[band.n - 2];
+    app.appendChild(h("div", { class: "hc-picker" }, [bit("hc-bit--big"), h("h1", { text: "This level is locked" }),
+      h("p", { class: "hc-sub", text: "Finish 80% of the main tasks in " + prev.name + " to open " + band.name + "." }),
+      h("a", { class: "btn btn--lg", href: "#" + prev.id }, ["Go to " + prev.name]), " ", h("a", { class: "btn btn--ghost", href: "#" }, ["All levels"])]));
   }
 
   /* ---------- the adventure map ---------- */
@@ -196,7 +231,7 @@
     app.appendChild(h("section", { class: "hc-hero" }, [
       bit("hc-bit--big"),
       h("div", { class: "hc-hero-text" }, [
-        h("span", { class: "hc-badge-age" }, [band.emoji + " Ages " + band.ages]),
+        h("span", { class: "hc-badge-age" }, [band.emoji + " Level " + band.n + " of 4"]),
         h("h1", { text: band.name }),
         h("p", { class: "hc-bubble", text: hello + band.intro }),
         S.name ? null : h("label", { class: "hc-namebox" }, [h("span", { text: "What is your name? (optional)" }), nameIn]),
@@ -240,6 +275,16 @@
         onchange: function () { if (cb.checked) { S.missions[m.id] = true; sfx.good(); confetti(); } else delete S.missions[m.id]; save(); route(); } });
       return h("li", { class: S.missions[m.id] ? "is-done" : "" }, [cb, h("label", { for: "m-" + m.id }, [h("strong", { text: m.title }), h("span", { text: m.text })])]);
     })));
+
+    /* what is next */
+    var nextLv = D.bands[band.n];
+    if (nextLv || bossOpen()) {
+      var openNext = nextLv ? unlocked(nextLv) : bossOpen();
+      app.appendChild(h("section", { class: "hc-certbox" + (openNext ? " is-ready" : "") }, [
+        h("div", null, [h("h2", { text: nextLv ? "⬆️ Next: " + nextLv.name : "🏆 The Final Contest" }),
+          h("p", { text: openNext ? (nextLv ? "It is open. Ready when you are!" : "All four levels are at 80%. The Final Contest is open!") : "Finish 80% of the main tasks on this map to unlock it." })]),
+        openNext ? h("a", { class: "btn btn--lg", href: "#" + (nextLv ? nextLv.id : "final") }, [nextLv ? "Go to Level " + nextLv.n : "Take the Final Contest"]) : h("span", { class: "hc-lockpill" }, ["🔒 Locked"])]));
+    }
 
     /* certificate */
     var need = Math.ceil(core * 0.8), ready = done >= need;
@@ -316,6 +361,91 @@
     var api = { stage: stage, say: function (t, cls) { feedback.textContent = t; feedback.className = "hc-feedback" + (cls ? " is-" + cls : ""); }, done: done, onLeave: function (fn) { cleanup = fn; } };
     var eng = ENGINES[task.type];
     if (eng) eng(task, api); else api.say("This task type is not ready yet.");
+  }
+
+  /* ---------- the Final Contest: timed, mixed, one try at a time ---------- */
+  function fmt(sec) { sec = Math.max(0, sec); var m = Math.floor(sec / 60), r = sec % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+  function viewBoss() {
+    var B = D.boss;
+    if (!bossOpen()) { app.appendChild(h("div", { class: "hc-picker" }, [bit("hc-bit--big"), h("h1", { text: "The Final Contest is locked" }),
+      h("p", { class: "hc-sub", text: "Finish 80% of the main tasks in all four levels to open it." }), h("a", { class: "btn btn--lg", href: "#" }, ["Back to the levels"])])); return; }
+    var total = B.draw * 4;
+    var barTop = h("div", { class: "hc-bar" }, [h("div", { class: "hc-nav" }, [h("a", { class: "hc-back", href: "#" }, ["← All levels"])])]);
+    app.appendChild(barTop);
+    var box = h("section", { class: "hc-boss" });
+    app.appendChild(box);
+    function intro() {
+      clear(box);
+      box.appendChild(h("div", { class: "hc-boss-intro" }, [bit("hc-bit--big"), h("h1", { text: B.emoji + " " + B.name }),
+        h("p", { class: "hc-sub", text: B.intro }),
+        h("ul", { class: "hc-rules" }, [h("li", { text: total + " questions: " + B.draw + " from each of the four levels, easy to hard" }), h("li", { text: B.minutes + " minutes on the clock" }),
+          h("li", { text: "You find out the answers at the end, like a real Olympiad" }), h("li", { text: "Score " + Math.ceil(total * B.pass / 100) + " or more to earn your certificate" })]),
+        S.boss.tries ? h("p", { class: "hc-sub", text: "Your best score: " + S.boss.best + " of " + total + (S.boss.passed ? " · Certificate earned" : "") }) : null,
+        h("div", { class: "hc-actions" }, [h("button", { type: "button", class: "btn btn--lg", onclick: start }, ["Start the contest"]), S.boss.passed ? h("a", { class: "btn btn--ghost", href: "../../certificate/index.html#holiday/final" }, ["My certificate"]) : null])]));
+      var hd = box.querySelector("h1"); if (hd) { hd.setAttribute("tabindex", "-1"); hd.focus({ preventScroll: true }); }
+    }
+    function start() {
+      var qs = [];
+      B.bank.forEach(function (lvl, li) {
+        shuffle(lvl).slice(0, B.draw).forEach(function (q) {
+          var idx = q.options.map(function (_, k) { return k; }), order = shuffle(idx);
+          qs.push({ q: q.q, code: q.code, why: q.why, lvl: li, options: order.map(function (k) { return q.options[k]; }), a: order.indexOf(q.a), pick: -1 });
+        });
+      });
+      var i = 0, end = Date.now() + B.minutes * 60000, over = false, timer = null;
+      document.documentElement.classList.add("hc-fit"); fitTop();
+      cleanup = function () { clearInterval(timer); };
+      var clock = h("span", { class: "hc-pill hc-timer", role: "timer", "aria-label": "Time left" });
+      function tick() { var left = Math.round((end - Date.now()) / 1000); clock.textContent = "⏱ " + fmt(left); clock.classList.toggle("is-low", left <= 120); if (left <= 0 && !over) finish(true); }
+      function show() {
+        clear(box); var q = qs[i];
+        var dots = h("div", { class: "hc-dots", "aria-hidden": "true" }, qs.map(function (x, k) { return h("i", { class: (x.pick >= 0 ? "is-set " : "") + (k === i ? "is-now" : "") }); }));
+        box.appendChild(h("div", { class: "hc-boss-top" }, [h("span", { class: "hc-qcount", text: "Question " + (i + 1) + " of " + total + " · " + D.bands[q.lvl].name }), clock]));
+        box.appendChild(dots);
+        var wrap = h("div", { class: "hc-quiz" });
+        wrap.appendChild(h("h2", { class: "hc-q", text: q.q }));
+        if (q.code) wrap.appendChild(h("pre", { class: "hc-code" }, [h("code", { text: q.code })]));
+        var opts = h("div", { class: "hc-opts" });
+        q.options.forEach(function (o, k) {
+          var b = h("button", { type: "button", class: "hc-opt" + (q.pick === k ? " is-picked" : ""), "aria-pressed": q.pick === k ? "true" : "false", onclick: function () {
+            q.pick = k; sfx.tap(); opts.querySelectorAll(".hc-opt").forEach(function (x, n) { x.classList.toggle("is-picked", n === k); x.setAttribute("aria-pressed", n === k ? "true" : "false"); }); nextB.disabled = false; dots.children[i].classList.add("is-set"); } },
+            [h("span", { class: "hc-opt-key", "aria-hidden": "true", text: String.fromCharCode(65 + k) }), o]);
+          opts.appendChild(b);
+        });
+        wrap.appendChild(opts); box.appendChild(wrap);
+        var prevB = h("button", { type: "button", class: "btn btn--ghost", disabled: i === 0, onclick: function () { i--; show(); } }, ["← Back"]);
+        var skipB = h("button", { type: "button", class: "btn btn--ghost", hidden: i === qs.length - 1, onclick: function () { i++; show(); } }, ["Skip for now"]);
+        var last = i === qs.length - 1;
+        var nextB = h("button", { type: "button", class: "btn btn--lg", disabled: q.pick < 0, onclick: function () { if (last) finish(false); else { i++; show(); } } }, [last ? "Finish the contest" : "Next →"]);
+        box.appendChild(h("div", { class: "hc-actions hc-boss-nav" }, [prevB, skipB, nextB]));
+      }
+      function finish(timeUp) {
+        if (over) return; over = true; clearInterval(timer); cleanup = null;
+        document.documentElement.classList.remove("hc-fit");
+        var score = 0, per = [0, 0, 0, 0];
+        qs.forEach(function (q) { if (q.pick === q.a) { score++; per[q.lvl]++; } });
+        var need = Math.ceil(total * B.pass / 100), pass = score >= need;
+        S.boss.tries++; if (score > S.boss.best) S.boss.best = score; if (pass) S.boss.passed = true; save();
+        clear(box);
+        if (pass) { sfx.win(); confetti(); } else sfx.bad();
+        var wrong = qs.filter(function (q) { return q.pick !== q.a; });
+        box.appendChild(h("div", { class: "hc-boss-result" }, [bit("hc-bit--win"),
+          h("h1", { text: pass ? "🏆 You passed the Final Contest!" : (timeUp ? "Time is up!" : "Good try!") }),
+          h("p", { class: "hc-boss-score", text: score + " of " + total }),
+          h("p", { class: "hc-sub", text: pass ? "Amazing work" + (S.name ? ", " + S.name : "") + "! Your certificate is ready." : "You need " + need + " to pass. Read the answers below, then try again. The questions are mixed every time." }),
+          h("ul", { class: "hc-boss-levels" }, D.bands.map(function (b, k) { return h("li", null, [h("strong", { text: b.name }), h("span", { text: per[k] + " of " + B.draw })]); })),
+          h("div", { class: "hc-actions" }, [pass ? h("a", { class: "btn btn--lg", href: "../../certificate/index.html#holiday/final" }, ["Get my certificate"]) : null,
+            h("button", { type: "button", class: "btn" + (pass ? " btn--ghost" : " btn--lg"), onclick: function () { intro(); window.scrollTo(0, 0); } }, ["Try again"]), h("a", { class: "btn btn--ghost", href: "#" }, ["All levels"])]),
+          wrong.length ? h("h2", { class: "hc-h2", text: "Check your answers (" + wrong.length + ")" }) : h("p", { class: "hc-sub", text: "Every answer was right. Perfect score!" }),
+          h("ol", { class: "hc-review" }, wrong.map(function (q) {
+            return h("li", null, [h("strong", { text: q.q }), q.code ? h("pre", { class: "hc-code" }, [h("code", { text: q.code })]) : null,
+              h("span", { class: "hc-rv-bad", text: q.pick >= 0 ? "Your answer: " + q.options[q.pick] : "You did not answer" }), h("span", { class: "hc-rv-ok", text: "Right answer: " + q.options[q.a] }), h("span", { class: "hc-rv-why", text: q.why })]);
+          }))]));
+        window.scrollTo(0, 0); say("Contest finished. You scored " + score + " of " + total + ".");
+      }
+      show(); tick(); timer = setInterval(tick, 1000);
+    }
+    intro();
   }
 
   /* =====================================================================
