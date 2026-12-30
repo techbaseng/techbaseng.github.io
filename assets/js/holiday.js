@@ -132,7 +132,7 @@
   var bandsById = {};
   D.bands.forEach(function (b) { bandsById[b.id] = b; });
   /* This page always lives at holiday-task/play/, so these paths are fixed. */
-  var ROOT = "../../", SANDBOX = "../sandbox/index.html", HUB = "../index.html";
+  var ROOT = "../../", SANDBOX = "../sandbox/index.html", HUB = D.hub || "../index.html";
   var live = h("div", { class: "visually-hidden", "aria-live": "polite", role: "status" });
   document.body.appendChild(live);
   function say(t) { live.textContent = ""; setTimeout(function () { live.textContent = t; }, 30); }
@@ -174,8 +174,8 @@
 
   /* A level opens when 80% of the main tasks in the level before it are done. The Final Contest opens when all four levels are at 80%. */
   function pct(b) { var core = b.tasks.filter(function (t) { return !t.bonus; }).length; return core ? bandDone(b) / core : 0; }
-  function unlocked(b) { return b.n === 1 || pct(D.bands[b.n - 2]) >= 0.8; }
-  function bossOpen() { return D.bands.every(function (b) { return pct(b) >= 0.8; }); }
+  function unlocked(b) { return D.free || b.n === 1 || pct(D.bands[b.n - 2]) >= 0.8; }
+  function bossOpen() { return !!D.boss && D.bands.every(function (b) { return pct(b) >= 0.8; }); }
 
   /* ---------- top bar ---------- */
   function topBar(band, mapLink) {
@@ -205,13 +205,13 @@
         open ? h("span", { class: "hc-band-go" }, [p ? "Keep playing →" : "Play →"]) : null]);
     });
     var bo = bossOpen(), B = D.boss;
-    cards.push(h(bo ? "a" : "div", { class: "hc-band hc-band--boss" + (bo ? "" : " is-locked"), "data-band": "final", href: bo ? "#final" : null }, [
+    if (B) cards.push(h(bo ? "a" : "div", { class: "hc-band hc-band--boss" + (bo ? "" : " is-locked"), "data-band": "final", href: bo ? "#final" : null }, [
       h("span", { class: "hc-band-emoji", "aria-hidden": "true" }, [bo ? B.emoji : "🔒"]), h("span", { class: "hc-band-name" }, [B.name]),
       h("span", { class: "hc-band-tag" }, [B.intro]),
       h("span", { class: "hc-band-meta" }, [h("span", { text: bo ? (S.boss.tries ? "Best score: " + S.boss.best + " of " + (B.draw * 4) : "30 minutes · 20 questions") : "Finish 80% of all four levels to unlock" })]),
       bo ? h("span", { class: "hc-band-go" }, ["Take the contest →"]) : null]));
     app.appendChild(h("div", { class: "hc-picker" }, [
-      bit("hc-bit--big"), h("h1", { text: "Pick your level" }), h("p", { class: "hc-sub", text: "Climb the four levels one by one, then face the Final Contest." }),
+      bit("hc-bit--big"), h("h1", { text: D.name || "Pick your level" }), h("p", { class: "hc-sub", text: D.pick || "Climb the four levels one by one, then face the Final Contest." }),
       h("div", { class: "hc-bands" }, cards)]));
   }
   function viewLocked(band) {
@@ -231,7 +231,7 @@
     app.appendChild(h("section", { class: "hc-hero" }, [
       bit("hc-bit--big"),
       h("div", { class: "hc-hero-text" }, [
-        h("span", { class: "hc-badge-age" }, [band.emoji + " Level " + band.n + " of 4"]),
+        h("span", { class: "hc-badge-age" }, [band.emoji + " " + (D.unit || "Level") + " " + band.n + " of " + D.bands.length]),
         h("h1", { text: band.name }),
         h("p", { class: "hc-bubble", text: hello + band.intro }),
         S.name ? null : h("label", { class: "hc-namebox" }, [h("span", { text: "What is your name? (optional)" }), nameIn]),
@@ -268,6 +268,7 @@
     })));
 
     /* offline missions */
+    if (band.missions && band.missions.length) {
     app.appendChild(h("h2", { class: "hc-h2", text: "Offline missions (no screen needed)" }));
     app.appendChild(h("p", { class: "hc-sub", text: "Do the mission away from the screen, then tick the box. Each one earns 15 XP." }));
     app.appendChild(h("ul", { class: "hc-missions" }, band.missions.map(function (m) {
@@ -275,6 +276,8 @@
         onchange: function () { if (cb.checked) { S.missions[m.id] = true; sfx.good(); confetti(); } else delete S.missions[m.id]; save(); route(); } });
       return h("li", { class: S.missions[m.id] ? "is-done" : "" }, [cb, h("label", { for: "m-" + m.id }, [h("strong", { text: m.title }), h("span", { text: m.text })])]);
     })));
+
+    }
 
     /* what is next */
     var nextLv = D.bands[band.n];
@@ -694,6 +697,37 @@
     api.stage.appendChild(h("div", { class: "hc-led-wrap" }, [
       h("div", null, [h("p", { class: "hc-sec-title", text: "Copy this" }), goal]),
       h("div", null, [h("p", { class: "hc-sec-title", text: "Your micro:bit (tap the lights)" }), grid, h("div", { class: "hc-actions" }, [clr])])]));
+  };
+
+  /* ---- type the code exactly: speed and accuracy ---- */
+  ENGINES.type = function (t, api) {
+    var target = t.text, started = 0, keys = 0, miss = 0, finished = false, prev = "";
+    var shown = h("pre", { class: "hc-typeshow", "aria-hidden": "true" }), spans = [];
+    target.split("").forEach(function (ch) { var sp = h("span", { text: ch }); spans.push(sp); shown.appendChild(sp); });
+    var ta = h("textarea", { class: "hc-editor hc-typein", spellcheck: "false", autocapitalize: "off", autocomplete: "off", autocorrect: "off", rows: String(Math.min(8, target.split("\n").length + 1)), "aria-label": "Type the code shown above here" });
+    var stat = h("p", { class: "hc-typestat", "aria-live": "off", text: "Start typing to begin the clock." });
+    function paint() {
+      var v = ta.value;
+      for (var i = 0; i < spans.length; i++) spans[i].className = i < v.length ? (v.charAt(i) === target.charAt(i) ? "is-ok" : "is-bad") : (i === v.length ? "is-cur" : "");
+    }
+    ta.addEventListener("input", function () {
+      if (finished) return;
+      var v = ta.value.replace(/\r/g, "");
+      if (!started) started = Date.now();
+      if (v.length > prev.length) for (var i = prev.length; i < v.length; i++) { keys++; if (v.charAt(i) !== target.charAt(i)) miss++; }
+      prev = v; paint();
+      var secs = Math.max(1, (Date.now() - started) / 1000), wpm = Math.round((v.length / 5) / (secs / 60));
+      stat.textContent = "Speed " + wpm + " words a minute · Mistakes " + miss;
+      if (v === target) {
+        finished = true; ta.disabled = true; sfx.good();
+        var acc = keys ? Math.round((keys - miss) * 100 / keys) : 100, stars = acc >= 96 ? 3 : acc >= 85 ? 2 : 1;
+        stat.textContent = "Done! " + wpm + " words a minute, " + acc + "% accurate.";
+        api.say("Finished at " + wpm + " words a minute with " + acc + "% accuracy.", "good"); api.done(stars);
+      }
+    });
+    api.stage.appendChild(h("div", { class: "hc-type" }, [h("p", { class: "hc-sec-title", text: "Type this exactly" }), shown, h("p", { class: "hc-sec-title", text: "Your typing" }), ta, stat,
+      h("div", { class: "hc-actions" }, [h("button", { type: "button", class: "btn btn--ghost", onclick: function () { if (finished) return; ta.value = ""; prev = ""; keys = 0; miss = 0; started = 0; paint(); stat.textContent = "Start typing to begin the clock."; ta.focus(); } }, ["Start again"])])]));
+    paint();
   };
 
   /* ---- write HTML, CSS or JavaScript and watch it work ---- */
