@@ -42,6 +42,7 @@ NAV = [
 GALLERY_SHOTS = ["kbis-young-learners", "community-class", "instructor-teaching", "rise-conference-speaker", "bmhs-class", "girl-day-group",
                  "kbis-robotics-class", "holiday-session", "spelling-winner", "community-robotics", "girls-coding-session",
                  "bmhs-pair-coding", "girl-day-teaching", "rise-conference-group"]
+GALLERY_ALL = ["class-01", "class-02", "class-03", "class-04", "class-05", "class-06", "class-07", "class-08", "class-09", "class-10", "class-11", "class-12", "class-13", "class-14", "class-15", "class-17", "class-18", "class-19", "class-20", "class-21", "class-22", "class-23", "class-24", "class-25", "class-26", "class-27", "class-28", "class-29", "class-30", "class-31", "class-32", "class-33", "class-34", "class-35", "class-36", "class-37", "class-39", "class-40", "class-41", "class-42", "class-43", "class-44", "class-45", "class-46", "class-47"]
 NAV_MORE = [
     {"label": "Our team", "href": "team/", "note": "The educators and developers"},
     {"label": "Testimonials", "href": "testimonials/", "note": "What schools and parents say"},
@@ -318,6 +319,9 @@ def main() -> int:
                **company_ctx, **extra)
         add_search("page", label, label, sdesc, path + "index.html")
 
+    render("gallery.html", "gallery/index.html", title="Gallery: Techbase classes in action", description="Photos from Techbase coding and robotics sessions in schools and community centres across Ibadan and Lagos.",
+           nav_active=None, section="site", gallery_all=GALLERY_SHOTS + GALLERY_ALL, **company_ctx)
+    add_search("page", "Gallery", "Photo gallery", "Classes and sessions in schools and community centres", "gallery/index.html")
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in company["faq"]]}
     render("faq.html", "faq/index.html", title="FAQ: your questions about Techbase programmes", description="Answers to common questions about Techbase training: ages, virtual and in-school delivery, certificates, laptops, AI training for teachers and how to enrol.",
            nav_active=None, section="site", jsonld=faq_ld, **company_ctx)
