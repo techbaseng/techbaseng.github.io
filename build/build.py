@@ -354,6 +354,23 @@ def main() -> int:
            description="Climb four skill levels and take the timed Final Contest: robot levels, Python, logic puzzles, web pages and more, from Techbase.",
            nav_active="challenges", section="learn", holiday=holiday, **company_ctx)
     sitemap.append(f"{base_url}/holiday-task/play/")
+    # More challenge types (Brain Teasers, Robot Mazes, Typing Dojo, Mini Contests): same play page, one data file each
+    ARENA_ORDER = ["teasers", "mazes", "quest", "contests"]
+    arenas = []
+    for aid in ARENA_ORDER:
+        ar = cm.read_json(CONTENT / "holiday" / "arenas" / f"{aid}.json")
+        ar["hub"] = "../../challenges/index.html"
+        for tk in ar["tracks"].values():
+            tk["url"] = f"{tk['course']}/index.html" if tk.get("course") else None
+        for bd in ar["bands"]:
+            for tsk in bd["tasks"]:
+                tsk.pop("solution", None)  # model answers are used by the tests only
+            bd["ids"] = [t["id"] for t in bd["tasks"]]
+        arenas.append(ar)
+        render("holiday_play.html", f"holiday-task/{aid}/index.html", title=f"{ar['name']} | Challenges | Techbase Academy",
+               description=f"{ar['pick']} Free from Techbase Academy.", nav_active="challenges", section="learn", holiday=ar, **company_ctx)
+        sitemap.append(f"{base_url}/holiday-task/{aid}/")
+        add_search("page", "Challenges", ar["name"], ar["pick"], f"holiday-task/{aid}/index.html")
     add_search("page", "Challenges", "Play the Olympiad Challenge", "Four skill levels and a timed Final Contest", "holiday-task/play/index.html")
     # Academy sections: Projects (guided build-alongs from Markdown) and Challenges (tasks and games)
     projects = projects_mod.load_projects(CONTENT)
@@ -433,6 +450,8 @@ def main() -> int:
                      "lessons": [{"f": l["file"].rsplit(".", 1)[0], "t": l["title"], "n": l.get("num") or i + 1} for i, l in enumerate(c["flat"])]} for c in courses],
         "projects": [{"slug": pj["slug"], "title": pj["title"], "emoji": pj.get("emoji", ""), "total": pj["total"], "level": pj.get("level", "")} for pj in projects],
         "boss": {"id": "final", "name": holiday["boss"]["name"], "emoji": holiday["boss"]["emoji"], "total": holiday["boss"]["draw"] * 4, "need": -(-holiday["boss"]["draw"] * 4 * holiday["boss"]["pass"] // 100)},
+        "arenaBands": [{"id": bd["id"], "name": bd["name"], "emoji": bd["emoji"], "arena": ar["name"], "url": f"holiday-task/{ar['id']}/index.html",
+                        "core": [t["id"] for t in bd["tasks"] if not t.get("bonus")], "ids": [t["id"] for t in bd["tasks"]]} for ar in arenas for bd in ar["bands"]],
         "bands": [{"id": b["id"], "name": b["name"], "emoji": b["emoji"],
                    "core": [t["id"] for t in b["tasks"] if not t.get("bonus")], "ids": [t["id"] for t in b["tasks"]]} for b in holiday["bands"]],
     }

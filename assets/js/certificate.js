@@ -6,6 +6,7 @@
   var SAFE = /^[a-z0-9-]{1,60}$/;
   data.courses = (data.courses || []).filter(function (c) { return SAFE.test(c.slug); });
   data.bands = (data.bands || []).filter(function (b) { return SAFE.test(b.id); });
+  data.arenaBands = (data.arenaBands || []).filter(function (b) { return SAFE.test(b.id) && /^[a-z0-9\/.-]{1,80}$/.test(b.url || ""); });
   data.projects = (data.projects || []).filter(function (p) { return SAFE.test(p.slug); });
   var LSAFE = /^lesson_\d{1,4}$/;
   data.courses.forEach(function (c) { c.lessons = (c.lessons || []).filter(function (l) { return LSAFE.test(l.f); }); });
@@ -45,7 +46,7 @@
       var hb = holiday();
       out.push({ id: "holiday/" + data.boss.id, group: "holiday", section: "challenges", b: { id: data.boss.id, name: data.boss.name, emoji: data.boss.emoji, boss: true }, n: hb.best, total: data.boss.total, need: data.boss.need, stars: 0, pct: data.boss.total ? hb.best / data.boss.total : 0, tier: hb.passed ? "achievement" : null });
     }
-    return out.concat(data.bands.map(function (b) {
+    return out.concat(data.bands.concat(data.arenaBands).map(function (b) {
       var n = 0, stars = 0;
       b.core.forEach(function (id) { if (h.done[id]) n++; });
       b.ids.forEach(function (id) { stars += +h.done[id] || 0; });
@@ -70,7 +71,7 @@
     }
     var b = it.b;
     if (b.boss) return { sub: "of Achievement", text: "for passing the Final Contest of the Techbase Olympiad Challenge", subject: b.name, detail: "Best score " + it.n + " of " + it.total + " in the timed contest" };
-    return { sub: "of Achievement", text: "for completing the Techbase Olympiad Challenge", subject: b.name, detail: "Finished " + it.n + " of " + it.total + " tasks and earned " + it.stars + " stars" };
+    return { sub: "of Achievement", text: (b.arena ? "for completing a Techbase Challenge round" : "for completing the Techbase Olympiad Challenge"), subject: (b.arena ? b.arena + ": " : "") + b.name, detail: "Finished " + it.n + " of " + it.total + " tasks and earned " + it.stars + " stars" };
   }
   function find(id) {
     var m = id.split("/");
@@ -105,10 +106,10 @@
   function keepLink(it) {
     if (it.group === "course" || it.group === "lesson") return "../" + it.c.slug + "/index.html";
     if (it.group === "project") return "../projects/" + it.c.slug + "/index.html";
-    return "../holiday-task/play/index.html#" + it.b.id;
+    return "../" + (it.b.url || "holiday-task/play/index.html") + "#" + it.b.id;
   }
   function card(it) {
-    var earned = !!it.tier, title = it.group === "holiday" ? it.b.emoji + " " + it.b.name : (it.group === "project" ? (it.c.emoji ? it.c.emoji + " " : "") + it.c.title : it.c.title);
+    var earned = !!it.tier, title = it.group === "holiday" ? it.b.emoji + " " + (it.b.arena ? it.b.arena + ": " : "") + it.b.name : (it.group === "project" ? (it.c.emoji ? it.c.emoji + " " : "") + it.c.title : it.c.title);
     var status, hint, noun = it.group === "holiday" ? "task" : (it.group === "project" ? "session" : it.c.noun);
     if (it.group !== "holiday") {
       status = it.tier === "completion" ? "Completion certificate ready" : it.tier === "participation" ? "Participation certificate ready" : "Not unlocked yet";

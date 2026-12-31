@@ -47,3 +47,33 @@ test("tasks point at real levels and are well formed", () => {
     }
   }
 });
+
+// ---- the other challenge types (content/holiday/arenas/*.json) ----
+const arenaDir = path.join(root, "content", "holiday", "arenas");
+const arenas = fs.readdirSync(arenaDir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(arenaDir, f), "utf8")));
+test("every maze level in every challenge has a model answer worth three stars", () => {
+  for (const ar of arenas) for (const [id, lv] of Object.entries(ar.levels || {})) {
+    const r = E.rate(lv, lv.solution);
+    assert.ok(r.result.ok, `${ar.id} ${id}: model answer does not reach the flag`);
+    assert.strictEqual(r.stars, 3, `${ar.id} ${id}: model answer should earn 3 stars`);
+  }
+});
+test("challenge tasks are well formed and have unique ids", () => {
+  const seen = new Set(Object.values(data.bands).flatMap((b) => b.tasks.map((t) => t.id)));
+  for (const ar of arenas) for (const b of ar.bands) for (const t of b.tasks) {
+    assert.ok(/^[a-z0-9]{1,8}$/.test(t.id), `${t.id}: bad id`);
+    assert.ok(!seen.has(t.id), `duplicate id ${t.id}`); seen.add(t.id);
+    assert.ok(ar.tracks[t.track], `${t.id}: unknown track`);
+    if (t.type === "blocks") assert.ok(ar.levels[t.level], `${t.id}: unknown level`);
+    if (t.type === "quiz") for (const q of t.questions) assert.ok(q.a >= 0 && q.a < q.options.length, `${t.id}: bad answer index`);
+    if (t.type === "fill") { assert.strictEqual((t.code.match(/\[\[\d+\]\]/g) || []).length, t.blanks.length, `${t.id}: blanks`); for (const bl of t.blanks) assert.ok(bl.a < bl.opts.length); }
+    if (t.type === "sort") for (const it of t.items) assert.ok(it.b < t.buckets.length);
+    if (t.type === "order") assert.ok(t.steps.length >= 3);
+    if (t.type === "type") assert.ok(t.text.length > 5 && t.text.length < 400, `${t.id}: typing text length`);
+    if (t.type === "html") {
+      assert.ok(t.solution, `${t.id}: needs a model answer`);
+      for (const g of t.goals) assert.ok((t.solution.match(new RegExp(g.re, "gi")) || []).length >= (g.min || 1), `${t.id}: model answer fails "${g.label}"`);
+      for (const g of t.goals) assert.ok(!new RegExp(g.re, "i").test(t.starter) || /^<!--|^<style|^<button|^<p id/.test(t.starter), `${t.id}: starter already ticks "${g.label}"`);
+    }
+  }
+});

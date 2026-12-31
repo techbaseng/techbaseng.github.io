@@ -169,3 +169,8 @@ The 48 blog posts without a photo of their own now show designed illustrations i
 - Certificates: one per level (`holiday/<level>`) and one for the Final Contest (`holiday/final`).
 - The old single-file Olympiad Lab was removed; its old URL redirects to the Challenge hub.
 - To add questions: append to a level's `tasks` or to `boss.bank`. Keep ids to 8 lowercase letters or digits.
+
+## 22. More challenge types
+- Four new challenges, each a data file in `content/holiday/arenas/` (same play page and engines as the Olympiad): `teasers` (Brain Teasers), `mazes` (Robot Maze Adventures), `quest` (Code Quest typing), `contests` (web and Python mini-contests). Rounds are free to open in any order.
+- New engine `type` (typing game). Maze levels need a model answer (`solution`) and html tasks need a `solution` string; `npm test` checks both.
+- To add a challenge: copy a file in `arenas/`, add its id to `ARENA_ORDER` in `build/build.py` and a card in `content/challenges/challenges.json`. Task ids must be unique across all files.
