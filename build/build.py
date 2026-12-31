@@ -289,7 +289,7 @@ def main() -> int:
            **company_ctx)
     add_search("page", "Home", "Techbase Consultant Services", "STEM education, coding and robotics training, web and app development, AI tools", "index.html")
 
-    # Holiday Challenge: age-band tasks, shared by the hub page and the play page
+    # Olympiad Challenge: skill levels and the final contest, shared by the hub page and the play page
     holiday = cm.read_json(CONTENT / "holiday" / "tasks.json")
     for tk in holiday["tracks"].values():
         tk["url"] = f"{tk['course']}/index.html" if tk.get("course") else None
@@ -305,7 +305,7 @@ def main() -> int:
         ("tools.html", "tools/", "Tools and resources built by Techbase", "Free tools and guides built by Techbase: the Academy, an AI prompt library, career and Android guides and climate resources.", None, "Tools", "Free tools, guides and resources built by Techbase"),
         ("contact.html", "contact/", "Contact Techbase: start a conversation", "Contact Techbase Consultant Services in Moniya, Ibadan by WhatsApp, phone, email or the enquiry form.", "contact", "Contact", "Send an enquiry, call, email or WhatsApp"),
         ("careers.html", "careers/", "Careers: join the Techbase team", "Join Techbase as a STEM instructor, developer or curriculum designer and help Nigerian learners build digital skills.", "about", "Careers", "Apply to teach or build with Techbase"),
-        ("holiday_task.html", "holiday-task/", "Olympiad Challenge: free coding tasks for Primary 1 to SS3", "A free Olympiad coding challenge from Techbase for children in Primary 1 to SS3: age-based tasks, robot coding levels, a timed practice exam and a Python cheat sheet.", "holiday", "Olympiad Challenge", "A free Olympiad coding challenge for children"),
+        ("holiday_task.html", "holiday-task/", "Olympiad Challenge: four levels and a final contest", "A free Olympiad coding challenge from Techbase: four skill levels (Foundations, Logic and Patterns, Algorithms, Problem Solving) and a timed Final Contest, with a certificate for each.", "holiday", "Olympiad Challenge", "A free Olympiad coding challenge for children"),
         ("privacy.html", "privacy/", "Privacy: how this website handles your data", "A plain-language description of what the Techbase website stores, where, and the choices you have.", None, "Privacy", "How this website handles your data"),
     ]
     for tpl, path, title, desc, nav, label, sdesc in simple_pages:
@@ -350,11 +350,11 @@ def main() -> int:
                **company_ctx)
         add_search("event", "Portfolio", e["title"], e["location"], f"portfolio/{e['slug']}/index.html")
 
-    render("holiday_play.html", "holiday-task/play/index.html", title="Play the Olympiad Challenge: coding tasks for every age",
-           description="Pick your age group and play free coding tasks: robot levels, Python, web pages, micro:bit lights and more, from Techbase.",
+    render("holiday_play.html", "holiday-task/play/index.html", title="Play the Olympiad Challenge: four levels and a timed final contest",
+           description="Climb four skill levels and take the timed Final Contest: robot levels, Python, logic puzzles, web pages and more, from Techbase.",
            nav_active="challenges", section="learn", holiday=holiday, **company_ctx)
     sitemap.append(f"{base_url}/holiday-task/play/")
-    add_search("page", "Challenges", "Play the Olympiad Challenge", "Coding tasks and games for ages 6 to 18", "holiday-task/play/index.html")
+    add_search("page", "Challenges", "Play the Olympiad Challenge", "Four skill levels and a timed Final Contest", "holiday-task/play/index.html")
     # Academy sections: Projects (guided build-alongs from Markdown) and Challenges (tasks and games)
     projects = projects_mod.load_projects(CONTENT)
     challenges = cm.read_json(CONTENT / "challenges" / "challenges.json")
@@ -376,7 +376,7 @@ def main() -> int:
                    body_class=f"c-{pj['colour']}", **company_ctx)
             add_search("lesson", "Projects", f"{pj['title']} Session {ss['n']}: {ss['title']}", pj["title"], f"projects/{pj['slug']}/{ss['file']}/index.html", c=pj["colour"], n=f"Session {ss['n']}")
     render("challenges.html", "challenges/index.html", title="Challenges: coding tasks and games | Techbase Academy",
-           description="Free coding challenges from Techbase Academy: the Olympiad Challenge for Primary 1 to SS3, with age-based tasks and the Olympiad Lab.",
+           description="Free coding challenges from Techbase Academy: the Olympiad Challenge with four skill levels and a timed Final Contest.",
            og="learn", og_alt="Techbase Academy challenges", nav_active="challenges", section="learn", challenges=challenges, **company_ctx)
     add_search("page", "Academy", "Challenges", "Coding tasks and games with stars and certificates", "challenges/index.html")
 
@@ -388,13 +388,10 @@ def main() -> int:
     run_out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(CONTENT / "holiday" / "runner.html", run_out)
 
-    # Holiday Task practice tool: a complete single-file page, copied exactly as supplied (never edited by the build)
-    lab_src = CONTENT / "holiday-task" / "olympiad-practice-lab.html"
+    # The old Olympiad Lab link (shared with parents) now opens the Final Contest
     lab_out = DIST / "holiday-task" / "olympiad-practice-lab" / "index.html"
     lab_out.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(lab_src, lab_out)
-    sitemap.append(f"{base_url}/holiday-task/olympiad-practice-lab/")
-    add_search("page", "Challenges", "Olympiad Lab", "Arena Lab, Challenge Mock and a Python cheat sheet", "holiday-task/olympiad-practice-lab/index.html")
+    lab_out.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Olympiad Challenge | Techbase</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="canonical" href="' + base_url + '/holiday-task/"><meta http-equiv="refresh" content="0;url=../index.html"><script>location.replace("../index.html")</script></head><body><p>The Olympiad Lab is now part of the <a href="../index.html">Olympiad Challenge</a>.</p></body></html>', encoding="utf-8")
 
     # blog
     render("blog.html", "blog/index.html", title="Blog: coding, robotics and AI guides for Nigerian parents and teachers", description="Practical guides on why children should learn to code, robotics for schools, AI for teachers and the STEM skills Nigerian children need for 2030.",
@@ -435,7 +432,8 @@ def main() -> int:
         "courses": [{"slug": c["slug"], "title": c["title"], "total": c["total"], "noun": c["noun"], "level": c["level"],
                      "lessons": [{"f": l["file"].rsplit(".", 1)[0], "t": l["title"], "n": l.get("num") or i + 1} for i, l in enumerate(c["flat"])]} for c in courses],
         "projects": [{"slug": pj["slug"], "title": pj["title"], "emoji": pj.get("emoji", ""), "total": pj["total"], "level": pj.get("level", "")} for pj in projects],
-        "bands": [{"id": b["id"], "name": b["name"], "ages": b["ages"], "emoji": b["emoji"],
+        "boss": {"id": "final", "name": holiday["boss"]["name"], "emoji": holiday["boss"]["emoji"], "total": holiday["boss"]["draw"] * 4, "need": -(-holiday["boss"]["draw"] * 4 * holiday["boss"]["pass"] // 100)},
+        "bands": [{"id": b["id"], "name": b["name"], "emoji": b["emoji"],
                    "core": [t["id"] for t in b["tasks"] if not t.get("bonus")], "ids": [t["id"] for t in b["tasks"]]} for b in holiday["bands"]],
     }
     render("certificate.html", "certificate/index.html", title="Your certificates | Techbase", description="Print or save your Techbase lesson, course, project and challenge certificates.",

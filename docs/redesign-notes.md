@@ -161,3 +161,11 @@ The 48 blog posts without a photo of their own now show designed illustrations i
 - "Holiday Challenge" is now the **Olympiad Challenge**, one of the Challenges. The "Open on a desktop or laptop" warning is removed. The Olympiad Lab is a fifth level tile beside Explorers, Builders, Makers and Innovators. Old links (`/holiday-task/`, `/holiday-task/play/`, `/holiday-task/olympiad-practice-lab/`) still work.
 - The certificates page has three sections (Lessons, Projects, Challenges) with counts. Lessons has a "Jump to a course" list and, in each course, one certificate per finished lesson. Projects and Olympiad levels have their own certificates. Certificate links look like `#lesson/<course>/lesson_01`, `#project/<slug>`, `#holiday/<level>`.
 - To add a new challenge family later: add a card to `content/challenges/challenges.json`.
+
+## 21. Olympiad Challenge rebuilt as a skill ladder
+- Four levels with no ages or classes: Foundations, Logic and Patterns, Algorithms, Problem Solving (`content/holiday/tasks.json`, key `bands`, now with `n`).
+- A level opens when 80% of the main tasks in the one before are done. The Final Contest (`boss` in the same file) opens when all four are at 80%.
+- Final Contest: 20 questions (5 drawn at random from a bank of 10 per level), 30 minutes, answers shown at the end, pass at 60%. Best score saved in `tb-holiday-v1` as `boss`.
+- Certificates: one per level (`holiday/<level>`) and one for the Final Contest (`holiday/final`).
+- The old single-file Olympiad Lab was removed; its old URL redirects to the Challenge hub.
+- To add questions: append to a level's `tasks` or to `boss.bank`. Keep ids to 8 lowercase letters or digits.
