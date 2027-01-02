@@ -146,12 +146,15 @@
 
   /* enquiry + application forms: stored in Firestore (create-only), see firebase/firestore.rules */
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var WEB3FORMS_KEY = 'b50cc150-6c72-4a68-a4c1-2063c99fd35d'; // public by design; messages go to the inbox it was created with
   function sendMail(to, kind, data) {
-    var body = { _subject: (kind === 'applications' ? 'Instructor application' : kind === 'subscribe' ? 'Blog subscription request' : 'Website enquiry') + ' from ' + (data.name || data.email || 'the Techbase website'), _template: 'table', _captcha: 'false', _honey: '' };
+    var body = {};
     Object.keys(data).forEach(function (k) { body[k] = data[k]; });
-    if (data.email) body._replyto = data.email;
-    return fetch('https://formsubmit.co/ajax/' + encodeURIComponent(to), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.ok; }, function () { return false; });
+    body.access_key = WEB3FORMS_KEY;
+    body.subject = (kind === 'applications' ? 'Instructor application' : kind === 'subscribe' ? 'Blog subscription request' : 'Website enquiry') + ' from ' + (data.name || data.email || 'the Techbase website');
+    return fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return r.ok && j.success === true; }); })
+      .catch(function () { return false; });
   }
 
   // If sending fails, offer the typed message as an email or WhatsApp message instead of losing it.
